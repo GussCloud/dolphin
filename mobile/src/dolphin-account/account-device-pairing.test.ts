@@ -25,9 +25,18 @@ function pairingUrl(publicKeyB64 = hostPublicKeyB64): string {
   })
 }
 
-function sealFor(phonePublicKeyB64: string, url: string, secretKey = host.secretKey): PairRequestState {
+function sealFor(
+  phonePublicKeyB64: string,
+  url: string,
+  secretKey = host.secretKey
+): PairRequestState {
   const nonce = nacl.randomBytes(nacl.box.nonceLength)
-  const sealed = nacl.box(new TextEncoder().encode(url), nonce, Buffer.from(phonePublicKeyB64, 'base64'), secretKey)
+  const sealed = nacl.box(
+    new TextEncoder().encode(url),
+    nonce,
+    Buffer.from(phonePublicKeyB64, 'base64'),
+    secretKey
+  )
   return {
     status: 'approved',
     nonceB64: Buffer.from(nonce).toString('base64'),
@@ -70,14 +79,24 @@ describe('requestAccountPairingOffer', () => {
   it('rejects an answer not sealed by the listed desktop', async () => {
     const impostor = nacl.box.keyPair()
     const d = deps((phone) => [sealFor(phone, pairingUrl(), impostor.secretKey)])
-    const outcome = await requestAccountPairingOffer({ device, phoneLabel: 'iPhone', signal: new AbortController().signal, deps: d })
+    const outcome = await requestAccountPairingOffer({
+      device,
+      phoneLabel: 'iPhone',
+      signal: new AbortController().signal,
+      deps: d
+    })
     expect(outcome).toEqual({ status: 'invalid-offer' })
   })
 
   it('rejects an offer that pins a different desktop key', async () => {
     const other = Buffer.from(nacl.box.keyPair().publicKey).toString('base64')
     const d = deps((phone) => [sealFor(phone, pairingUrl(other))])
-    const outcome = await requestAccountPairingOffer({ device, phoneLabel: 'iPhone', signal: new AbortController().signal, deps: d })
+    const outcome = await requestAccountPairingOffer({
+      device,
+      phoneLabel: 'iPhone',
+      signal: new AbortController().signal,
+      deps: d
+    })
     expect(outcome).toEqual({ status: 'invalid-offer' })
   })
 

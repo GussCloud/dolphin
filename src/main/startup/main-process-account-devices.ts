@@ -14,6 +14,7 @@ import {
 import { AccountPairRequestPrompts } from '../account-devices/account-pair-request-prompts'
 import type { DolphinCloudAuthConfig } from '../dolphin-profiles/profile-cloud-auth-config'
 import type { DolphinRuntimeRpcServer } from '../runtime/runtime-rpc'
+import { getProfileUserDataPath } from '../dolphin-profiles/profile-storage-paths'
 import { mainProcessState as state } from './main-process-state'
 
 function liveWindow() {
@@ -43,11 +44,12 @@ export async function createAccountPairingOffer(
   return local.available ? local.pairingUrl : null
 }
 
-export function startAccountDevicePairing(args: {
-  config: DolphinCloudAuthConfig
-  userDataPath: string
+// Why started after the relay: an approved account phone gets a Relay-backed offer when one can be minted.
+export function startAccountDevicePairing(
+  config: DolphinCloudAuthConfig,
   runtimeRpc: DolphinRuntimeRpcServer
-}): AccountDeviceService {
+): AccountDeviceService {
+  const args = { config, runtimeRpc, userDataPath: getProfileUserDataPath() }
   const prompts = new AccountPairRequestPrompts(() => {
     if (!liveWindow()) {
       return null
@@ -58,7 +60,8 @@ export function startAccountDevicePairing(args: {
         win?.webContents.send(ACCOUNT_DEVICE_PAIR_REQUEST_CHANNEL, prompt)
         return win !== null
       },
-      close: (requestId) => liveWindow()?.webContents.send(ACCOUNT_DEVICE_PAIR_REQUEST_CLOSED_CHANNEL, { requestId })
+      close: (requestId) =>
+        liveWindow()?.webContents.send(ACCOUNT_DEVICE_PAIR_REQUEST_CLOSED_CHANNEL, { requestId })
     }
   })
   ipcMain.handle(ACCOUNT_DEVICE_ANSWER_CHANNEL, (_event, raw: unknown) => {
@@ -80,5 +83,7 @@ const AnswerSchema = z.object({ requestId: z.string().min(1).max(128), approve: 
 
 function parseAnswer(raw: unknown): AccountPairRequestAnswer | null {
   const parsed = AnswerSchema.safeParse(raw)
-  return parsed.success ? { requestId: parsed.data.requestId, approve: parsed.data.approve === true } : null
+  return parsed.success
+    ? { requestId: parsed.data.requestId, approve: parsed.data.approve === true }
+    : null
 }

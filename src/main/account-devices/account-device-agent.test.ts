@@ -82,7 +82,8 @@ function harness(options: {
       return options.approve ?? true
     },
     createOffer:
-      options.createOffer ?? (async () => (options.offer === undefined ? 'dolphin://pair?code=abc' : options.offer)),
+      options.createOffer ??
+      (async () => (options.offer === undefined ? 'dolphin://pair?code=abc' : options.offer)),
     sleep: (_ms, signal) =>
       new Promise((resolve) => {
         if (signal.aborted) {
@@ -93,7 +94,19 @@ function harness(options: {
       })
   })
   running = agent
-  return { ...result, agent, get answers() { return result.answers }, get registrations() { return result.registrations }, get asked() { return result.asked } }
+  return {
+    ...result,
+    agent,
+    get answers() {
+      return result.answers
+    },
+    get registrations() {
+      return result.registrations
+    },
+    get asked() {
+      return result.asked
+    }
+  }
 }
 
 function request(id: string, phone = nacl.box.keyPair()): AccountPairRequest {
@@ -113,7 +126,11 @@ describe('AccountDeviceAgent', () => {
     h.deliver([request('apr_1', phone)])
     await vi.waitFor(() => expect(h.answers).toHaveLength(1))
 
-    expect(h.asked[0]).toMatchObject({ requestId: 'apr_1', phoneLabel: 'Pixel', accountEmail: 'dev@example.com' })
+    expect(h.asked[0]).toMatchObject({
+      requestId: 'apr_1',
+      phoneLabel: 'Pixel',
+      accountEmail: 'dev@example.com'
+    })
     const answer = h.answers[0]!.answer
     if (answer.decision !== 'approve') {
       throw new Error('expected approval')
@@ -141,7 +158,9 @@ describe('AccountDeviceAgent', () => {
     const h = harness({ approve: false, createOffer })
     h.agent.start()
     h.deliver([request('apr_2')])
-    await vi.waitFor(() => expect(h.answers).toEqual([{ requestId: 'apr_2', answer: { decision: 'decline' } }]))
+    await vi.waitFor(() =>
+      expect(h.answers).toEqual([{ requestId: 'apr_2', answer: { decision: 'decline' } }])
+    )
     expect(createOffer).not.toHaveBeenCalled()
   })
 
@@ -149,7 +168,9 @@ describe('AccountDeviceAgent', () => {
     const h = harness({ offer: null })
     h.agent.start()
     h.deliver([request('apr_3')])
-    await vi.waitFor(() => expect(h.answers).toEqual([{ requestId: 'apr_3', answer: { decision: 'decline' } }]))
+    await vi.waitFor(() =>
+      expect(h.answers).toEqual([{ requestId: 'apr_3', answer: { decision: 'decline' } }])
+    )
   })
 
   it('asks once per request even when the cloud lists it again', async () => {
@@ -165,7 +186,9 @@ describe('AccountDeviceAgent', () => {
 
   it('does not poll while signed out and retries when resumed', async () => {
     let signedIn = false
-    const h = harness({ register: () => (signedIn ? { status: 'ok', value: undefined } : { status: 'signed-out' }) })
+    const h = harness({
+      register: () => (signedIn ? { status: 'ok', value: undefined } : { status: 'signed-out' })
+    })
     h.agent.start()
     await vi.waitFor(() => expect(h.registrations).toBe(1))
     h.deliver([request('apr_5')])

@@ -17,7 +17,12 @@ const AnswerBodySchema = z.object({
 })
 export type AccountDeviceCloudAnswer = { requestId: string; body: z.infer<typeof AnswerBodySchema> }
 
-type QueuedRequest = { requestId: string; phonePublicKeyB64: string; phoneLabel: string; expiresAt: number }
+type QueuedRequest = {
+  requestId: string
+  phonePublicKeyB64: string
+  phoneLabel: string
+  expiresAt: number
+}
 
 /** A stand-in for cloud/apps/auth's account-device routes, recording what the desktop sends. */
 export type AccountDeviceCloudFixture = {

@@ -10,11 +10,7 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useOpenMobileSession } from '../session/use-open-mobile-session'
 import { colors, spacing, typography } from '../theme/mobile-theme'
 import { agentStateLabel, formatTimeAgo } from '../worktree/agent-row-display'
-import {
-  isAttentionState,
-  isRunningState,
-  type ProjectTeammate
-} from './project-deck-model'
+import { isAttentionState, isRunningState, type ProjectTeammate } from './project-deck-model'
 import { useProjectTeammates } from './use-project-teammates'
 
 /** A project's agents in the states the sidebar shows; tapping one opens its session on that agent. */
@@ -22,12 +18,19 @@ export function ProjectTeammatesScreen(props: { hostId: string; projectKey: stri
   const t = useMobileTranslation(projectDeckCatalog)
   const router = useRouter()
   const openSession = useOpenMobileSession()
-  const { card, loaded, now, defaultView, client } = useProjectTeammates(props.hostId, props.projectKey)
+  const { card, loaded, now, defaultView, client } = useProjectTeammates(
+    props.hostId,
+    props.projectKey
+  )
 
   function open(mate: ProjectTeammate): void {
     if (client) {
       void worktreeActivate
-        .request(client, { worktree: `id:${mate.worktree.worktreeId}`, notifyClients: false, navigation: 'caller' })
+        .request(client, {
+          worktree: `id:${mate.worktree.worktreeId}`,
+          notifyClients: false,
+          navigation: 'caller'
+        })
         .catch(() => null)
     }
     openSession({
@@ -42,14 +45,22 @@ export function ProjectTeammatesScreen(props: { hostId: string; projectKey: stri
     ? ([
         ['needYou', card.teammates.filter((m) => isAttentionState(m.state))],
         ['running', card.teammates.filter((m) => isRunningState(m.state))],
-        ['finished', card.teammates.filter((m) => !isAttentionState(m.state) && !isRunningState(m.state))]
+        [
+          'finished',
+          card.teammates.filter((m) => !isAttentionState(m.state) && !isRunningState(m.state))
+        ]
       ] as const)
     : []
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
-        <Pressable style={styles.back} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('back')}>
+        <Pressable
+          style={styles.back}
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel={t('back')}
+        >
           <ChevronLeft size={20} color={colors.textSecondary} />
         </Pressable>
         <View style={styles.titleWrap}>
@@ -73,7 +84,9 @@ export function ProjectTeammatesScreen(props: { hostId: string; projectKey: stri
             <Chip color={colors.agentDone} value={card.finished} label={t('finished')} />
           </View>
         ) : null}
-        {card && card.teammates.length === 0 ? <Text style={styles.empty}>{t('noTeammates')}</Text> : null}
+        {card && card.teammates.length === 0 ? (
+          <Text style={styles.empty}>{t('noTeammates')}</Text>
+        ) : null}
         {groups.map(([key, mates]) =>
           mates.length === 0 ? null : (
             <View key={key}>
@@ -110,7 +123,11 @@ function TeammateRow(props: {
   const ViewIcon = props.view === 'chat' ? MessageSquare : SquareTerminal
   return (
     <Pressable
-      style={({ pressed }) => [styles.row, attention && styles.rowAttention, pressed && styles.rowPressed]}
+      style={({ pressed }) => [
+        styles.row,
+        attention && styles.rowAttention,
+        pressed && styles.rowPressed
+      ]}
       onPress={props.onPress}
       accessibilityRole="button"
       accessibilityLabel={`${mate.name}, ${agentStateLabel(mate.state)}`}
@@ -133,7 +150,9 @@ function TeammateRow(props: {
           {mate.message}
         </Text>
         <View style={styles.rowFoot}>
-          <Text style={[styles.state, attention && styles.stateAttention]}>{agentStateLabel(mate.state)}</Text>
+          <Text style={[styles.state, attention && styles.stateAttention]}>
+            {agentStateLabel(mate.state)}
+          </Text>
           <Text style={styles.branch} numberOfLines={1}>
             {mate.worktree.branch}
           </Text>
@@ -159,14 +178,26 @@ function Chip(props: { color: string; value: number; label: string }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bgBase },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, padding: spacing.sm, minHeight: 52 },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    padding: spacing.sm,
+    minHeight: 52
+  },
   back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   titleWrap: { flex: 1, minWidth: 0 },
   title: { color: colors.textPrimary, fontSize: 18, fontWeight: '700' },
   subtitle: { color: colors.textSecondary, fontSize: 12 },
   content: { paddingBottom: spacing.xl * 3 },
   empty: { color: colors.textMuted, fontSize: 13, padding: spacing.xl },
-  summary: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: spacing.lg, paddingTop: spacing.xs },
+  summary: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs
+  },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -179,7 +210,12 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle
   },
   chipDot: { width: 6, height: 6, borderRadius: 3 },
-  chipValue: { color: colors.textPrimary, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  chipValue: {
+    color: colors.textPrimary,
+    fontSize: 12,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums']
+  },
   chipLabel: { color: colors.textSecondary, fontSize: 12 },
   group: {
     color: colors.textMuted,
@@ -230,7 +266,12 @@ const styles = StyleSheet.create({
   rowFoot: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, minWidth: 0 },
   state: { color: colors.textSecondary, fontSize: 11, fontWeight: '600' },
   stateAttention: { color: colors.statusRed },
-  branch: { color: colors.textMuted, fontSize: 11, fontFamily: typography.monoFamily, flexShrink: 1 },
+  branch: {
+    color: colors.textMuted,
+    fontSize: 11,
+    fontFamily: typography.monoFamily,
+    flexShrink: 1
+  },
   opens: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4 },
   opensText: { color: colors.textMuted, fontSize: 11 }
 })

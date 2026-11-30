@@ -14,7 +14,12 @@ export function sealPairingOfferForPhone(args: {
     return null
   }
   const nonce = nacl.randomBytes(nacl.box.nonceLength)
-  const sealed = nacl.box(new TextEncoder().encode(args.pairingUrl), nonce, phoneKey, args.hostSecretKey)
+  const sealed = nacl.box(
+    new TextEncoder().encode(args.pairingUrl),
+    nonce,
+    phoneKey,
+    args.hostSecretKey
+  )
   return {
     nonceB64: Buffer.from(nonce).toString('base64'),
     sealedOfferB64: Buffer.from(sealed).toString('base64')

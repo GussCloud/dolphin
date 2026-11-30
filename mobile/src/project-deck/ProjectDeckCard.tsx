@@ -63,7 +63,10 @@ export function ProjectDeckCard(props: {
                   {mate.worktree.branch}
                 </Text>
               </View>
-              <Text style={[styles.rowState, isAttentionState(mate.state) && styles.attention]} numberOfLines={1}>
+              <Text
+                style={[styles.rowState, isAttentionState(mate.state) && styles.attention]}
+                numberOfLines={1}
+              >
                 {agentStateLabel(mate.state)}
               </Text>
             </View>
@@ -71,7 +74,9 @@ export function ProjectDeckCard(props: {
         </View>
       )}
       <View style={styles.foot}>
-        <Text style={styles.ago}>{card.lastActivityAt > 0 ? formatTimeAgo(card.lastActivityAt, props.now) : ''}</Text>
+        <Text style={styles.ago}>
+          {card.lastActivityAt > 0 ? formatTimeAgo(card.lastActivityAt, props.now) : ''}
+        </Text>
         <View style={styles.open}>
           <Text style={styles.openText}>{t('open')}</Text>
         </View>
@@ -118,7 +123,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: 10
   },
-  statValue: { color: colors.textPrimary, fontSize: 20, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  statValue: {
+    color: colors.textPrimary,
+    fontSize: 20,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums']
+  },
   statLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   statDot: { width: 6, height: 6, borderRadius: 3 },
   statLabel: { color: colors.textSecondary, fontSize: 11, flexShrink: 1 },
@@ -132,14 +142,30 @@ const styles = StyleSheet.create({
   },
   empty: { color: colors.textMuted, fontSize: 13 },
   rows: { marginHorizontal: -spacing.lg },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 9, paddingHorizontal: spacing.lg },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: 9,
+    paddingHorizontal: spacing.lg
+  },
   ind: { width: 20, alignItems: 'center' },
   rowMain: { flex: 1, minWidth: 0 },
   rowName: { color: colors.textPrimary, fontSize: 14, fontWeight: '600' },
-  rowMeta: { color: colors.textMuted, fontSize: 11, fontFamily: typography.monoFamily, marginTop: 2 },
+  rowMeta: {
+    color: colors.textMuted,
+    fontSize: 11,
+    fontFamily: typography.monoFamily,
+    marginTop: 2
+  },
   rowState: { color: colors.textSecondary, fontSize: 11, maxWidth: 110 },
   attention: { color: AGENT_COLORS.attention },
-  foot: { marginTop: 'auto', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  foot: {
+    marginTop: 'auto',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between'
+  },
   ago: { color: colors.textMuted, fontSize: 12 },
   open: {
     minHeight: 36,

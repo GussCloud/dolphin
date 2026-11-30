@@ -140,23 +140,23 @@ export function MobileHomeScreen() {
           contentMaxWidth={contentMaxWidth}
           footer={
             <>
-            <AccountDevicesSection
-              pairedPublicKeys={data.hostCatalog.map((host) => host.publicKeyB64)}
-              onPairWithQr={() => data.router.push('/pair-scan')}
-              onOpenWelcome={openWelcome}
-            />
-            <MobileHomeListFooter
-              accountsHosts={data.accountsHosts}
-              connectedHosts={data.connectedHosts}
-              primaryHost={data.primaryHost}
-              primaryTaskProviders={data.primaryTaskProviders}
-              resumeCard={data.resumeCard}
-              onCreateWorkspace={(hostId) => data.router.push(hostNewWorktreeRoute(hostId))}
-              onOpenAccounts={openMobileAccounts}
-              onOpenResume={openResume}
-              onOpenTasks={openTasks}
-              onPairDesktop={() => data.router.push('/pair-scan')}
-            />
+              <AccountDevicesSection
+                pairedPublicKeys={data.hostCatalog.map((host) => host.publicKeyB64)}
+                onPairWithQr={() => data.router.push('/pair-scan')}
+                onOpenWelcome={openWelcome}
+              />
+              <MobileHomeListFooter
+                accountsHosts={data.accountsHosts}
+                connectedHosts={data.connectedHosts}
+                primaryHost={data.primaryHost}
+                primaryTaskProviders={data.primaryTaskProviders}
+                resumeCard={data.resumeCard}
+                onCreateWorkspace={(hostId) => data.router.push(hostNewWorktreeRoute(hostId))}
+                onOpenAccounts={openMobileAccounts}
+                onOpenResume={openResume}
+                onOpenTasks={openTasks}
+                onPairDesktop={() => data.router.push('/pair-scan')}
+              />
             </>
           }
           hostAttempts={data.hostAttempts}

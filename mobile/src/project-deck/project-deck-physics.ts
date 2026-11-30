@@ -52,12 +52,29 @@ export function deckCardPose(args: {
   'worklet'
   const { index, count, mode, dragX, prevX, width, reduced } = args
   const progress = deckProgress(mode, dragX, prevX, width)
-  const rotate = (x: number): number => (reduced || width <= 0 ? 0 : (x / width) * DECK_MAX_ROTATE_DEG)
+  const rotate = (x: number): number =>
+    reduced || width <= 0 ? 0 : (x / width) * DECK_MAX_ROTATE_DEG
   if (mode === 1 && index === 0) {
-    return { translateX: dragX, translateY: 0, rotateDeg: rotate(dragX), scale: 1, opacity: 1, zIndex: count + 1, shade: 0 }
+    return {
+      translateX: dragX,
+      translateY: 0,
+      rotateDeg: rotate(dragX),
+      scale: 1,
+      opacity: 1,
+      zIndex: count + 1,
+      shade: 0
+    }
   }
   if (mode === 2 && index === count - 1 && count > 1) {
-    return { translateX: prevX, translateY: 0, rotateDeg: rotate(prevX), scale: 1, opacity: 1, zIndex: count + 2, shade: 0 }
+    return {
+      translateX: prevX,
+      translateY: 0,
+      rotateDeg: rotate(prevX),
+      scale: 1,
+      opacity: 1,
+      zIndex: count + 2,
+      shade: 0
+    }
   }
   const depth = Math.max(mode === 1 ? index - progress : mode === 2 ? index + progress : index, 0)
   const clamped = Math.min(depth, DECK_VISIBLE_DEPTH)
@@ -92,17 +109,26 @@ export function deckReleaseDecision(args: {
     const progress = deckProgress(mode, dragX, prevX, width)
     // Why 12px of finger travel, as on the right: a short flick is enough in both directions.
     const flickTravel = (12 * DECK_PREV_LEAD) / (width * DECK_PREV_OFFSCREEN)
-    return progress > 0.55 || (velocityX < -DECK_COMMIT_VELOCITY && progress > flickTravel) ? 'back' : 'cancel'
+    return progress > 0.55 || (velocityX < -DECK_COMMIT_VELOCITY && progress > flickTravel)
+      ? 'back'
+      : 'cancel'
   }
   return 'cancel'
 }
 
 /** Maps a horizontal drag to the deck's mode and the value it moves. */
-export function deckDragUpdate(translationX: number, width: number): { mode: DeckMode; dragX: number; prevX: number } {
+export function deckDragUpdate(
+  translationX: number,
+  width: number
+): { mode: DeckMode; dragX: number; prevX: number } {
   'worklet'
   const off = width * DECK_PREV_OFFSCREEN
   if (translationX >= 0) {
     return { mode: 1, dragX: translationX, prevX: -off }
   }
-  return { mode: 2, dragX: 0, prevX: Math.min(Math.max(-off - translationX * DECK_PREV_LEAD, -off), 0) }
+  return {
+    mode: 2,
+    dragX: 0,
+    prevX: Math.min(Math.max(-off - translationX * DECK_PREV_LEAD, -off), 0)
+  }
 }

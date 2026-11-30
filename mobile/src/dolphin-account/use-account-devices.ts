@@ -2,7 +2,10 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import Constants from 'expo-constants'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform } from 'react-native'
-import { loadMobileOnboardingSteps, mobileOnboardingDestination } from '../onboarding/mobile-onboarding-plan'
+import {
+  loadMobileOnboardingSteps,
+  mobileOnboardingDestination
+} from '../onboarding/mobile-onboarding-plan'
 import { useRefreshHostClient } from '../transport/host-client-hooks'
 import { startPreProfilePairing } from '../transport/pre-profile-pairing-coordinator'
 import { requestAccountPairingOffer } from './account-device-pairing'
@@ -37,7 +40,9 @@ export function useAccountDevices(enabled: boolean): {
     setRefreshing(true)
     setState((current) => (current.status === 'ready' ? current : { status: 'loading' }))
     try {
-      const devices = await dolphinAccount.withAccessToken((token) => dolphinAccount.api.listDevices(token))
+      const devices = await dolphinAccount.withAccessToken((token) =>
+        dolphinAccount.api.listDevices(token)
+      )
       setState({ status: 'ready', devices })
     } catch {
       setState({ status: 'error' })
@@ -128,7 +133,10 @@ export function useAccountDevicePairing(): {
             return
           }
           set({ phase: 'connecting' })
-          const attempt = startPreProfilePairing({ offer: outcome.offer, timeoutMs: PAIRING_TIMEOUT_MS })
+          const attempt = startPreProfilePairing({
+            offer: outcome.offer,
+            timeoutMs: PAIRING_TIMEOUT_MS
+          })
           try {
             const { hostId } = await attempt.result
             refreshHostClient(hostId)
@@ -139,7 +147,11 @@ export function useAccountDevicePairing(): {
           }
         } catch (error) {
           if (!controller.signal.aborted) {
-            set({ phase: 'failed', reason: 'error', detail: error instanceof Error ? error.message : String(error) })
+            set({
+              phase: 'failed',
+              reason: 'error',
+              detail: error instanceof Error ? error.message : String(error)
+            })
           }
         } finally {
           controllers.current.delete(device.relayHostId)

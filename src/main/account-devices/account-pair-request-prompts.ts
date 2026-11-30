@@ -1,6 +1,10 @@
 import type { AccountPairRequestPrompt } from '../../shared/account-device-pairing'
 
-type Pending = { prompt: AccountPairRequestPrompt; resolve: (approved: boolean) => void; timer: NodeJS.Timeout }
+type Pending = {
+  prompt: AccountPairRequestPrompt
+  resolve: (approved: boolean) => void
+  timer: NodeJS.Timeout
+}
 
 export type AccountPairPromptSink = {
   show: (prompt: AccountPairRequestPrompt) => boolean
@@ -45,7 +49,7 @@ export class AccountPairRequestPrompts {
   }
 
   dispose(): void {
-    for (const requestId of [...this.pending.keys()]) {
+    for (const requestId of this.pending.keys()) {
       this.settle(requestId, false)
     }
   }

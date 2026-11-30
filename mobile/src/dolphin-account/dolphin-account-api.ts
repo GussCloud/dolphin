@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { FORK_CLOUD_ORIGINS } from '../../../src/shared/fork-identity'
 
 // Why a separate origin knob: dev builds point at a local auth service.
-export const DOLPHIN_ACCOUNT_ORIGIN = process.env.EXPO_PUBLIC_DOLPHIN_AUTH_URL?.trim() || FORK_CLOUD_ORIGINS.auth
+export const DOLPHIN_ACCOUNT_ORIGIN =
+  process.env.EXPO_PUBLIC_DOLPHIN_AUTH_URL?.trim() || FORK_CLOUD_ORIGINS.auth
 
 const REQUEST_TIMEOUT_MS = 15_000
 // The cloud holds a pair-request read up to 25s; leave room for the answer.
@@ -75,21 +76,24 @@ export function createDolphinAccountApi(options: { origin?: string; fetchImpl?: 
     }
 
     async function send(signal: AbortSignal): Promise<unknown> {
-    const response = await fetchImpl(`${origin}${path}`, {
-      method,
-      headers: {
-        ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
-        ...(init.accessToken ? { authorization: `Bearer ${init.accessToken}` } : {})
-      },
-      ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
-      signal
-    })
-    const body: unknown = await response.json().catch(() => null)
-    if (!response.ok) {
-      const code = z.object({ error: z.string() }).safeParse(body)
-      throw new DolphinAccountHttpError(response.status, code.success ? code.data.error : 'unknown')
-    }
-    return body
+      const response = await fetchImpl(`${origin}${path}`, {
+        method,
+        headers: {
+          ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
+          ...(init.accessToken ? { authorization: `Bearer ${init.accessToken}` } : {})
+        },
+        ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+        signal
+      })
+      const body: unknown = await response.json().catch(() => null)
+      if (!response.ok) {
+        const code = z.object({ error: z.string() }).safeParse(body)
+        throw new DolphinAccountHttpError(
+          response.status,
+          code.success ? code.data.error : 'unknown'
+        )
+      }
+      return body
     }
   }
 
@@ -118,9 +122,9 @@ export function createDolphinAccountApi(options: { origin?: string; fetchImpl?: 
       })
     },
     listDevices: async (accessToken: string): Promise<AccountDevice[]> => {
-      const body = z.object({ devices: z.array(AccountDeviceSchema) }).parse(
-        await request('GET', '/v1/account/devices', { accessToken })
-      )
+      const body = z
+        .object({ devices: z.array(AccountDeviceSchema) })
+        .parse(await request('GET', '/v1/account/devices', { accessToken }))
       return body.devices
     },
     createPairRequest: async (
@@ -129,17 +133,25 @@ export function createDolphinAccountApi(options: { origin?: string; fetchImpl?: 
       input: { phonePublicKeyB64: string; phoneLabel: string }
     ) =>
       PairRequestCreated.parse(
-        await request('POST', `/v1/account/devices/${encodeURIComponent(relayHostId)}/pair-requests`, {
-          accessToken,
-          body: input
-        })
+        await request(
+          'POST',
+          `/v1/account/devices/${encodeURIComponent(relayHostId)}/pair-requests`,
+          {
+            accessToken,
+            body: input
+          }
+        )
       ),
     readPairRequest: async (accessToken: string, requestId: string, signal?: AbortSignal) =>
       PairRequestState.parse(
         await request(
           'GET',
           `/v1/account/pair-requests/${encodeURIComponent(requestId)}?wait=${PAIR_REQUEST_WAIT_SECONDS}`,
-          { accessToken, timeoutMs: (PAIR_REQUEST_WAIT_SECONDS + 10) * 1000, ...(signal ? { signal } : {}) }
+          {
+            accessToken,
+            timeoutMs: (PAIR_REQUEST_WAIT_SECONDS + 10) * 1000,
+            ...(signal ? { signal } : {})
+          }
         )
       )
   }

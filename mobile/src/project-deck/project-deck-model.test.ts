@@ -10,7 +10,10 @@ import {
 
 const NOW = 1_800_000_000_000
 
-function agent(paneKey: string, overrides: Partial<RuntimeWorktreeAgentRow> = {}): RuntimeWorktreeAgentRow {
+function agent(
+  paneKey: string,
+  overrides: Partial<RuntimeWorktreeAgentRow> = {}
+): RuntimeWorktreeAgentRow {
   return {
     paneKey,
     parentPaneKey: null,
@@ -29,7 +32,12 @@ function agent(paneKey: string, overrides: Partial<RuntimeWorktreeAgentRow> = {}
   }
 }
 
-function worktree(id: string, repo: string, agents: RuntimeWorktreeAgentRow[], lastActivityAt = NOW - 5_000): Worktree {
+function worktree(
+  id: string,
+  repo: string,
+  agents: RuntimeWorktreeAgentRow[],
+  lastActivityAt = NOW - 5_000
+): Worktree {
   return {
     worktreeId: id,
     repoId: `repo-${repo}`,
@@ -56,7 +64,10 @@ describe('buildProjectCards', () => {
           agent('t1:a', { state: 'done', updatedAt: NOW - 2_000 }),
           agent('t1:b', { state: 'working' })
         ]),
-        worktree('relay', 'dolphin', [agent('t2:a', { state: 'blocked' }), agent('t2:sub', { parentPaneKey: 't2:a' })]),
+        worktree('relay', 'dolphin', [
+          agent('t2:a', { state: 'blocked' }),
+          agent('t2:sub', { parentPaneKey: 't2:a' })
+        ]),
         worktree('main', 'site', [], NOW - 3_600_000)
       ],
       NOW
@@ -75,7 +86,11 @@ describe('buildProjectCards', () => {
 
   it('decays a stale working agent to idle, matching the sidebar', () => {
     const [card] = buildProjectCards(
-      [worktree('old', 'dolphin', [agent('t:a', { state: 'working', updatedAt: NOW - 31 * 60_000 })])],
+      [
+        worktree('old', 'dolphin', [
+          agent('t:a', { state: 'working', updatedAt: NOW - 31 * 60_000 })
+        ])
+      ],
       NOW
     )
     expect(card!.teammates[0]!.state).toBe('idle')
@@ -83,7 +98,9 @@ describe('buildProjectCards', () => {
   })
 
   it('skips archived workspaces', () => {
-    expect(buildProjectCards([{ ...worktree('gone', 'dolphin', []), isArchived: true }], NOW)).toEqual([])
+    expect(
+      buildProjectCards([{ ...worktree('gone', 'dolphin', []), isArchived: true }], NOW)
+    ).toEqual([])
   })
 })
 

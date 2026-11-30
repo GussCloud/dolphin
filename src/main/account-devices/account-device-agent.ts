@@ -142,7 +142,10 @@ export class AccountDeviceAgent {
     return 'failed'
   }
 
-  private async handle(identity: AccountDeviceIdentity, request: AccountPairRequest): Promise<void> {
+  private async handle(
+    identity: AccountDeviceIdentity,
+    request: AccountPairRequest
+  ): Promise<void> {
     const approved = await this.deps.askUser({
       requestId: request.requestId,
       phoneLabel: request.phoneLabel,
@@ -150,7 +153,11 @@ export class AccountDeviceAgent {
       expiresAt: request.expiresAt
     })
     const answer = approved ? await this.approve(identity, request) : null
-    await this.deps.api.answer(request.requestId, identity.relayHostId, answer ?? { decision: 'decline' })
+    await this.deps.api.answer(
+      request.requestId,
+      identity.relayHostId,
+      answer ?? { decision: 'decline' }
+    )
   }
 
   private async approve(

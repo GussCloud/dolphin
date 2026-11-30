@@ -31,7 +31,10 @@ export function AccountDevicesSection(props: {
   if (account.status === 'signed-out') {
     return (
       <View style={styles.wrap}>
-        <Pressable style={({ pressed }) => [styles.prompt, pressed && styles.pressed]} onPress={props.onOpenWelcome}>
+        <Pressable
+          style={({ pressed }) => [styles.prompt, pressed && styles.pressed]}
+          onPress={props.onOpenWelcome}
+        >
           <Text style={styles.promptTitle}>{t('accountTitle')}</Text>
           <Text style={styles.promptBody}>{t('signInPromptBody')}</Text>
           <Text style={styles.promptAction}>{t('signInPromptAction')}</Text>
@@ -74,7 +77,11 @@ export function AccountDevicesSection(props: {
   )
 }
 
-function AccountDeviceRow(props: { device: AccountDevice; phase: AccountPairingPhase; onConnect: () => void }) {
+function AccountDeviceRow(props: {
+  device: AccountDevice
+  phase: AccountPairingPhase
+  onConnect: () => void
+}) {
   const t = useMobileTranslation(dolphinAccountCatalog)
   const { device, phase } = props
   const Icon = device.platform === 'linux' ? Server : Monitor
@@ -91,7 +98,12 @@ function AccountDeviceRow(props: { device: AccountDevice; phase: AccountPairingP
     <View style={styles.row} testID={`account-device-${device.relayHostId}`}>
       <View style={styles.icon}>
         <Icon size={20} color={colors.textSecondary} />
-        <View style={[styles.dot, { backgroundColor: device.online ? colors.statusGreen : colors.textMuted }]} />
+        <View
+          style={[
+            styles.dot,
+            { backgroundColor: device.online ? colors.statusGreen : colors.textMuted }
+          ]}
+        />
       </View>
       <View style={styles.main}>
         <Text style={styles.name} numberOfLines={1}>
@@ -102,7 +114,11 @@ function AccountDeviceRow(props: { device: AccountDevice; phase: AccountPairingP
         </Text>
       </View>
       <Pressable
-        style={({ pressed }) => [styles.connect, pressed && styles.pressed, (!device.online || busy) && styles.disabled]}
+        style={({ pressed }) => [
+          styles.connect,
+          pressed && styles.pressed,
+          (!device.online || busy) && styles.disabled
+        ]}
         onPress={props.onConnect}
         disabled={!device.online || busy}
         accessibilityRole="button"
@@ -152,8 +168,18 @@ const styles = StyleSheet.create({
   },
   promptTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
   promptBody: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
-  promptAction: { color: colors.textPrimary, fontSize: 13, fontWeight: '600', marginTop: spacing.xs },
-  error: { color: colors.textMuted, fontSize: 12, paddingHorizontal: spacing.xl, paddingTop: spacing.md },
+  promptAction: {
+    color: colors.textPrimary,
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: spacing.xs
+  },
+  error: {
+    color: colors.textMuted,
+    fontSize: 12,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

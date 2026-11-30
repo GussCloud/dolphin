@@ -69,7 +69,9 @@ export function ProjectDeck<T extends DeckItem>(props: {
   }, [pendingReset, mode, dragX, prevX, width])
 
   const commit = useCallback((direction: 'forward' | 'back') => {
-    setOrder((current) => (direction === 'forward' ? rotateDeckForward(current) : rotateDeckBack(current)))
+    setOrder((current) =>
+      direction === 'forward' ? rotateDeckForward(current) : rotateDeckBack(current)
+    )
     setPendingReset((n) => n + 1)
   }, [])
 
@@ -87,7 +89,9 @@ export function ProjectDeck<T extends DeckItem>(props: {
         }
       }
       if (direction === 'forward') {
-        dragX.set(release ? withSpring(w * 1.25, release, done) : withTiming(w * 1.25, REDUCED_TIMING, done))
+        dragX.set(
+          release ? withSpring(w * 1.25, release, done) : withTiming(w * 1.25, REDUCED_TIMING, done)
+        )
       } else if (direction === 'back') {
         prevX.set(release ? withSpring(0, release, done) : withTiming(0, REDUCED_TIMING, done))
       } else if (mode.get() === 2) {
@@ -171,11 +175,17 @@ export function ProjectDeck<T extends DeckItem>(props: {
       }
       if (direction === 'forward') {
         mode.set(1)
-        dragX.set(reduced ? withTiming(w * 1.25, REDUCED_TIMING, done) : withSpring(w * 1.25, BUTTON_SPRING, done))
+        dragX.set(
+          reduced
+            ? withTiming(w * 1.25, REDUCED_TIMING, done)
+            : withSpring(w * 1.25, BUTTON_SPRING, done)
+        )
       } else {
         mode.set(2)
         prevX.set(-w * DECK_PREV_OFFSCREEN)
-        prevX.set(reduced ? withTiming(0, REDUCED_TIMING, done) : withSpring(0, BUTTON_SPRING, done))
+        prevX.set(
+          reduced ? withTiming(0, REDUCED_TIMING, done) : withSpring(0, BUTTON_SPRING, done)
+        )
       }
     },
     [commit, count, dragX, mode, prevX, reduced, width]
@@ -200,8 +210,14 @@ export function ProjectDeck<T extends DeckItem>(props: {
           onLayout={onLayout}
           accessible
           accessibilityRole="adjustable"
-          accessibilityLabel={top ? `${t('counter', { index: topIndex + 1, total: count })}` : undefined}
-          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, { name: 'activate' }]}
+          accessibilityLabel={
+            top ? `${t('counter', { index: topIndex + 1, total: count })}` : undefined
+          }
+          accessibilityActions={[
+            { name: 'increment' },
+            { name: 'decrement' },
+            { name: 'activate' }
+          ]}
           onAccessibilityAction={(event) => {
             if (event.nativeEvent.actionName === 'increment') {
               step('forward')
@@ -238,7 +254,9 @@ export function ProjectDeck<T extends DeckItem>(props: {
         <NavButton label={t('previous')} onPress={() => step('back')}>
           <ChevronLeft size={18} color={colors.textSecondary} />
         </NavButton>
-        <Text style={styles.counter}>{topIndex >= 0 ? t('counter', { index: topIndex + 1, total: count }) : ''}</Text>
+        <Text style={styles.counter}>
+          {topIndex >= 0 ? t('counter', { index: topIndex + 1, total: count }) : ''}
+        </Text>
         <NavButton label={t('next')} onPress={() => step('forward')}>
           <ChevronRight size={18} color={colors.textSecondary} />
         </NavButton>
@@ -336,7 +354,12 @@ const styles = StyleSheet.create({
   },
   fill: { flex: 1 },
   shade: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.bgBase },
-  hint: { color: colors.textMuted, fontSize: 12, textAlign: 'center', paddingHorizontal: spacing.xl },
+  hint: {
+    color: colors.textMuted,
+    fontSize: 12,
+    textAlign: 'center',
+    paddingHorizontal: spacing.xl
+  },
   nav: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -355,5 +378,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   navPressed: { transform: [{ scale: 0.94 }] },
-  counter: { color: colors.textMuted, fontSize: 13, fontVariant: ['tabular-nums'], minWidth: 60, textAlign: 'center' }
+  counter: {
+    color: colors.textMuted,
+    fontSize: 13,
+    fontVariant: ['tabular-nums'],
+    minWidth: 60,
+    textAlign: 'center'
+  }
 })

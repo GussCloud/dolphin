@@ -57,12 +57,16 @@ export function startAccountDeviceService(deps: AccountDeviceServiceDeps): Accou
     const active = ensureActiveDolphinProfile(deps.userDataPath)
     return active.profile.id === processProfileId ? active : null
   }
-  const call = async <T>(work: (session: DolphinCloudSession) => Promise<T>): Promise<AccountCallResult<T>> => {
+  const call = async <T>(
+    work: (session: DolphinCloudSession) => Promise<T>
+  ): Promise<AccountCallResult<T>> => {
     const profile = processProfile()
     if (!profile?.profile.cloud) {
       return { status: 'signed-out' }
     }
-    return mapAccountCallResult(await runOrgMemberCall(deps.config, profile, deps.userDataPath, work))
+    return mapAccountCallResult(
+      await runOrgMemberCall(deps.config, profile, deps.userDataPath, work)
+    )
   }
   const identity = (): AccountDeviceIdentity | null => {
     const keypair = deps.getKeypair()
@@ -75,11 +79,14 @@ export function startAccountDeviceService(deps: AccountDeviceServiceDeps): Accou
       : null
   }
   const api: AccountDeviceApi = {
-    register: (registration) => call((session) => putAccountDevice(deps.config, session, registration)),
+    register: (registration) =>
+      call((session) => putAccountDevice(deps.config, session, registration)),
     waitForRequests: (relayHostId, signal) =>
       call((session) => waitForAccountPairRequests(deps.config, session, relayHostId, signal)),
     answer: (requestId, relayHostId, answer) =>
-      call((session) => answerAccountPairRequest(deps.config, session, { requestId, relayHostId, answer }))
+      call((session) =>
+        answerAccountPairRequest(deps.config, session, { requestId, relayHostId, answer })
+      )
   }
   const agent = new AccountDeviceAgent({
     api,

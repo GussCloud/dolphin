@@ -103,7 +103,10 @@ export async function answerAccountPairRequest(
 ): Promise<void> {
   const response = await fetch(
     url(config, `/v1/account/pair-requests/${encodeURIComponent(args.requestId)}/answer`),
-    cloudBearerRequestInit('POST', session.accessToken, { ...args.answer, relayHostId: args.relayHostId })
+    cloudBearerRequestInit('POST', session.accessToken, {
+      ...args.answer,
+      relayHostId: args.relayHostId
+    })
   )
   await ensureOk(response)
   await cancelUnreadResponseBody(response)

@@ -85,7 +85,9 @@ describe('DolphinAccountStore', () => {
         throw new DolphinAccountHttpError(401, 'invalid_grant')
       })
     })
-    await expect(store.withAccessToken(async (token) => token)).rejects.toMatchObject({ status: 401 })
+    await expect(store.withAccessToken(async (token) => token)).rejects.toMatchObject({
+      status: 401
+    })
     expect(store.getState()).toEqual({ status: 'signed-out' })
     expect(storage.value).toBeNull()
   })
@@ -96,7 +98,9 @@ describe('DolphinAccountStore', () => {
         throw new TypeError('Network request failed')
       })
     })
-    await expect(store.withAccessToken(async (token) => token)).rejects.toThrow('Network request failed')
+    await expect(store.withAccessToken(async (token) => token)).rejects.toThrow(
+      'Network request failed'
+    )
     expect(store.getState()).toMatchObject({ status: 'signed-in' })
   })
 

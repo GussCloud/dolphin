@@ -23,7 +23,9 @@ const StoredSession = z.object({
 
 export async function readStoredAccountSession(): Promise<DolphinAccountSession | null> {
   const raw =
-    Platform.OS === 'web' ? await AsyncStorage.getItem(WEB_SESSION_KEY) : await readPairingKeychainItem(SESSION_KEY)
+    Platform.OS === 'web'
+      ? await AsyncStorage.getItem(WEB_SESSION_KEY)
+      : await readPairingKeychainItem(SESSION_KEY)
   if (!raw) {
     return null
   }

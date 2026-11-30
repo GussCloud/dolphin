@@ -103,7 +103,10 @@ export class DolphinAccountStore {
         return next
       })
       .catch(async (error: unknown) => {
-        if (error instanceof DolphinAccountHttpError && (error.status === 401 || error.status === 400)) {
+        if (
+          error instanceof DolphinAccountHttpError &&
+          (error.status === 401 || error.status === 400)
+        ) {
           await this.adopt(null, true)
           return null
         }
@@ -141,7 +144,11 @@ export const dolphinAccount = new DolphinAccountStore(createDolphinAccountApi(),
 
 export function useDolphinAccountState(): DolphinAccountState {
   void dolphinAccount.load()
-  return useSyncExternalStore(dolphinAccount.subscribe, dolphinAccount.getState, dolphinAccount.getState)
+  return useSyncExternalStore(
+    dolphinAccount.subscribe,
+    dolphinAccount.getState,
+    dolphinAccount.getState
+  )
 }
 
 /** After any successful sign-in the first-open welcome should not come back. */

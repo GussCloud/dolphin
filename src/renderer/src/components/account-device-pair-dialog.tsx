@@ -36,14 +36,17 @@ export function AccountDevicePairDialog(): React.JSX.Element {
 
   const add = useCallback((prompt: AccountPairRequestPrompt) => {
     setRequests((current) =>
-      current.some((request) => request.requestId === prompt.requestId) ? current : [...current, prompt]
+      current.some((request) => request.requestId === prompt.requestId)
+        ? current
+        : [...current, prompt]
     )
   }, [])
 
   useEffect(() => {
     const mobile = window.api.mobile
     const stopRequests = mobile.onAccountPairRequest?.(add) ?? (() => {})
-    const stopClosed = mobile.onAccountPairRequestClosed?.(({ requestId }) => remove(requestId)) ?? (() => {})
+    const stopClosed =
+      mobile.onAccountPairRequestClosed?.(({ requestId }) => remove(requestId)) ?? (() => {})
     // Why: a request can arrive while the window is reloading; main keeps it until answered.
     void mobile
       .listPendingAccountPairRequests?.()
@@ -62,8 +65,10 @@ export function AccountDevicePairDialog(): React.JSX.Element {
         return
       }
       setAnswering(request.requestId)
-      void (window.api.mobile.answerAccountPairRequest?.({ requestId: request.requestId, approve }) ??
-        Promise.resolve(false))
+      void (
+        window.api.mobile.answerAccountPairRequest?.({ requestId: request.requestId, approve }) ??
+        Promise.resolve(false)
+      )
         .catch(() => false)
         // Why remove either way: false means main already settled it (expired or answered elsewhere).
         .then(() => remove(request.requestId))
@@ -73,7 +78,11 @@ export function AccountDevicePairDialog(): React.JSX.Element {
 
   return (
     <Dialog open={active !== null} onOpenChange={(open) => !open && answer(false)}>
-      <DialogContent showCloseButton={false} className="sm:max-w-md" data-testid="account-device-pair-dialog">
+      <DialogContent
+        showCloseButton={false}
+        className="sm:max-w-md"
+        data-testid="account-device-pair-dialog"
+      >
         <DialogHeader>
           <DialogTitle>
             {translate('auto.components.accountDevicePair.title', 'Allow a phone to connect?')}

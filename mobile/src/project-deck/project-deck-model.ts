@@ -52,14 +52,19 @@ export function isRunningState(state: AgentDotState): boolean {
   return RUNNING.has(state)
 }
 
-function teammateFor(worktree: Worktree, row: RuntimeWorktreeAgentRow, now: number): ProjectTeammate {
+function teammateFor(
+  worktree: Worktree,
+  row: RuntimeWorktreeAgentRow,
+  now: number
+): ProjectTeammate {
   const agentType = agentRowIdentity(row)
   return {
     key: `${worktree.worktreeId}:${row.paneKey}`,
     worktree,
     paneKey: row.paneKey,
     agentType,
-    name: row.displayName?.trim() || row.taskTitle?.trim() || worktree.displayName || worktree.branch,
+    name:
+      row.displayName?.trim() || row.taskTitle?.trim() || worktree.displayName || worktree.branch,
     message: agentDisplayLabel(row, now),
     state: agentDotState(row, now),
     updatedAt: row.updatedAt

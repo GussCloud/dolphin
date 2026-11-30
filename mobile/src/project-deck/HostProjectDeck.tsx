@@ -22,7 +22,10 @@ export function HostProjectDeck(props: {
   repoIcons: ReadonlyMap<string, MobileRenderableRepoIcon>
   onOpenProject: (card: ProjectCard) => void
 }) {
-  const cards = useMemo(() => buildProjectCards(props.worktrees, props.now), [props.worktrees, props.now])
+  const cards = useMemo(
+    () => buildProjectCards(props.worktrees, props.now),
+    [props.worktrees, props.now]
+  )
   return (
     <ScrollView
       contentContainerStyle={{ paddingBottom: FAB_SIZE + spacing.xl + props.bottomInset }}

@@ -58,7 +58,10 @@ export function AccountWelcomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.hero}>
             <DolphinLogo size={40} />
@@ -68,9 +71,17 @@ export function AccountWelcomeScreen() {
             <Text style={styles.body}>{t('welcomeBody')}</Text>
           </View>
           <View style={styles.panel}>
-            <Benefit icon={<Monitor size={16} color={colors.textSecondary} />} title={t('benefitDevicesTitle')} body={t('benefitDevicesBody')} />
+            <Benefit
+              icon={<Monitor size={16} color={colors.textSecondary} />}
+              title={t('benefitDevicesTitle')}
+              body={t('benefitDevicesBody')}
+            />
             <View style={styles.divider} />
-            <Benefit icon={<Wifi size={16} color={colors.textSecondary} />} title={t('benefitReachTitle')} body={t('benefitReachBody')} />
+            <Benefit
+              icon={<Wifi size={16} color={colors.textSecondary} />}
+              title={t('benefitReachTitle')}
+              body={t('benefitReachBody')}
+            />
           </View>
           <View style={styles.tabs} accessibilityRole="tablist">
             {(['create', 'signin'] as const).map((value) => (
@@ -121,13 +132,19 @@ export function AccountWelcomeScreen() {
               </Text>
             ) : null}
             <Pressable
-              style={({ pressed }) => [styles.primary, pressed && styles.pressed, busy && styles.busy]}
+              style={({ pressed }) => [
+                styles.primary,
+                pressed && styles.pressed,
+                busy && styles.busy
+              ]}
               onPress={() => void submit()}
               disabled={busy}
               accessibilityRole="button"
             >
               {busy ? <ActivityIndicator size="small" color={colors.bgBase} /> : null}
-              <Text style={styles.primaryText}>{mode === 'create' ? t('createAccount') : t('signIn')}</Text>
+              <Text style={styles.primaryText}>
+                {mode === 'create' ? t('createAccount') : t('signIn')}
+              </Text>
             </Pressable>
           </View>
           <Pressable style={styles.ghost} onPress={pairWithQr} accessibilityRole="button">
@@ -219,7 +236,13 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.98 }] },
   busy: { opacity: 0.7 },
   primaryText: { color: colors.bgBase, fontSize: 15, fontWeight: '600' },
-  ghost: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  ghost: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm
+  },
   ghostText: { color: colors.textSecondary, fontSize: 14, fontWeight: '500' },
   fine: { color: colors.textMuted, fontSize: 12, textAlign: 'center' }
 })

@@ -275,12 +275,7 @@ async function launchDesktopMode(
         provisionRelay: (context, params) => relayService.provisionRelay(context, params)
       })
       relayService.start()
-      // Why after the relay: an approved account phone gets a Relay-backed offer when one can be minted.
-      startAccountDevicePairing({
-        config: cloudAuth.config,
-        userDataPath: getProfileUserDataPath(),
-        runtimeRpc
-      })
+      startAccountDevicePairing(cloudAuth.config, runtimeRpc)
       // Why: sleeping past relay-token expiry kills the broker with no retry
       // timer; resume is the moment that state becomes recoverable.
       powerMonitor.on('resume', () => state.desktopRelayService?.ensureLive())

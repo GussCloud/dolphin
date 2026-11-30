@@ -17,7 +17,11 @@ export function MobileHomeEmptyWithAccount(props: {
       contentContainerStyle={[
         styles.content,
         { paddingBottom: props.bottomInset + 24 },
-        props.isWideLayout && { maxWidth: props.contentMaxWidth, width: '100%', alignSelf: 'center' }
+        props.isWideLayout && {
+          maxWidth: props.contentMaxWidth,
+          width: '100%',
+          alignSelf: 'center'
+        }
       ]}
     >
       <AccountDevicesSection

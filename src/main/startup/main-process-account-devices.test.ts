@@ -43,7 +43,10 @@ describe('createAccountPairingOffer', () => {
     await expect(createAccountPairingOffer({ createMobilePairingOffer }, 'Pixel')).resolves.toBe(
       'dolphin://pair?code=lan'
     )
-    expect(createMobilePairingOffer.mock.calls[1]![0]).toMatchObject({ connectionMode: 'local-only', rotate: true })
+    expect(createMobilePairingOffer.mock.calls[1]![0]).toMatchObject({
+      connectionMode: 'local-only',
+      rotate: true
+    })
   })
 
   it('returns null when no offer can be made at all', async () => {
@@ -52,6 +55,8 @@ describe('createAccountPairingOffer', () => {
       reason: 'network_exposure_failed' as const,
       guidance: ''
     }))
-    await expect(createAccountPairingOffer({ createMobilePairingOffer }, 'Pixel')).resolves.toBeNull()
+    await expect(
+      createAccountPairingOffer({ createMobilePairingOffer }, 'Pixel')
+    ).resolves.toBeNull()
   })
 })

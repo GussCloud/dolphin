@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AccountPairRequestPrompt } from '../../shared/account-device-pairing'
-import { AccountPairRequestPrompts, type AccountPairPromptSink } from './account-pair-request-prompts'
+import {
+  AccountPairRequestPrompts,
+  type AccountPairPromptSink
+} from './account-pair-request-prompts'
 
 afterEach(() => {
   vi.useRealTimers()

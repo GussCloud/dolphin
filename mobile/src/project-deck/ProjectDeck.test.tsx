@@ -7,7 +7,11 @@ type Handlers = {
   onUpdate?: (e: { translationX: number }) => void
   onEnd?: (e: { velocityX: number }) => void
 }
-type SpringCall = { to: number; config: { velocity?: number; dampingRatio?: number }; callback?: (finished?: boolean) => void }
+type SpringCall = {
+  to: number
+  config: { velocity?: number; dampingRatio?: number }
+  callback?: (finished?: boolean) => void
+}
 
 const harness = vi.hoisted((): { pans: Handlers[]; springs: SpringCall[]; haptics: number } => ({
   pans: [],
@@ -45,7 +49,9 @@ vi.mock('react-native-gesture-handler', () => {
   }
   return { Gesture: { Pan: pan }, GestureDetector: 'GestureDetector' }
 })
-vi.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }))
+vi.mock('react-native-worklets', () => ({
+  scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args)
+}))
 vi.mock('react-native-reanimated', async () => {
   const { useState } = await import('react')
   return {
@@ -104,7 +110,9 @@ function render(onOpen = vi.fn()) {
 }
 
 function topOrder(): string[] {
-  return renderer!.root.findAll((node) => String(node.props.testID ?? '').startsWith('card-')).map((node) => String(node.props.testID).slice(5))
+  return renderer!.root
+    .findAll((node) => String(node.props.testID ?? '').startsWith('card-'))
+    .map((node) => String(node.props.testID).slice(5))
 }
 
 function drag(translationX: number, velocityX: number): void {
@@ -143,7 +151,9 @@ describe('ProjectDeck', () => {
 
   it('opens the top card on tap and steps with the buttons without overshoot', () => {
     const { onOpen } = render()
-    const topPress = renderer!.root.findAll((node) => String(node.type) === 'Pressable' && node.props.disabled === false)[0]!
+    const topPress = renderer!.root.findAll(
+      (node) => String(node.type) === 'Pressable' && node.props.disabled === false
+    )[0]!
     act(() => topPress.props.onPress())
     expect(onOpen).toHaveBeenCalledWith({ key: 'dolphin' })
     const next = renderer!.root.find((node) => node.props.accessibilityLabel === 'Next project')

@@ -19,18 +19,22 @@ export type ProjectTeammatesState = {
 }
 
 /** One project's teammates on a host, read from the host's own catalog while the screen is focused. */
-export function useProjectTeammates(hostId: string, projectKey: string): ProjectTeammatesState & {
+export function useProjectTeammates(
+  hostId: string,
+  projectKey: string
+): ProjectTeammatesState & {
   client: ReturnType<typeof useHostClient>['client']
 } {
   const { client, state } = useHostClient(hostId)
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the cache holds the host screen's own worktree.ps rows for this host; buildProjectCards reads only fields it guards.
-  const [worktrees, setWorktrees] = useState<Worktree[] | null>(() => (getCachedWorktrees(hostId) as Worktree[] | null) ?? null)
+  const [worktrees, setWorktrees] = useState<Worktree[] | null>(() => cachedWorktreeRows(hostId))
   const [now, setNow] = useState(() => Date.now())
   const [focused, setFocused] = useState(false)
   const [defaultView, setDefaultView] = useState<'chat' | 'terminal'>('terminal')
 
   useEffect(() => {
-    void loadDefaultSessionView().then((view) => setDefaultView(view === 'chat' ? 'chat' : 'terminal'))
+    void loadDefaultSessionView().then((view) =>
+      setDefaultView(view === 'chat' ? 'chat' : 'terminal')
+    )
   }, [])
 
   const refresh = useCallback(async () => {
@@ -38,7 +42,9 @@ export function useProjectTeammates(hostId: string, projectKey: string): Project
       return
     }
     try {
-      const reply = await worktreeCatalogRead.requestSingleFlight(client, hostId, { limit: WORKTREE_PS_FULL_LIMIT })
+      const reply = await worktreeCatalogRead.requestSingleFlight(client, hostId, {
+        limit: WORKTREE_PS_FULL_LIMIT
+      })
       const catalog = worktreeCatalogRead.interpret(reply)
       if (!catalog.accepted) {
         return
@@ -70,8 +76,16 @@ export function useProjectTeammates(hostId: string, projectKey: string): Project
   }, [focused, refresh])
 
   const card = useMemo(
-    () => (worktrees ? (buildProjectCards(worktrees, now).find((c) => c.key === projectKey) ?? null) : null),
+    () =>
+      worktrees
+        ? (buildProjectCards(worktrees, now).find((c) => c.key === projectKey) ?? null)
+        : null,
     [now, projectKey, worktrees]
   )
   return { card, loaded: worktrees !== null, now, defaultView, client }
+}
+
+function cachedWorktreeRows(hostId: string): Worktree[] | null {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the cache holds the host screen's own worktree.ps rows for this host; buildProjectCards reads only fields it guards.
+  return getCachedWorktrees(hostId) as Worktree[] | null
 }
