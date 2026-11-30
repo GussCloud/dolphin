@@ -4,6 +4,7 @@ export const hostRoutesEn = {
   // Route titles
   routeHost: 'Host',
   routeAccounts: 'Accounts',
+  routeProject: 'Project',
   routeTasks: 'Tasks',
   routeTerminal: 'Terminal',
   routeSourceControl: 'Source Control',

@@ -5,6 +5,7 @@ export const hostRoutesJa: MobileLocaleMessages<typeof hostRoutesEn> = {
   // Route titles
   routeHost: 'ホスト',
   routeAccounts: 'アカウント',
+  routeProject: 'プロジェクト',
   routeTasks: 'タスク',
   routeTerminal: 'ターミナル',
   routeSourceControl: 'ソース管理',

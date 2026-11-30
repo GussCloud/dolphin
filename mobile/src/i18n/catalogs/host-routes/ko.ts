@@ -5,6 +5,7 @@ export const hostRoutesKo: MobileLocaleMessages<typeof hostRoutesEn> = {
   // Route titles
   routeHost: '호스트',
   routeAccounts: '계정',
+  routeProject: '프로젝트',
   routeTasks: '작업',
   routeTerminal: '터미널',
   routeSourceControl: '소스 제어',
