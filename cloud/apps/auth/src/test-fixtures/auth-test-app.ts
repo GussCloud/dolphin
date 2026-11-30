@@ -1,7 +1,9 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { AccountPairRequestHub } from '../account-pair-request-hub.js'
 import { createAuthApp } from '../app.js'
+import type { AuthRateLimiter } from '../auth-rate-limiter.js'
 import { readAuthConfig } from '../config.js'
 import { hashPassword } from '../secrets.js'
 import { loadSigningKey } from '../signing-key.js'
@@ -20,6 +22,9 @@ export async function createTestAuthApp(
     env?: NodeJS.ProcessEnv
     workPresence?: WorkPresenceRegistry
     streamTiming?: WorkViewStreamTiming
+    rateLimiter?: AuthRateLimiter
+    pairRequestHub?: AccountPairRequestHub
+    now?: () => number
   } = {}
 ) {
   const dataDir = mkdtempSync(join(tmpdir(), 'dolphin-auth-'))
@@ -33,7 +38,10 @@ export async function createTestAuthApp(
     key: await loadSigningKey(dataDir, null),
     azureDevOpsFetch: azure.fetch,
     workPresence,
-    ...(options.streamTiming ? { streamTiming: options.streamTiming } : {})
+    ...(options.streamTiming ? { streamTiming: options.streamTiming } : {}),
+    ...(options.rateLimiter ? { rateLimiter: options.rateLimiter } : {}),
+    ...(options.pairRequestHub ? { pairRequestHub: options.pairRequestHub } : {}),
+    ...(options.now ? { now: options.now } : {})
   })
   return {
     app,
