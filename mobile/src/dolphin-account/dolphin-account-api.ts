@@ -1,9 +1,7 @@
 import { z } from 'zod'
 import { FORK_CLOUD_ORIGINS } from '../../../src/shared/fork-identity'
 
-// Why a separate origin knob: dev builds point at a local auth service.
-export const DOLPHIN_ACCOUNT_ORIGIN =
-  process.env.EXPO_PUBLIC_DOLPHIN_AUTH_URL?.trim() || FORK_CLOUD_ORIGINS.auth
+export const DOLPHIN_ACCOUNT_ORIGIN = FORK_CLOUD_ORIGINS.auth
 
 const REQUEST_TIMEOUT_MS = 15_000
 // The cloud holds a pair-request read up to 25s; leave room for the answer.

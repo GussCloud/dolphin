@@ -158,7 +158,8 @@ export function ProjectDeck<T extends DeckItem>(props: {
       if (over && previous === false) {
         scheduleOnRN(triggerSelection)
       }
-    }
+    },
+    [dragX, mode, prevX, width]
   )
 
   const step = useCallback(
@@ -298,18 +299,21 @@ function DeckCard(props: {
         { scale: pose.scale }
       ]
     }
-  })
-  const shadeStyle = useAnimatedStyle(() => ({
-    opacity: deckCardPose({
-      index,
-      count,
-      mode: mode.get(),
-      dragX: dragX.get(),
-      prevX: prevX.get(),
-      width: width.get(),
-      reduced
-    }).shade
-  }))
+  }, [count, dragX, index, mode, prevX, reduced, width])
+  const shadeStyle = useAnimatedStyle(
+    () => ({
+      opacity: deckCardPose({
+        index,
+        count,
+        mode: mode.get(),
+        dragX: dragX.get(),
+        prevX: prevX.get(),
+        width: width.get(),
+        reduced
+      }).shade
+    }),
+    [count, dragX, index, mode, prevX, reduced, width]
+  )
   return (
     <Animated.View
       style={[styles.card, { height: props.height }, cardStyle]}
