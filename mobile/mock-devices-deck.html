@@ -637,6 +637,82 @@
     color: var(--text-muted);
   }
 
+  /* ── Conta sem dispositivos ── */
+  .phone[data-empty] [data-has-devices],
+  .phone:not([data-empty]) [data-empty-only] {
+    display: none !important;
+  }
+  .empty-card {
+    padding: 20px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .empty-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .empty-card > p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .empty-card > p b {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .link-visual {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 4px;
+  }
+  .link-visual .link-line {
+    flex: 0 0 56px;
+    border-top: 2px dashed var(--border-subtle);
+  }
+  .link-visual .dicon.ghost {
+    background: transparent;
+    border: 1px dashed var(--text-muted);
+    color: var(--text-muted);
+  }
+  .empty-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .empty-steps li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .empty-steps .n {
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--bg-raised);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    flex: none;
+  }
+  .spin-neutral {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    border: 1.5px solid var(--text-muted);
+    border-right-color: transparent;
+    animation: spin 1s linear infinite;
+    flex: none;
+  }
+
   /* ── Início ── */
   .greet {
     padding: 4px 20px 0;
@@ -1910,7 +1986,7 @@
             <div class="welcome-hero">
               <svg width="40" height="40" viewBox="96 90 338 338" aria-hidden="true" data-logo></svg>
               <h2>Seus computadores, no bolso</h2>
-              <p>Crie uma conta Dolphin grátis. Entre com ela no desktop e ele aparece aqui, sem QR code e sem digitar endereço.</p>
+              <p>Crie sua conta Dolphin grátis agora, mesmo sem o computador por perto. Quando você entrar com ela no desktop, ele aparece aqui sozinho.</p>
             </div>
             <div class="panel">
               <div class="benefit">
@@ -1933,6 +2009,10 @@
                 <label for="signup-email">E-mail</label>
                 <input class="input" id="signup-email" type="email" inputmode="email" autocomplete="email" value="voce@exemplo.com" />
               </div>
+              <div class="field">
+                <label for="signup-password">Senha</label>
+                <input class="input" id="signup-password" type="password" autocomplete="new-password" value="exemplo-senha" />
+              </div>
               <button class="btn btn-primary" type="submit">Criar conta grátis</button>
               <button class="btn btn-secondary" type="button" data-reset="inicio">Já tenho conta · Entrar</button>
             </div>
@@ -1943,52 +2023,42 @@
         </div>
       </section>
 
-      <section class="screen" data-screen="conta-ok" hidden>
-        <div class="topbar"><button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button></div>
-        <div class="scroll">
-          <div class="welcome" style="padding-top: 0">
-            <div class="welcome-hero" style="padding-top: 4px">
-              <h2>Conta criada</h2>
-              <p>Falta um passo: entre com a mesma conta no Dolphin do seu computador.</p>
-            </div>
-            <div class="panel">
-              <div class="step done">
-                <div class="n">✓</div>
-                <div><strong>Conta Dolphin</strong><span id="done-email">voce@exemplo.com · plano grátis</span></div>
-              </div>
-              <div class="step">
-                <div class="n">2</div>
-                <div>
-                  <strong>No desktop: Configurações › Conta Dolphin › Entrar</strong>
-                  <span>O computador se registra na conta e liga o servidor móvel.</span>
-                  <div class="waiting-line"><span class="astate" data-s="working"><i></i></span>Aguardando o primeiro computador…</div>
-                </div>
-              </div>
-              <div class="step">
-                <div class="n">3</div>
-                <div>
-                  <strong>Toque no computador para conectar</strong>
-                  <span>A primeira conexão pede confirmação no desktop. Depois é automática.</span>
-                </div>
-              </div>
-            </div>
-            <button class="btn btn-primary" type="button" data-reset="inicio" style="margin-top: auto">Ver meus dispositivos</button>
-          </div>
-        </div>
-      </section>
 
       <!-- ═══ Início ═══ -->
       <section class="screen" data-screen="inicio" hidden>
         <div class="topbar">
           <div class="brand"><svg width="20" height="20" viewBox="96 90 338 338" aria-hidden="true" data-logo></svg>Dolphin</div>
-          <button class="icon-btn" type="button" data-push="notificacoes" aria-label="Notificações"><span data-icon="bell"></span><span class="badge-dot" id="bell-dot"></span></button>
+          <button class="icon-btn" type="button" data-push="notificacoes" aria-label="Notificações"><span data-icon="bell"></span><span class="badge-dot" id="bell-dot" data-has-devices></span></button>
           <button class="icon-btn" type="button" data-push="configuracoes" aria-label="Configurações e conta"><span class="avatar">VC</span></button>
         </div>
         <div class="scroll">
           <div class="greet">
-            <h2>Bem-vindo de volta</h2>
-            <p>voce@exemplo.com · 3 dispositivos na conta</p>
+            <h2 id="greet-title">Bem-vindo de volta</h2>
+            <p id="greet-sub">voce@exemplo.com · 3 dispositivos na conta</p>
           </div>
+          <div data-empty-only>
+            <div class="list" style="padding-top: 16px">
+              <div class="panel empty-card">
+                <div class="link-visual" aria-hidden="true">
+                  <span class="dicon"><span data-icon="phone"></span></span>
+                  <span class="link-line"></span>
+                  <span class="dicon ghost"><span data-icon="monitor"></span></span>
+                </div>
+                <h3>Nenhum dispositivo encontrado na conta</h3>
+                <p>Entre com <b class="acct-email">voce@exemplo.com</b> no Dolphin do seu computador. Ele aparece aqui sozinho, sem QR code.</p>
+                <ol class="empty-steps">
+                  <li><span class="n">1</span>Abra o Dolphin no desktop</li>
+                  <li><span class="n">2</span>Vá em Configurações › Conta Dolphin › Entrar</li>
+                  <li><span class="n">3</span>Use o mesmo e-mail desta conta</li>
+                </ol>
+                <div class="waiting-line"><span class="spin-neutral" aria-hidden="true"></span>Procurando dispositivos na conta…</div>
+                <button class="btn btn-primary" type="button" data-recheck><span class="lbl">Verificar agora</span></button>
+              </div>
+              <button class="btn btn-ghost" type="button" data-push="parear"><span data-icon="qr"></span>Prefere sem conta? Parear por QR</button>
+              <p class="fineprint">Ainda não tem o Dolphin no computador? Instale a versão desktop e entre com esta conta.</p>
+            </div>
+          </div>
+          <div data-has-devices>
           <div class="stats-row">
             <div class="stat"><b>24</b><span>Agentes iniciados</span></div>
             <div class="stat"><b>11h 40min</b><span>Tempo de agentes</span></div>
@@ -2035,6 +2105,7 @@
               <span class="rmain"><strong>5 tarefas abertas</strong><span>GitHub e Linear · 2 atribuídas a você</span></span>
               <span data-icon="chev"></span>
             </button>
+          </div>
           </div>
         </div>
       </section>
@@ -2169,13 +2240,14 @@
         <div class="scroll">
           <div class="greet" style="display: flex; gap: 14px; align-items: center; padding-top: 8px">
             <span class="avatar" style="width: 56px; height: 56px; border-radius: 28px; font-size: 18px">VC</span>
-            <div><h2 style="font-size: 18px">voce@exemplo.com</h2><p>Plano grátis</p></div>
+            <div><h2 style="font-size: 18px" class="acct-email">voce@exemplo.com</h2><p>Plano grátis</p></div>
           </div>
           <div class="section-title"><span>Dispositivos da conta</span></div>
           <div class="settings-group">
-            <div class="setting"><span data-icon="monitor"></span>MacBook Pro<span class="sv"><span class="dot on"></span>Online</span></div>
-            <div class="setting"><span data-icon="server"></span>Workstation Linux<span class="sv"><span class="dot on"></span>Online</span></div>
-            <div class="setting"><span data-icon="monitor"></span>Notebook Windows<span class="sv">Há 2 dias</span></div>
+            <div class="setting" data-has-devices><span data-icon="monitor"></span>MacBook Pro<span class="sv"><span class="dot on"></span>Online</span></div>
+            <div class="setting" data-has-devices><span data-icon="server"></span>Workstation Linux<span class="sv"><span class="dot on"></span>Online</span></div>
+            <div class="setting" data-has-devices><span data-icon="monitor"></span>Notebook Windows<span class="sv">Há 2 dias</span></div>
+            <div class="setting" data-empty-only style="color: var(--text-secondary); font-size: 13px; padding-block: 12px"><span data-icon="monitor"></span>Nenhum computador ainda. Entre com esta conta no Dolphin do desktop.</div>
             <div class="setting"><span data-icon="phone"></span>Este celular<span class="sv">iPhone</span></div>
           </div>
           <p class="fineprint" style="padding: 10px 24px 0; text-align: left">Remover um dispositivo da conta o desconecta deste celular. O desktop pede login de novo.</p>
@@ -3073,6 +3145,11 @@
     renderers.tarefas = () => renderTasks(document.querySelector('#task-seg [aria-pressed="true"]').dataset.f)
 
     renderers.notificacoes = () => {
+      if (accountEmpty) {
+        document.getElementById('notif-list').innerHTML =
+          '<p class="fineprint" style="padding:48px 32px">Nenhuma notificação ainda. Elas chegam quando um computador da conta tiver agentes rodando.</p>'
+        return
+      }
       const items = []
       PROJECTS.forEach((p) => p.mates.forEach((m) => (ATTENTION.has(m.state) || m.state === 'done') && items.push({ p, m })))
       items.sort((a, b) => RANK[a.m.state] - RANK[b.m.state])
@@ -3091,6 +3168,32 @@
       const lead = PROJECTS[0].mates[0]
       document.getElementById('resume-line').textContent = `${STATE_LABEL[lead.state]} · ${lead.msg}`
     }
+
+    /* ─────────────── Conta sem dispositivos ─────────────── */
+    const phone = document.querySelector('.phone')
+    let accountEmpty = false
+    function setEmpty(v) {
+      accountEmpty = v
+      phone.toggleAttribute('data-empty', v)
+      document.getElementById('greet-title').textContent = v ? 'Conta pronta' : 'Bem-vindo de volta'
+      const email = document.querySelector('.acct-email').textContent
+      document.getElementById('greet-sub').textContent = v ? `${email} · nenhum dispositivo ainda` : `${email} · 3 dispositivos na conta`
+    }
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-recheck]')
+      if (!btn || btn.disabled) return
+      btn.disabled = true
+      // Simulates the desktop signing in with the same account between checks.
+      morph(btn, 'Procurando…', () => {
+        setTimeout(() => {
+          setEmpty(false)
+          btn.disabled = false
+          btn.querySelector('.lbl').textContent = 'Verificar agora'
+          resetTo([['inicio']])
+          toast('2 computadores encontrados na conta')
+        }, 500)
+      })
+    })
 
     /* ─────────────── Wiring ─────────────── */
     document.addEventListener('click', (e) => {
@@ -3112,9 +3215,12 @@
     })
     document.getElementById('signup-form').addEventListener('submit', (e) => {
       e.preventDefault()
+      // The account exists on its own; no desktop is needed to create it.
       const email = document.getElementById('signup-email').value.trim() || 'voce@exemplo.com'
-      document.getElementById('done-email').textContent = `${email} · plano grátis`
-      push('conta-ok')
+      document.querySelectorAll('.acct-email').forEach((el) => (el.textContent = email))
+      setEmpty(true)
+      resetTo([['inicio']])
+      toast('Conta criada')
     })
     document.addEventListener('keydown', (e) => {
       if (e.target.closest('input')) return
@@ -3129,7 +3235,7 @@
     const TEAM = ['equipe', { project: 'dolphin' }]
     const JUMPS = [
       ['conta', 'Criar conta', [['conta']]],
-      ['conta-ok', 'Conta criada', [['conta'], ['conta-ok']]],
+      ['sem-dispositivos', 'Sem dispositivos', [['inicio']]],
       ['inicio', 'Início', [['inicio']]],
       ['projetos', 'Projetos', [['inicio'], ['projetos', HOST]]],
       ['equipe', 'Teammates', [['inicio'], ['projetos', HOST], TEAM]],
@@ -3143,7 +3249,7 @@
     ]
     const NOTES = {
       conta: 'Primeira abertura sem conta. O usuário cria a conta grátis com e-mail ou entra numa existente. O QR code continua para quem não quer conta.',
-      'conta-ok': 'Depois do cadastro, o app mostra o único passo que falta: entrar com a mesma conta no desktop.',
+      'sem-dispositivos': 'A conta é criada só no celular, sem depender do desktop. Sem nenhum dispositivo na conta, o início avisa e pede para entrar com o mesmo e-mail no Dolphin do computador.',
       inicio: 'Com a conta logada nos dois lados, os computadores aparecem sozinhos, com estado ao vivo e o caminho da conexão. Toque num dispositivo para ver os projetos.',
       projetos: 'A árvore vira um baralho: um card por projeto, com quem precisa de você, quem está rodando e quem terminou. Arraste o card do topo ou toque nele para abrir.',
       equipe: 'Ao abrir um projeto aparecem os teammates nos estados que existem hoje. Toque num deles para cair no chat ou no terminal.',
@@ -3163,6 +3269,7 @@
     function jump(key) {
       const j = JUMPS.find((x) => x[0] === key)
       if (!j) return
+      setEmpty(key === 'sem-dispositivos')
       resetTo(j[2])
       try {
         history.replaceState(null, '', `#${key}`)
@@ -3173,11 +3280,12 @@
       if (!top) return
       let key = top.id
       if (key === 'sessao') key = session?.tab === 'terminal' ? 'terminal' : 'chat'
+      if (key === 'inicio' && accountEmpty) key = 'sem-dispositivos'
       jumpEl.querySelectorAll('[data-jump]').forEach((b) => {
         if (b.dataset.jump === key) b.setAttribute('aria-current', 'page')
         else b.removeAttribute('aria-current')
       })
-      document.getElementById('note-text').textContent = NOTES[top.id] || ''
+      document.getElementById('note-text').textContent = NOTES[key] || NOTES[top.id] || ''
     }
 
     hydrateIcons()
