@@ -1973,8 +1973,13 @@
     <div class="statusbar" aria-hidden="true">
       <span>9:41</span>
       <span class="sys">
-        <svg class="i" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16" /></svg>
-        <svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2" /><path d="M22 11v2" /></svg>
+        <svg class="i" viewBox="0 0 24 24">
+          <path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16" />
+        </svg>
+        <svg class="i" viewBox="0 0 24 24">
+          <rect x="2" y="7" width="18" height="10" rx="2" />
+          <path d="M22 11v2" />
+        </svg>
       </span>
     </div>
 
@@ -1984,9 +1989,18 @@
         <div class="scroll">
           <form class="welcome" id="signup-form" novalidate>
             <div class="welcome-hero">
-              <svg width="40" height="40" viewBox="96 90 338 338" aria-hidden="true" data-logo></svg>
+              <svg
+                width="40"
+                height="40"
+                viewBox="96 90 338 338"
+                aria-hidden="true"
+                data-logo
+              ></svg>
               <h2>Seus computadores, no bolso</h2>
-              <p>Crie sua conta Dolphin grátis agora, mesmo sem o computador por perto. Quando você entrar com ela no desktop, ele aparece aqui sozinho.</p>
+              <p>
+                Crie sua conta Dolphin grátis agora, mesmo sem o computador por perto. Quando você
+                entrar com ela no desktop, ele aparece aqui sozinho.
+              </p>
             </div>
             <div class="panel">
               <div class="benefit">
@@ -2007,29 +2021,58 @@
             <div class="stack">
               <div class="field">
                 <label for="signup-email">E-mail</label>
-                <input class="input" id="signup-email" type="email" inputmode="email" autocomplete="email" value="voce@exemplo.com" />
+                <input
+                  class="input"
+                  id="signup-email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  value="voce@exemplo.com"
+                />
               </div>
               <div class="field">
                 <label for="signup-password">Senha</label>
-                <input class="input" id="signup-password" type="password" autocomplete="new-password" value="exemplo-senha" />
+                <input
+                  class="input"
+                  id="signup-password"
+                  type="password"
+                  autocomplete="new-password"
+                  value="exemplo-senha"
+                />
               </div>
               <button class="btn btn-primary" type="submit">Criar conta grátis</button>
-              <button class="btn btn-secondary" type="button" data-reset="inicio">Já tenho conta · Entrar</button>
+              <button class="btn btn-secondary" type="button" data-reset="inicio">
+                Já tenho conta · Entrar
+              </button>
             </div>
             <div class="divider">ou</div>
-            <button class="btn btn-ghost" type="button" data-push="parear"><span data-icon="qr"></span>Parear sem conta, com QR code</button>
+            <button class="btn btn-ghost" type="button" data-push="parear">
+              <span data-icon="qr"></span>Parear sem conta, com QR code
+            </button>
             <p class="fineprint">O pareamento por QR continua funcionando como hoje.</p>
           </form>
         </div>
       </section>
 
-
       <!-- ═══ Início ═══ -->
       <section class="screen" data-screen="inicio" hidden>
         <div class="topbar">
-          <div class="brand"><svg width="20" height="20" viewBox="96 90 338 338" aria-hidden="true" data-logo></svg>Dolphin</div>
-          <button class="icon-btn" type="button" data-push="notificacoes" aria-label="Notificações"><span data-icon="bell"></span><span class="badge-dot" id="bell-dot" data-has-devices></span></button>
-          <button class="icon-btn" type="button" data-push="configuracoes" aria-label="Configurações e conta"><span class="avatar">VC</span></button>
+          <div class="brand">
+            <svg width="20" height="20" viewBox="96 90 338 338" aria-hidden="true" data-logo></svg
+            >Dolphin
+          </div>
+          <button class="icon-btn" type="button" data-push="notificacoes" aria-label="Notificações">
+            <span data-icon="bell"></span
+            ><span class="badge-dot" id="bell-dot" data-has-devices></span>
+          </button>
+          <button
+            class="icon-btn"
+            type="button"
+            data-push="configuracoes"
+            aria-label="Configurações e conta"
+          >
+            <span class="avatar">VC</span>
+          </button>
         </div>
         <div class="scroll">
           <div class="greet">
@@ -2045,67 +2088,129 @@
                   <span class="dicon ghost"><span data-icon="monitor"></span></span>
                 </div>
                 <h3>Nenhum dispositivo encontrado na conta</h3>
-                <p>Entre com <b class="acct-email">voce@exemplo.com</b> no Dolphin do seu computador. Ele aparece aqui sozinho, sem QR code.</p>
+                <p>
+                  Entre com <b class="acct-email">voce@exemplo.com</b> no Dolphin do seu computador.
+                  Ele aparece aqui sozinho, sem QR code.
+                </p>
                 <ol class="empty-steps">
                   <li><span class="n">1</span>Abra o Dolphin no desktop</li>
                   <li><span class="n">2</span>Vá em Configurações › Conta Dolphin › Entrar</li>
                   <li><span class="n">3</span>Use o mesmo e-mail desta conta</li>
                 </ol>
-                <div class="waiting-line"><span class="spin-neutral" aria-hidden="true"></span>Procurando dispositivos na conta…</div>
-                <button class="btn btn-primary" type="button" data-recheck><span class="lbl">Verificar agora</span></button>
+                <div class="waiting-line">
+                  <span class="spin-neutral" aria-hidden="true"></span>Procurando dispositivos na
+                  conta…
+                </div>
+                <button class="btn btn-primary" type="button" data-recheck>
+                  <span class="lbl">Verificar agora</span>
+                </button>
               </div>
-              <button class="btn btn-ghost" type="button" data-push="parear"><span data-icon="qr"></span>Prefere sem conta? Parear por QR</button>
-              <p class="fineprint">Ainda não tem o Dolphin no computador? Instale a versão desktop e entre com esta conta.</p>
+              <button class="btn btn-ghost" type="button" data-push="parear">
+                <span data-icon="qr"></span>Prefere sem conta? Parear por QR
+              </button>
+              <p class="fineprint">
+                Ainda não tem o Dolphin no computador? Instale a versão desktop e entre com esta
+                conta.
+              </p>
             </div>
           </div>
           <div data-has-devices>
-          <div class="stats-row">
-            <div class="stat"><b>24</b><span>Agentes iniciados</span></div>
-            <div class="stat"><b>11h 40min</b><span>Tempo de agentes</span></div>
-            <div class="stat"><b>7</b><span>PRs criados</span></div>
-          </div>
-          <div class="section-title"><span>Retomar</span></div>
-          <div class="list">
-            <button class="panel resume press" type="button" data-open-mate="dolphin:lead">
-              <span class="ag xs" data-a="claude">CL</span>
-              <span class="rmain"><strong>lead · dolphin</strong><span id="resume-line"></span></span>
-              <span data-icon="chev"></span>
-            </button>
-          </div>
-          <div class="section-title"><span>Dispositivos</span><span class="sample">Exemplo</span></div>
-          <div class="list">
-            <button class="panel device press" type="button" data-connect="MacBook Pro" data-route="mesma rede">
-              <span class="dicon"><span data-icon="monitor"></span><span class="dot on"></span></span>
-              <span class="dmain"><strong>MacBook Pro</strong><span class="dmeta"><span data-icon="wifi-sm"></span>Mesma rede · 7 agentes</span></span>
-              <span data-icon="chev"></span>
-            </button>
-            <button class="panel device press" type="button" data-connect="Workstation Linux" data-route="relay">
-              <span class="dicon"><span data-icon="server"></span><span class="dot on"></span></span>
-              <span class="dmain"><strong>Workstation Linux</strong><span class="dmeta"><span data-icon="cloud-sm"></span>Via relay · 3 agentes</span></span>
-              <span data-icon="chev"></span>
-            </button>
-            <div class="panel device offline">
-              <span class="dicon"><span data-icon="monitor"></span><span class="dot off"></span></span>
-              <span class="dmain"><strong>Notebook Windows</strong><span class="dmeta">Offline · visto há 2 dias</span></span>
+            <div class="stats-row">
+              <div class="stat"><b>24</b><span>Agentes iniciados</span></div>
+              <div class="stat"><b>11h 40min</b><span>Tempo de agentes</span></div>
+              <div class="stat"><b>7</b><span>PRs criados</span></div>
             </div>
-          </div>
-          <div class="section-title"><span>Pareados por QR</span></div>
-          <div class="list">
-            <button class="panel device press" type="button" data-connect="build-01" data-route="QR">
-              <span class="dicon"><span data-icon="server"></span><span class="dot on"></span></span>
-              <span class="dmain"><strong>build-01</strong><span class="dmeta">Pareado manualmente · fora da conta</span></span>
-              <span data-icon="chev"></span>
-            </button>
-            <div class="link-hint"><span data-icon="plus"></span><span>Para adicionar outro computador, entre com esta conta no Dolphin dele.</span></div>
-          </div>
-          <div class="section-title"><span>Tarefas</span></div>
-          <div class="list" style="padding-bottom: 24px">
-            <button class="panel resume press" type="button" data-push="tarefas">
-              <span class="tile" data-icon="list"></span>
-              <span class="rmain"><strong>5 tarefas abertas</strong><span>GitHub e Linear · 2 atribuídas a você</span></span>
-              <span data-icon="chev"></span>
-            </button>
-          </div>
+            <div class="section-title"><span>Retomar</span></div>
+            <div class="list">
+              <button class="panel resume press" type="button" data-open-mate="dolphin:lead">
+                <span class="ag xs" data-a="claude">CL</span>
+                <span class="rmain"
+                  ><strong>lead · dolphin</strong><span id="resume-line"></span
+                ></span>
+                <span data-icon="chev"></span>
+              </button>
+            </div>
+            <div class="section-title">
+              <span>Dispositivos</span><span class="sample">Exemplo</span>
+            </div>
+            <div class="list">
+              <button
+                class="panel device press"
+                type="button"
+                data-connect="MacBook Pro"
+                data-route="mesma rede"
+              >
+                <span class="dicon"
+                  ><span data-icon="monitor"></span><span class="dot on"></span
+                ></span>
+                <span class="dmain"
+                  ><strong>MacBook Pro</strong
+                  ><span class="dmeta"
+                    ><span data-icon="wifi-sm"></span>Mesma rede · 7 agentes</span
+                  ></span
+                >
+                <span data-icon="chev"></span>
+              </button>
+              <button
+                class="panel device press"
+                type="button"
+                data-connect="Workstation Linux"
+                data-route="relay"
+              >
+                <span class="dicon"
+                  ><span data-icon="server"></span><span class="dot on"></span
+                ></span>
+                <span class="dmain"
+                  ><strong>Workstation Linux</strong
+                  ><span class="dmeta"
+                    ><span data-icon="cloud-sm"></span>Via relay · 3 agentes</span
+                  ></span
+                >
+                <span data-icon="chev"></span>
+              </button>
+              <div class="panel device offline">
+                <span class="dicon"
+                  ><span data-icon="monitor"></span><span class="dot off"></span
+                ></span>
+                <span class="dmain"
+                  ><strong>Notebook Windows</strong
+                  ><span class="dmeta">Offline · visto há 2 dias</span></span
+                >
+              </div>
+            </div>
+            <div class="section-title"><span>Pareados por QR</span></div>
+            <div class="list">
+              <button
+                class="panel device press"
+                type="button"
+                data-connect="build-01"
+                data-route="QR"
+              >
+                <span class="dicon"
+                  ><span data-icon="server"></span><span class="dot on"></span
+                ></span>
+                <span class="dmain"
+                  ><strong>build-01</strong
+                  ><span class="dmeta">Pareado manualmente · fora da conta</span></span
+                >
+                <span data-icon="chev"></span>
+              </button>
+              <div class="link-hint">
+                <span data-icon="plus"></span
+                ><span>Para adicionar outro computador, entre com esta conta no Dolphin dele.</span>
+              </div>
+            </div>
+            <div class="section-title"><span>Tarefas</span></div>
+            <div class="list" style="padding-bottom: 24px">
+              <button class="panel resume press" type="button" data-push="tarefas">
+                <span class="tile" data-icon="list"></span>
+                <span class="rmain"
+                  ><strong>5 tarefas abertas</strong
+                  ><span>GitHub e Linear · 2 atribuídas a você</span></span
+                >
+                <span data-icon="chev"></span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -2113,46 +2218,86 @@
       <!-- ═══ Projetos (deck) ═══ -->
       <section class="screen" data-screen="projetos" hidden>
         <div class="topbar">
-          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
-          <div class="title"><strong id="deck-host">MacBook Pro</strong><span><span class="dot on" style="width: 6px; height: 6px"></span><span id="deck-route">Conectado · mesma rede</span></span></div>
-          <button class="icon-btn" type="button" aria-label="Buscar workspaces"><span data-icon="search"></span></button>
+          <button class="icon-btn" type="button" data-back aria-label="Voltar">
+            <span data-icon="back"></span>
+          </button>
+          <div class="title">
+            <strong id="deck-host">MacBook Pro</strong
+            ><span
+              ><span class="dot on" style="width: 6px; height: 6px"></span
+              ><span id="deck-route">Conectado · mesma rede</span></span
+            >
+          </div>
+          <button class="icon-btn" type="button" aria-label="Buscar workspaces">
+            <span data-icon="search"></span>
+          </button>
         </div>
         <div class="deck-head">
           <span class="sample">Dados de exemplo</span>
           <span class="counter" id="deck-counter" aria-live="polite">1 de 6</span>
         </div>
-        <div class="deck" id="deck" role="region" aria-roledescription="carrossel" aria-label="Projetos"></div>
-        <p class="swipe-hint">Deslize para a direita para o próximo · para a esquerda para voltar</p>
+        <div
+          class="deck"
+          id="deck"
+          role="region"
+          aria-roledescription="carrossel"
+          aria-label="Projetos"
+        ></div>
+        <p class="swipe-hint">
+          Deslize para a direita para o próximo · para a esquerda para voltar
+        </p>
         <div class="deck-nav">
-          <button class="nav-btn" type="button" id="deck-prev" aria-label="Projeto anterior"><span data-icon="back"></span></button>
+          <button class="nav-btn" type="button" id="deck-prev" aria-label="Projeto anterior">
+            <span data-icon="back"></span>
+          </button>
           <div class="pips" id="deck-pips" aria-hidden="true"></div>
-          <button class="nav-btn" type="button" id="deck-next" aria-label="Próximo projeto"><span data-icon="chev"></span></button>
+          <button class="nav-btn" type="button" id="deck-next" aria-label="Próximo projeto">
+            <span data-icon="chev"></span>
+          </button>
         </div>
-        <button class="fab" type="button" aria-label="Novo workspace"><span data-icon="plus"></span></button>
+        <button class="fab" type="button" aria-label="Novo workspace">
+          <span data-icon="plus"></span>
+        </button>
       </section>
 
       <!-- ═══ Teammates do projeto ═══ -->
       <section class="screen" data-screen="equipe" hidden>
         <div class="topbar">
-          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <button class="icon-btn" type="button" data-back aria-label="Voltar">
+            <span data-icon="back"></span>
+          </button>
           <div class="title"><span id="team-host">MacBook Pro</span></div>
-          <button class="icon-btn" type="button" aria-label="Controle de código-fonte"><span data-icon="branch"></span></button>
+          <button class="icon-btn" type="button" aria-label="Controle de código-fonte">
+            <span data-icon="branch"></span>
+          </button>
         </div>
         <div class="scroll" id="team-scroll"></div>
-        <button class="fab" type="button" aria-label="Novo teammate"><span data-icon="plus"></span></button>
+        <button class="fab" type="button" aria-label="Novo teammate">
+          <span data-icon="plus"></span>
+        </button>
       </section>
 
       <!-- ═══ Sessão: chat ou terminal ═══ -->
       <section class="screen" data-screen="sessao" hidden>
         <div class="topbar">
-          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <button class="icon-btn" type="button" data-back aria-label="Voltar">
+            <span data-icon="back"></span>
+          </button>
           <div class="title"><strong id="s-title"></strong><span id="s-sub"></span></div>
-          <button class="icon-btn" type="button" aria-label="Mais ações da sessão"><span data-icon="more"></span></button>
+          <button class="icon-btn" type="button" aria-label="Mais ações da sessão">
+            <span data-icon="more"></span>
+          </button>
         </div>
         <div class="tabs" id="s-tabs" role="tablist">
-          <button class="tab" type="button" role="tab" data-tab="chat"><span data-icon="chat"></span>Chat</button>
-          <button class="tab" type="button" role="tab" data-tab="terminal"><span data-icon="terminal"></span>Terminal</button>
-          <button class="tab add" type="button" aria-label="Nova aba"><span data-icon="plus"></span></button>
+          <button class="tab" type="button" role="tab" data-tab="chat">
+            <span data-icon="chat"></span>Chat
+          </button>
+          <button class="tab" type="button" role="tab" data-tab="terminal">
+            <span data-icon="terminal"></span>Terminal
+          </button>
+          <button class="tab add" type="button" aria-label="Nova aba">
+            <span data-icon="plus"></span>
+          </button>
           <div class="active-layer" aria-hidden="true">
             <span class="tab"><span data-icon="chat"></span>Chat</span>
             <span class="tab"><span data-icon="terminal"></span>Terminal</span>
@@ -2162,8 +2307,15 @@
         <div class="pane" data-pane="chat">
           <div class="scroll" id="s-chat-scroll"><div class="chat" id="s-chat"></div></div>
           <form class="composer" id="s-composer">
-            <button class="round muted" type="button" aria-label="Anexar imagem"><span data-icon="image"></span></button>
-            <input class="input" id="s-input" placeholder="Mensagem, @arquivos, /comandos" autocomplete="off" />
+            <button class="round muted" type="button" aria-label="Anexar imagem">
+              <span data-icon="image"></span>
+            </button>
+            <input
+              class="input"
+              id="s-input"
+              placeholder="Mensagem, @arquivos, /comandos"
+              autocomplete="off"
+            />
             <span id="s-send-slot"></span>
           </form>
         </div>
@@ -2176,9 +2328,15 @@
       <!-- ═══ Tarefas ═══ -->
       <section class="screen" data-screen="tarefas" hidden>
         <div class="topbar">
-          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
-          <div class="title"><strong>Tarefas</strong><span>2 repositórios · GitHub e Linear</span></div>
-          <button class="icon-btn" type="button" aria-label="Atualizar"><span data-icon="refresh"></span></button>
+          <button class="icon-btn" type="button" data-back aria-label="Voltar">
+            <span data-icon="back"></span>
+          </button>
+          <div class="title">
+            <strong>Tarefas</strong><span>2 repositórios · GitHub e Linear</span>
+          </div>
+          <button class="icon-btn" type="button" aria-label="Atualizar">
+            <span data-icon="refresh"></span>
+          </button>
         </div>
         <div class="seg" id="task-seg">
           <button type="button" aria-pressed="true" data-f="all">Todos</button>
@@ -2192,8 +2350,12 @@
       <!-- ═══ Notificações ═══ -->
       <section class="screen" data-screen="notificacoes" hidden>
         <div class="topbar">
-          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
-          <div class="title"><strong>Notificações</strong><span>Dos agentes nos seus dispositivos</span></div>
+          <button class="icon-btn" type="button" data-back aria-label="Voltar">
+            <span data-icon="back"></span>
+          </button>
+          <div class="title">
+            <strong>Notificações</strong><span>Dos agentes nos seus dispositivos</span>
+          </div>
         </div>
         <div class="scroll" id="notif-list"></div>
       </section>
@@ -2201,7 +2363,9 @@
       <!-- ═══ Configurações ═══ -->
       <section class="screen" data-screen="configuracoes" hidden>
         <div class="topbar">
-          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <button class="icon-btn" type="button" data-back aria-label="Voltar">
+            <span data-icon="back"></span>
+          </button>
           <div class="title"><strong>Configurações</strong></div>
         </div>
         <div class="scroll">
@@ -2215,42 +2379,114 @@
           </div>
           <div class="section-title"><span>App</span></div>
           <div class="settings-group">
-            <button class="setting" type="button"><span data-icon="terminal"></span>Terminal<span class="sv">Médio<span data-icon="chev"></span></span></button>
-            <button class="setting" type="button"><span data-icon="chat"></span>Chat UI<span class="sv">Ativado<span data-icon="chev"></span></span></button>
-            <button class="setting" type="button"><span data-icon="globe"></span>Navegador<span class="sv">Do desktop<span data-icon="chev"></span></span></button>
-            <button class="setting" type="button"><span data-icon="mic"></span>Voz<span class="sv"><span data-icon="chev"></span></span></button>
-            <button class="setting" type="button" data-push="notificacoes"><span data-icon="bell"></span>Notificações<span class="sv">Ativado<span data-icon="chev"></span></span></button>
-            <button class="setting" type="button"><span data-icon="wifi"></span>Conexão em segundo plano<span class="sv">5 min<span data-icon="chev"></span></span></button>
-            <button class="setting" type="button"><span data-icon="globe"></span>Idioma<span class="sv">Português<span data-icon="chev"></span></span></button>
+            <button class="setting" type="button">
+              <span data-icon="terminal"></span>Terminal<span class="sv"
+                >Médio<span data-icon="chev"></span
+              ></span>
+            </button>
+            <button class="setting" type="button">
+              <span data-icon="chat"></span>Chat UI<span class="sv"
+                >Ativado<span data-icon="chev"></span
+              ></span>
+            </button>
+            <button class="setting" type="button">
+              <span data-icon="globe"></span>Navegador<span class="sv"
+                >Do desktop<span data-icon="chev"></span
+              ></span>
+            </button>
+            <button class="setting" type="button">
+              <span data-icon="mic"></span>Voz<span class="sv"><span data-icon="chev"></span></span>
+            </button>
+            <button class="setting" type="button" data-push="notificacoes">
+              <span data-icon="bell"></span>Notificações<span class="sv"
+                >Ativado<span data-icon="chev"></span
+              ></span>
+            </button>
+            <button class="setting" type="button">
+              <span data-icon="wifi"></span>Conexão em segundo plano<span class="sv"
+                >5 min<span data-icon="chev"></span
+              ></span>
+            </button>
+            <button class="setting" type="button">
+              <span data-icon="globe"></span>Idioma<span class="sv"
+                >Português<span data-icon="chev"></span
+              ></span>
+            </button>
           </div>
           <div class="section-title"><span>Suporte</span></div>
           <div class="settings-group" style="margin-bottom: 24px">
-            <button class="setting" type="button" data-push="parear"><span data-icon="qr"></span>Parear desktop por QR<span class="sv"><span data-icon="chev"></span></span></button>
-            <button class="setting" type="button"><span data-icon="wrench"></span>Solução de problemas<span class="sv"><span data-icon="chev"></span></span></button>
-            <button class="setting" type="button"><span data-icon="info"></span>Sobre<span class="sv"><span data-icon="chev"></span></span></button>
+            <button class="setting" type="button" data-push="parear">
+              <span data-icon="qr"></span>Parear desktop por QR<span class="sv"
+                ><span data-icon="chev"></span
+              ></span>
+            </button>
+            <button class="setting" type="button">
+              <span data-icon="wrench"></span>Solução de problemas<span class="sv"
+                ><span data-icon="chev"></span
+              ></span>
+            </button>
+            <button class="setting" type="button">
+              <span data-icon="info"></span>Sobre<span class="sv"
+                ><span data-icon="chev"></span
+              ></span>
+            </button>
           </div>
         </div>
       </section>
 
       <section class="screen" data-screen="conta-detalhe" hidden>
         <div class="topbar">
-          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <button class="icon-btn" type="button" data-back aria-label="Voltar">
+            <span data-icon="back"></span>
+          </button>
           <div class="title"><strong>Conta Dolphin</strong></div>
         </div>
         <div class="scroll">
-          <div class="greet" style="display: flex; gap: 14px; align-items: center; padding-top: 8px">
-            <span class="avatar" style="width: 56px; height: 56px; border-radius: 28px; font-size: 18px">VC</span>
-            <div><h2 style="font-size: 18px" class="acct-email">voce@exemplo.com</h2><p>Plano grátis</p></div>
+          <div
+            class="greet"
+            style="display: flex; gap: 14px; align-items: center; padding-top: 8px"
+          >
+            <span
+              class="avatar"
+              style="width: 56px; height: 56px; border-radius: 28px; font-size: 18px"
+              >VC</span
+            >
+            <div>
+              <h2 style="font-size: 18px" class="acct-email">voce@exemplo.com</h2>
+              <p>Plano grátis</p>
+            </div>
           </div>
           <div class="section-title"><span>Dispositivos da conta</span></div>
           <div class="settings-group">
-            <div class="setting" data-has-devices><span data-icon="monitor"></span>MacBook Pro<span class="sv"><span class="dot on"></span>Online</span></div>
-            <div class="setting" data-has-devices><span data-icon="server"></span>Workstation Linux<span class="sv"><span class="dot on"></span>Online</span></div>
-            <div class="setting" data-has-devices><span data-icon="monitor"></span>Notebook Windows<span class="sv">Há 2 dias</span></div>
-            <div class="setting" data-empty-only style="color: var(--text-secondary); font-size: 13px; padding-block: 12px"><span data-icon="monitor"></span>Nenhum computador ainda. Entre com esta conta no Dolphin do desktop.</div>
-            <div class="setting"><span data-icon="phone"></span>Este celular<span class="sv">iPhone</span></div>
+            <div class="setting" data-has-devices>
+              <span data-icon="monitor"></span>MacBook Pro<span class="sv"
+                ><span class="dot on"></span>Online</span
+              >
+            </div>
+            <div class="setting" data-has-devices>
+              <span data-icon="server"></span>Workstation Linux<span class="sv"
+                ><span class="dot on"></span>Online</span
+              >
+            </div>
+            <div class="setting" data-has-devices>
+              <span data-icon="monitor"></span>Notebook Windows<span class="sv">Há 2 dias</span>
+            </div>
+            <div
+              class="setting"
+              data-empty-only
+              style="color: var(--text-secondary); font-size: 13px; padding-block: 12px"
+            >
+              <span data-icon="monitor"></span>Nenhum computador ainda. Entre com esta conta no
+              Dolphin do desktop.
+            </div>
+            <div class="setting">
+              <span data-icon="phone"></span>Este celular<span class="sv">iPhone</span>
+            </div>
           </div>
-          <p class="fineprint" style="padding: 10px 24px 0; text-align: left">Remover um dispositivo da conta o desconecta deste celular. O desktop pede login de novo.</p>
+          <p class="fineprint" style="padding: 10px 24px 0; text-align: left">
+            Remover um dispositivo da conta o desconecta deste celular. O desktop pede login de
+            novo.
+          </p>
           <div class="list" style="padding-top: 20px; padding-bottom: 24px">
             <button class="btn btn-danger" type="button" data-reset="conta">Sair da conta</button>
           </div>
@@ -2260,7 +2496,9 @@
       <!-- ═══ Parear por QR ═══ -->
       <section class="screen" data-screen="parear" hidden>
         <div class="topbar">
-          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <button class="icon-btn" type="button" data-back aria-label="Voltar">
+            <span data-icon="back"></span>
+          </button>
           <div class="title"><strong>Parear desktop</strong></div>
         </div>
         <div class="camera">
@@ -2269,7 +2507,9 @@
         </div>
       </section>
 
-      <div class="toast" id="toast" role="status"><span class="dot on"></span><span id="toast-text"></span></div>
+      <div class="toast" id="toast" role="status">
+        <span class="dot on"></span><span id="toast-text"></span>
+      </div>
     </div>
   </div>
 
@@ -2278,12 +2518,48 @@
     <p id="note-text"></p>
     <div class="jump" id="jump"></div>
     <ul class="spec">
-      <li><b>Navegação</b><span>Entrada com a curva de sheet do iOS (<code>0.32, 0.72, 0, 1</code>) em 400 ms e volta em 300 ms. Arraste da borda esquerda para voltar.</span></li>
-      <li><b>Deck</b><span>O card segue o dedo 1:1. Ao soltar, uma mola continua com a velocidade do gesto. Passa por distância ou por peteleco, e pode ser pego no meio do caminho.</span></li>
-      <li><b>Teammates</b><span>Os 7 estados reais do <code>agentDotState</code>. Quem precisa de você vem primeiro, com a borda vermelha de atenção.</span></li>
-      <li><b>Abas</b><span>Chat e Terminal com indicador por <code>clip-path</code>: cor e fundo andam juntos em 220 ms.</span></li>
-      <li><b>Respostas</b><span>Permitir, responder ou continuar troca o rótulo com um leve blur, e o estado do agente muda na lista.</span></li>
-      <li><b>No app</b><span><code>Gesture.Pan</code> + Reanimated <code>withSpring</code> na UI thread e <code>expo-haptics</code> ao cruzar o limite.</span></li>
+      <li>
+        <b>Navegação</b
+        ><span
+          >Entrada com a curva de sheet do iOS (<code>0.32, 0.72, 0, 1</code>) em 400 ms e volta em
+          300 ms. Arraste da borda esquerda para voltar.</span
+        >
+      </li>
+      <li>
+        <b>Deck</b
+        ><span
+          >O card segue o dedo 1:1. Ao soltar, uma mola continua com a velocidade do gesto. Passa
+          por distância ou por peteleco, e pode ser pego no meio do caminho.</span
+        >
+      </li>
+      <li>
+        <b>Teammates</b
+        ><span
+          >Os 7 estados reais do <code>agentDotState</code>. Quem precisa de você vem primeiro, com
+          a borda vermelha de atenção.</span
+        >
+      </li>
+      <li>
+        <b>Abas</b
+        ><span
+          >Chat e Terminal com indicador por <code>clip-path</code>: cor e fundo andam juntos em 220
+          ms.</span
+        >
+      </li>
+      <li>
+        <b>Respostas</b
+        ><span
+          >Permitir, responder ou continuar troca o rótulo com um leve blur, e o estado do agente
+          muda na lista.</span
+        >
+      </li>
+      <li>
+        <b>No app</b
+        ><span
+          ><code>Gesture.Pan</code> + Reanimated <code>withSpring</code> na UI thread e
+          <code>expo-haptics</code> ao cruzar o limite.</span
+        >
+      </li>
     </ul>
   </aside>
 </div>
@@ -2295,30 +2571,37 @@
       back: '<path d="m15 18-6-6 6-6"/>',
       chev: '<path d="m9 18 6-6-6-6"/>',
       monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
-      server: '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
+      server:
+        '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
       wifi: '<path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>',
       cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>',
       qr: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
       bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
-      branch: '<path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/>',
+      branch:
+        '<path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/>',
       pr: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/>',
       issue: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>',
       linear: '<path d="M3 13.5 10.5 21M3 9l12 12M5 5.5 18.5 19M9 3l12 12"/>',
       repo: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
-      folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>',
+      folder:
+        '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>',
       chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
       terminal: '<path d="m4 17 6-6-6-6M12 19h8"/>',
       more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
-      image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+      image:
+        '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
       send: '<path d="M12 19V5M5 12l7-7 7 7"/>',
       mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/>',
       activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
       list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-      refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5"/>',
-      globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
-      wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+      refresh:
+        '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5"/>',
+      globe:
+        '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+      wrench:
+        '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
       info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
       phone: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
       shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
@@ -2342,7 +2625,10 @@
       root.querySelectorAll('[data-logo]').forEach((el) => (el.innerHTML = LOGO))
     }
     const esc = (s) =>
-      String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+      String(s).replace(
+        /[&<>"']/g,
+        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+      )
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
     /* ─────────────── Data (exemplo) ─────────────── */
@@ -2357,11 +2643,25 @@
       idle: 'Ocioso'
     }
     const ATTENTION = new Set(['blocked', 'waiting', 'interrupted'])
-    const RANK = { blocked: 0, waiting: 1, interrupted: 2, working: 3, monitoring: 4, done: 5, idle: 6 }
-    const AGENT = { claude: ['CL', 'Claude'], codex: ['CX', 'Codex'], gemini: ['GM', 'Gemini'], opencode: ['OC', 'OpenCode'] }
+    const RANK = {
+      blocked: 0,
+      waiting: 1,
+      interrupted: 2,
+      working: 3,
+      monitoring: 4,
+      done: 5,
+      idle: 6
+    }
+    const AGENT = {
+      claude: ['CL', 'Claude'],
+      codex: ['CX', 'Codex'],
+      gemini: ['GM', 'Gemini'],
+      opencode: ['OC', 'OpenCode']
+    }
     const astate = (s) =>
       `<span class="astate" data-s="${s}" role="img" aria-label="${STATE_LABEL[s]}">${s === 'monitoring' ? icon('activity') : '<i></i>'}</span>`
-    const agChip = (a, s, cls = '') => `<span class="ag ${cls}" data-a="${a}">${AGENT[a][0]}${s ? astate(s) : ''}</span>`
+    const agChip = (a, s, cls = '') =>
+      `<span class="ag ${cls}" data-a="${a}">${AGENT[a][0]}${s ? astate(s) : ''}</span>`
 
     // Repo colors come from REPO_COLOR_PALETTE in mobile/src/worktree/repo-color.ts.
     const PROJECTS = [
@@ -2373,13 +2673,70 @@
         ago: 'Atualizado agora',
         team: 'Equipe de agentes · lead + 6 teammates',
         mates: [
-          { id: 'lead', agent: 'claude', state: 'blocked', role: 'lead', branch: 'feat/devices-card-view', msg: 'Quero rodar os testes focados do mobile antes de abrir o PR.', time: 'agora', view: 'chat' },
-          { id: 'relay-fix', agent: 'codex', state: 'waiting', branch: 'fix/relay-reconnect', msg: 'Qual timeout usar quando o relay não responde: 10 s ou 30 s?', time: 'há 3 min', view: 'terminal' },
-          { id: 'mobile-account', agent: 'gemini', state: 'interrupted', branch: 'feat/mobile-account', msg: 'Parou no meio da migração do armazenamento seguro.', time: 'há 9 min', view: 'terminal' },
-          { id: 'ui-cards', agent: 'claude', state: 'working', branch: 'feat/devices-card-view', msg: 'Ajustando a mola do deck para o peteleco não pular dois cards.', time: 'agora', view: 'chat' },
-          { id: 'tests', agent: 'codex', state: 'monitoring', branch: 'feat/devices-card-view', msg: 'Acompanhando a suíte e2e no CI: 12 de 40 testes.', time: 'há 1 min', view: 'terminal' },
-          { id: 'reviewer', agent: 'claude', state: 'done', branch: 'fix/relay-reconnect', msg: 'Revisão pronta: 2 sugestões no PR #412.', time: 'há 14 min', view: 'chat' },
-          { id: 'docs', agent: 'opencode', state: 'idle', branch: 'main', msg: 'Sem atividade desde ontem.', time: 'ontem', view: 'terminal' }
+          {
+            id: 'lead',
+            agent: 'claude',
+            state: 'blocked',
+            role: 'lead',
+            branch: 'feat/devices-card-view',
+            msg: 'Quero rodar os testes focados do mobile antes de abrir o PR.',
+            time: 'agora',
+            view: 'chat'
+          },
+          {
+            id: 'relay-fix',
+            agent: 'codex',
+            state: 'waiting',
+            branch: 'fix/relay-reconnect',
+            msg: 'Qual timeout usar quando o relay não responde: 10 s ou 30 s?',
+            time: 'há 3 min',
+            view: 'terminal'
+          },
+          {
+            id: 'mobile-account',
+            agent: 'gemini',
+            state: 'interrupted',
+            branch: 'feat/mobile-account',
+            msg: 'Parou no meio da migração do armazenamento seguro.',
+            time: 'há 9 min',
+            view: 'terminal'
+          },
+          {
+            id: 'ui-cards',
+            agent: 'claude',
+            state: 'working',
+            branch: 'feat/devices-card-view',
+            msg: 'Ajustando a mola do deck para o peteleco não pular dois cards.',
+            time: 'agora',
+            view: 'chat'
+          },
+          {
+            id: 'tests',
+            agent: 'codex',
+            state: 'monitoring',
+            branch: 'feat/devices-card-view',
+            msg: 'Acompanhando a suíte e2e no CI: 12 de 40 testes.',
+            time: 'há 1 min',
+            view: 'terminal'
+          },
+          {
+            id: 'reviewer',
+            agent: 'claude',
+            state: 'done',
+            branch: 'fix/relay-reconnect',
+            msg: 'Revisão pronta: 2 sugestões no PR #412.',
+            time: 'há 14 min',
+            view: 'chat'
+          },
+          {
+            id: 'docs',
+            agent: 'opencode',
+            state: 'idle',
+            branch: 'main',
+            msg: 'Sem atividade desde ontem.',
+            time: 'ontem',
+            view: 'terminal'
+          }
         ]
       },
       {
@@ -2389,8 +2746,24 @@
         workspaces: 3,
         ago: 'Há 4 min',
         mates: [
-          { id: 'limits', agent: 'claude', state: 'working', branch: 'feat/tenant-limits', msg: 'Escrevendo o teste de carga do limite por tenant.', time: 'agora', view: 'chat' },
-          { id: 'logs', agent: 'codex', state: 'done', branch: 'chore/pino-logs', msg: 'PR #88 aberto com os logs em JSON.', time: 'há 20 min', view: 'terminal' }
+          {
+            id: 'limits',
+            agent: 'claude',
+            state: 'working',
+            branch: 'feat/tenant-limits',
+            msg: 'Escrevendo o teste de carga do limite por tenant.',
+            time: 'agora',
+            view: 'chat'
+          },
+          {
+            id: 'logs',
+            agent: 'codex',
+            state: 'done',
+            branch: 'chore/pino-logs',
+            msg: 'PR #88 aberto com os logs em JSON.',
+            time: 'há 20 min',
+            view: 'terminal'
+          }
         ]
       },
       {
@@ -2400,8 +2773,24 @@
         workspaces: 2,
         ago: 'Ontem',
         mates: [
-          { id: 'home', agent: 'claude', state: 'done', branch: 'feat/home-2027', msg: 'PR #31 mesclado.', time: 'ontem', view: 'chat' },
-          { id: 'seo', agent: 'gemini', state: 'idle', branch: 'main', msg: 'Sem atividade.', time: 'há 2 dias', view: 'terminal' }
+          {
+            id: 'home',
+            agent: 'claude',
+            state: 'done',
+            branch: 'feat/home-2027',
+            msg: 'PR #31 mesclado.',
+            time: 'ontem',
+            view: 'chat'
+          },
+          {
+            id: 'seo',
+            agent: 'gemini',
+            state: 'idle',
+            branch: 'main',
+            msg: 'Sem atividade.',
+            time: 'há 2 dias',
+            view: 'terminal'
+          }
         ]
       },
       {
@@ -2411,9 +2800,33 @@
         workspaces: 4,
         ago: 'Há 12 min',
         mates: [
-          { id: 'vpc', agent: 'codex', state: 'blocked', branch: 'feat/vpc-module', msg: 'Precisa de permissão para rodar terraform plan.', time: 'há 12 min', view: 'terminal' },
-          { id: 'provider', agent: 'claude', state: 'waiting', branch: 'chore/aws-provider-6', msg: 'Atualizo também o lockfile dos módulos internos?', time: 'há 15 min', view: 'chat' },
-          { id: 'drift', agent: 'opencode', state: 'monitoring', branch: 'main', msg: 'Monitorando o drift a cada 10 minutos.', time: 'há 2 min', view: 'terminal' }
+          {
+            id: 'vpc',
+            agent: 'codex',
+            state: 'blocked',
+            branch: 'feat/vpc-module',
+            msg: 'Precisa de permissão para rodar terraform plan.',
+            time: 'há 12 min',
+            view: 'terminal'
+          },
+          {
+            id: 'provider',
+            agent: 'claude',
+            state: 'waiting',
+            branch: 'chore/aws-provider-6',
+            msg: 'Atualizo também o lockfile dos módulos internos?',
+            time: 'há 15 min',
+            view: 'chat'
+          },
+          {
+            id: 'drift',
+            agent: 'opencode',
+            state: 'monitoring',
+            branch: 'main',
+            msg: 'Monitorando o drift a cada 10 minutos.',
+            time: 'há 2 min',
+            view: 'terminal'
+          }
         ]
       },
       {
@@ -2423,9 +2836,33 @@
         workspaces: 6,
         ago: 'Há 1 min',
         mates: [
-          { id: 'ofx', agent: 'claude', state: 'working', branch: 'feat/ofx-import', msg: 'Lendo o OFX com transações sem identificador.', time: 'agora', view: 'chat' },
-          { id: 'chart', agent: 'gemini', state: 'working', branch: 'feat/expense-chart', msg: 'Ajustando o eixo para meses sem gastos.', time: 'agora', view: 'terminal' },
-          { id: 'cats', agent: 'codex', state: 'working', branch: 'test/categories', msg: 'Rodando 48 testes de categorização.', time: 'agora', view: 'terminal' }
+          {
+            id: 'ofx',
+            agent: 'claude',
+            state: 'working',
+            branch: 'feat/ofx-import',
+            msg: 'Lendo o OFX com transações sem identificador.',
+            time: 'agora',
+            view: 'chat'
+          },
+          {
+            id: 'chart',
+            agent: 'gemini',
+            state: 'working',
+            branch: 'feat/expense-chart',
+            msg: 'Ajustando o eixo para meses sem gastos.',
+            time: 'agora',
+            view: 'terminal'
+          },
+          {
+            id: 'cats',
+            agent: 'codex',
+            state: 'working',
+            branch: 'test/categories',
+            msg: 'Rodando 48 testes de categorização.',
+            time: 'agora',
+            view: 'terminal'
+          }
         ]
       },
       {
@@ -2436,8 +2873,24 @@
         folder: true,
         ago: 'Há 3 dias',
         mates: [
-          { id: 'resumo', agent: 'claude', state: 'done', branch: '~/Documents/anotacoes', msg: 'Resumo da semana salvo em resumo.md.', time: 'há 3 dias', view: 'chat' },
-          { id: 'busca', agent: 'opencode', state: 'idle', branch: '~/Documents/anotacoes', msg: 'Sem atividade.', time: 'há 3 dias', view: 'terminal' }
+          {
+            id: 'resumo',
+            agent: 'claude',
+            state: 'done',
+            branch: '~/Documents/anotacoes',
+            msg: 'Resumo da semana salvo em resumo.md.',
+            time: 'há 3 dias',
+            view: 'chat'
+          },
+          {
+            id: 'busca',
+            agent: 'opencode',
+            state: 'idle',
+            branch: '~/Documents/anotacoes',
+            msg: 'Sem atividade.',
+            time: 'há 3 dias',
+            view: 'terminal'
+          }
         ]
       }
     ]
@@ -2456,7 +2909,9 @@
     /* ─────────────── Navigation stack ─────────────── */
     const viewport = document.getElementById('viewport')
     const screenEl = (id) => viewport.querySelector(`[data-screen="${id}"]`)
-    viewport.querySelectorAll('.screen').forEach((s) => s.insertAdjacentHTML('beforeend', '<div class="screen-dim"></div>'))
+    viewport
+      .querySelectorAll('.screen')
+      .forEach((s) => s.insertAdjacentHTML('beforeend', '<div class="screen-dim"></div>'))
     const dimOf = (el) => el.querySelector(':scope > .screen-dim')
     let stack = []
     const renderers = {}
@@ -2569,7 +3024,16 @@
       if (stack.length < 2 || reduceMotion.matches || edge) return
       const r = viewport.getBoundingClientRect()
       if (e.clientX - r.left > 22) return
-      edge = { id: e.pointerId, x0: e.clientX, y0: e.clientY, w: r.width, lastX: e.clientX, lastT: e.timeStamp, v: 0, on: false }
+      edge = {
+        id: e.pointerId,
+        x0: e.clientX,
+        y0: e.clientY,
+        w: r.width,
+        lastX: e.clientX,
+        lastT: e.timeStamp,
+        v: 0,
+        on: false
+      }
     })
     viewport.addEventListener('pointermove', (e) => {
       if (!edge || e.pointerId !== edge.id) return
@@ -2644,7 +3108,10 @@
           </div>`
         )
         .join('')
-      const faces = p.mates.slice(0, 5).map((m) => agChip(m.agent, null, 'xs')).join('')
+      const faces = p.mates
+        .slice(0, 5)
+        .map((m) => agChip(m.agent, null, 'xs'))
+        .join('')
       return `
         <div class="card-head">
           <div class="repo-icon" style="color:${p.color}">${icon(p.folder ? 'folder' : 'repo')}</div>
@@ -2789,7 +3256,18 @@
         cancelAnimationFrame(anim.raf)
         anim = null
       }
-      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, mode0: g.mode, gx0: g.x, lead: 1.4, samples: [{ t: e.timeStamp, x: e.clientX }], decided: g.mode !== 'rest', crossed: false, target: e.target }
+      drag = {
+        id: e.pointerId,
+        x0: e.clientX,
+        y0: e.clientY,
+        mode0: g.mode,
+        gx0: g.x,
+        lead: 1.4,
+        samples: [{ t: e.timeStamp, x: e.clientX }],
+        decided: g.mode !== 'rest',
+        crossed: false,
+        target: e.target
+      }
     })
     deck.addEventListener('pointermove', (e) => {
       if (!drag || e.pointerId !== drag.id) return
@@ -2843,7 +3321,8 @@
         else cancelGesture(Math.min(vx, 0))
       } else if (g.mode === 'prev') {
         const v = -vx * d.lead
-        if (progress() > 0.55 || (vx < -650 && progress() > 0.08)) commitPrev(Math.max(v, 0), SPRING_FLING)
+        if (progress() > 0.55 || (vx < -650 && progress() > 0.08))
+          commitPrev(Math.max(v, 0), SPRING_FLING)
         else cancelGesture(Math.min(v, 0))
       }
     })
@@ -2853,8 +3332,12 @@
         if (g.mode !== 'rest') cancelGesture(0)
       }
     })
-    document.getElementById('deck-next').addEventListener('click', () => g.mode !== 'prev' && commitNext(0, SPRING_BUTTON))
-    document.getElementById('deck-prev').addEventListener('click', () => g.mode !== 'next' && commitPrev(0, SPRING_BUTTON))
+    document
+      .getElementById('deck-next')
+      .addEventListener('click', () => g.mode !== 'prev' && commitNext(0, SPRING_BUTTON))
+    document
+      .getElementById('deck-prev')
+      .addEventListener('click', () => g.mode !== 'next' && commitPrev(0, SPRING_BUTTON))
     new ResizeObserver(() => {
       width = deck.clientWidth || width
       render()
@@ -2863,7 +3346,8 @@
     renderers.projetos = (params) => {
       if (params.host) {
         document.getElementById('deck-host').textContent = params.host
-        document.getElementById('deck-route').textContent = `Conectado · ${params.route || 'mesma rede'}`
+        document.getElementById('deck-route').textContent =
+          `Conectado · ${params.route || 'mesma rede'}`
       }
       buildDeck()
     }
@@ -2896,7 +3380,13 @@
         ['Finalizados', p.mates.filter((m) => m.state === 'done' || m.state === 'idle')]
       ].filter(([, list]) => list.length)
       const body = groups
-        .map(([title, list]) => `<div class="group-title">${title}<span class="n">${list.length}</span></div>` + sorted(list).map((m) => mateRow(p, m)).join(''))
+        .map(
+          ([title, list]) =>
+            `<div class="group-title">${title}<span class="n">${list.length}</span></div>` +
+            sorted(list)
+              .map((m) => mateRow(p, m))
+              .join('')
+        )
         .join('')
       const scroll = document.getElementById('team-scroll')
       scroll.innerHTML = `
@@ -2958,12 +3448,18 @@
           </div>
         </div>`
       } else if (s === 'waiting') {
-        const opts = m.id === 'provider' ? ['Sim, atualizar tudo', 'Só o módulo principal', 'Não, deixar como está'] : ['10 segundos', '30 segundos', 'Usar o mesmo do SSH']
+        const opts =
+          m.id === 'provider'
+            ? ['Sim, atualizar tudo', 'Só o módulo principal', 'Não, deixar como está']
+            : ['10 segundos', '30 segundos', 'Usar o mesmo do SSH']
         out += `<div class="msg-agent">Preciso de uma decisão antes de seguir.</div>
         <div class="perm">
           <h3>${icon('help')}${esc(m.msg)}</h3>
           <div class="stack" role="radiogroup">${opts
-            .map((o, i) => `<button class="opt" type="button" role="radio" aria-checked="${i === 0}" data-opt><span class="radio"></span>${o}</button>`)
+            .map(
+              (o, i) =>
+                `<button class="opt" type="button" role="radio" aria-checked="${i === 0}" data-opt><span class="radio"></span>${o}</button>`
+            )
             .join('')}</div>
           <button class="btn btn-primary btn-sm" type="button" data-answer><span class="lbl">Enviar</span></button>
         </div>`
@@ -2994,20 +3490,43 @@
 <span class="g">•</span> Edited <span class="c">src/main/relay/relay-client.ts</span> <span class="g">(+18</span> <span class="r">-4)</span>
 `
       const s = m.state
-      if (s === 'working') return head + `\n${esc(m.msg)}\n\n<span class="y">⠋</span> Working <span class="d">(1m 12s · esc to interrupt)</span>\n`
-      if (s === 'monitoring') return head + `\n<span class="g">✓</span> PR aberto\n<span class="y">◷</span> Monitorando 1 tarefa em segundo plano <span class="d">· 12/40</span>\n`
+      if (s === 'working')
+        return (
+          head +
+          `\n${esc(m.msg)}\n\n<span class="y">⠋</span> Working <span class="d">(1m 12s · esc to interrupt)</span>\n`
+        )
+      if (s === 'monitoring')
+        return (
+          head +
+          `\n<span class="g">✓</span> PR aberto\n<span class="y">◷</span> Monitorando 1 tarefa em segundo plano <span class="d">· 12/40</span>\n`
+        )
       if (s === 'waiting')
-        return head + `\n<span class="y">?</span> <b>${esc(m.msg)}</b>\n\n<span class="sel"> <span class="b">›</span> 1. 10 segundos              </span>\n   2. 30 segundos\n   3. Usar o mesmo do SSH\n\n<span class="d">↑↓ escolher · enter confirmar · esc cancelar</span>\n`
+        return (
+          head +
+          `\n<span class="y">?</span> <b>${esc(m.msg)}</b>\n\n<span class="sel"> <span class="b">›</span> 1. 10 segundos              </span>\n   2. 30 segundos\n   3. Usar o mesmo do SSH\n\n<span class="d">↑↓ escolher · enter confirmar · esc cancelar</span>\n`
+        )
       if (s === 'blocked')
-        return head + `\n<span class="y">▲</span> <b>Permitir comando?</b>\n  <span class="c">${m.id === 'vpc' ? 'terraform plan -out=vpc.tfplan' : 'pnpm test mobile/src/projects'}</span>\n\n<span class="sel"> <span class="b">›</span> Sim                          </span>\n   Sim, e não perguntar de novo\n   Não, dizer o que fazer\n`
-      if (s === 'interrupted') return head + `\n<span class="r">■ Interrompido pelo usuário</span>\n\n<span class="m">›</span> <span class="cursor"></span>`
-      if (s === 'done') return head + `\n<span class="g">✓</span> Concluído em 6m 02s\n\n<span class="m">›</span> <span class="cursor"></span>`
+        return (
+          head +
+          `\n<span class="y">▲</span> <b>Permitir comando?</b>\n  <span class="c">${m.id === 'vpc' ? 'terraform plan -out=vpc.tfplan' : 'pnpm test mobile/src/projects'}</span>\n\n<span class="sel"> <span class="b">›</span> Sim                          </span>\n   Sim, e não perguntar de novo\n   Não, dizer o que fazer\n`
+        )
+      if (s === 'interrupted')
+        return (
+          head +
+          `\n<span class="r">■ Interrompido pelo usuário</span>\n\n<span class="m">›</span> <span class="cursor"></span>`
+        )
+      if (s === 'done')
+        return (
+          head +
+          `\n<span class="g">✓</span> Concluído em 6m 02s\n\n<span class="m">›</span> <span class="cursor"></span>`
+        )
       return `<span class="d">~/dev/${esc(p.id)}</span> <span class="b">${esc(m.branch)}</span>\n<span class="g">❯</span> <span class="cursor"></span>`
     }
 
     const KEYS = ['Esc', 'Tab', 'Ctrl', '↑', '↓', '←', '→', 'Enter', '^C', 'Shift+Tab', '/']
     document.getElementById('s-keys').innerHTML = KEYS.map(
-      (k) => `<button class="key${k === '^C' ? ' ctrl-c' : ''}" type="button" data-key="${k}" aria-label="${k === '^C' ? 'Interromper terminal' : k}">${k}</button>`
+      (k) =>
+        `<button class="key${k === '^C' ? ' ctrl-c' : ''}" type="button" data-key="${k}" aria-label="${k === '^C' ? 'Interromper terminal' : k}">${k}</button>`
     ).join('')
 
     function setTab(name, animate = true) {
@@ -3022,7 +3541,9 @@
         layer.style.clipPath = `inset(0 ${right}px 0 ${left}px round 7px)`
       }
       tabs.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b === btn))
-      viewport.querySelectorAll('[data-pane]').forEach((pn) => (pn.hidden = pn.dataset.pane !== name))
+      viewport
+        .querySelectorAll('[data-pane]')
+        .forEach((pn) => (pn.hidden = pn.dataset.pane !== name))
       if (session) session.tab = name
       syncChrome()
     }
@@ -3030,7 +3551,8 @@
     function paintSession() {
       const { p, m } = session
       document.getElementById('s-title').textContent = `${m.id} · ${p.id}`
-      document.getElementById('s-sub').innerHTML = `${astate(m.state)}<span>${AGENT[m.agent][1]} · ${STATE_LABEL[m.state]}</span>`
+      document.getElementById('s-sub').innerHTML =
+        `${astate(m.state)}<span>${AGENT[m.agent][1]} · ${STATE_LABEL[m.state]}</span>`
       document.getElementById('s-chat').innerHTML = chatHTML(p, m)
       document.getElementById('s-term').innerHTML = termHTML(p, m)
       document.getElementById('s-send-slot').innerHTML =
@@ -3088,20 +3610,37 @@
       const perm = t.closest('[data-perm]')
       if (perm) {
         const kind = perm.dataset.perm
-        if (kind === 'deny') return morph(perm, 'Negado', () => setState('idle', 'Permissão negada. Aguardando instruções.'))
-        return morph(perm, kind === 'always' ? 'Sempre permitido' : 'Permitido', () => setState('working', 'Permissão recebida. Rodando o comando.'))
+        if (kind === 'deny')
+          return morph(perm, 'Negado', () =>
+            setState('idle', 'Permissão negada. Aguardando instruções.')
+          )
+        return morph(perm, kind === 'always' ? 'Sempre permitido' : 'Permitido', () =>
+          setState('working', 'Permissão recebida. Rodando o comando.')
+        )
       }
       const opt = t.closest('[data-opt]')
-      if (opt) return opt.parentElement.querySelectorAll('[data-opt]').forEach((o) => o.setAttribute('aria-checked', o === opt))
+      if (opt)
+        return opt.parentElement
+          .querySelectorAll('[data-opt]')
+          .forEach((o) => o.setAttribute('aria-checked', o === opt))
       const ans = t.closest('[data-answer]')
-      if (ans) return morph(ans, 'Enviado', () => setState('working', 'Resposta recebida. Aplicando a decisão.'))
+      if (ans)
+        return morph(ans, 'Enviado', () =>
+          setState('working', 'Resposta recebida. Aplicando a decisão.')
+        )
       const res = t.closest('[data-resume]')
-      if (res) return morph(res, 'Continuando', () => setState('working', 'Retomando de onde parou.'))
+      if (res)
+        return morph(res, 'Continuando', () => setState('working', 'Retomando de onde parou.'))
       if (t.closest('[data-stop]')) return setState('interrupted', 'Interrompido pelo celular.')
       const key = t.closest('[data-key]')
       if (key && session) {
-        if (key.dataset.key === '^C' && session.m.state === 'working') setState('interrupted', 'Interrompido com Ctrl+C.')
-        if (key.dataset.key === 'Enter' && (session.m.state === 'waiting' || session.m.state === 'blocked')) setState('working', 'Resposta enviada pelo terminal.')
+        if (key.dataset.key === '^C' && session.m.state === 'working')
+          setState('interrupted', 'Interrompido com Ctrl+C.')
+        if (
+          key.dataset.key === 'Enter' &&
+          (session.m.state === 'waiting' || session.m.state === 'blocked')
+        )
+          setState('working', 'Resposta enviada pelo terminal.')
         return
       }
       const tab = t.closest('[data-tab]')
@@ -3119,11 +3658,48 @@
 
     /* ─────────────── Tarefas / Notificações ─────────────── */
     const TASKS = [
-      { src: 'gh', icon: 'issue', title: 'Relay não reconecta depois de trocar de Wi-Fi', meta: 'dolphin #398', labels: ['bug', 'mobile'], when: 'há 2 h', me: true },
-      { src: 'gh', icon: 'pr', title: 'Cards de projetos no app mobile', meta: 'dolphin #415 · rascunho', labels: ['mobile'], when: 'há 6 min', me: true },
-      { src: 'ln', icon: 'linear', title: 'Cadastro de conta grátis no primeiro acesso', meta: 'DOL-214 · Em andamento', labels: ['conta'], when: 'ontem' },
-      { src: 'ln', icon: 'linear', title: 'Listar dispositivos da conta no celular', meta: 'DOL-215 · A fazer', labels: ['conta', 'mobile'], when: 'ontem' },
-      { src: 'gh', icon: 'issue', title: 'Limite por tenant no gateway', meta: 'api-gateway #61', labels: ['feature'], when: 'há 3 dias' }
+      {
+        src: 'gh',
+        icon: 'issue',
+        title: 'Relay não reconecta depois de trocar de Wi-Fi',
+        meta: 'dolphin #398',
+        labels: ['bug', 'mobile'],
+        when: 'há 2 h',
+        me: true
+      },
+      {
+        src: 'gh',
+        icon: 'pr',
+        title: 'Cards de projetos no app mobile',
+        meta: 'dolphin #415 · rascunho',
+        labels: ['mobile'],
+        when: 'há 6 min',
+        me: true
+      },
+      {
+        src: 'ln',
+        icon: 'linear',
+        title: 'Cadastro de conta grátis no primeiro acesso',
+        meta: 'DOL-214 · Em andamento',
+        labels: ['conta'],
+        when: 'ontem'
+      },
+      {
+        src: 'ln',
+        icon: 'linear',
+        title: 'Listar dispositivos da conta no celular',
+        meta: 'DOL-215 · A fazer',
+        labels: ['conta', 'mobile'],
+        when: 'ontem'
+      },
+      {
+        src: 'gh',
+        icon: 'issue',
+        title: 'Limite por tenant no gateway',
+        meta: 'api-gateway #61',
+        labels: ['feature'],
+        when: 'há 3 dias'
+      }
     ]
     function renderTasks(f) {
       const list = TASKS.filter((t) => f === 'all' || (f === 'me' ? t.me : t.src === f))
@@ -3134,15 +3710,19 @@
             <span class="rm"><strong>${esc(t.title)}</strong><span>${esc(t.meta)}${t.labels.map((l) => `<span class="label-chip">${l}</span>`).join('')}</span></span>
             <span class="when">${t.when}</span></button>`
           )
-          .join('') || '<p class="fineprint" style="padding:40px 24px">Nenhuma tarefa neste filtro.</p>'
+          .join('') ||
+        '<p class="fineprint" style="padding:40px 24px">Nenhuma tarefa neste filtro.</p>'
     }
     document.getElementById('task-seg').addEventListener('click', (e) => {
       const b = e.target.closest('button')
       if (!b) return
-      e.currentTarget.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b))
+      e.currentTarget
+        .querySelectorAll('button')
+        .forEach((x) => x.setAttribute('aria-pressed', x === b))
       renderTasks(b.dataset.f)
     })
-    renderers.tarefas = () => renderTasks(document.querySelector('#task-seg [aria-pressed="true"]').dataset.f)
+    renderers.tarefas = () =>
+      renderTasks(document.querySelector('#task-seg [aria-pressed="true"]').dataset.f)
 
     renderers.notificacoes = () => {
       if (accountEmpty) {
@@ -3151,12 +3731,24 @@
         return
       }
       const items = []
-      PROJECTS.forEach((p) => p.mates.forEach((m) => (ATTENTION.has(m.state) || m.state === 'done') && items.push({ p, m })))
+      PROJECTS.forEach((p) =>
+        p.mates.forEach(
+          (m) => (ATTENTION.has(m.state) || m.state === 'done') && items.push({ p, m })
+        )
+      )
       items.sort((a, b) => RANK[a.m.state] - RANK[b.m.state])
-      const TITLE = { blocked: 'precisa de permissão', waiting: 'fez uma pergunta', interrupted: 'foi interrompido', done: 'concluiu' }
+      const TITLE = {
+        blocked: 'precisa de permissão',
+        waiting: 'fez uma pergunta',
+        interrupted: 'foi interrompido',
+        done: 'concluiu'
+      }
       document.getElementById('notif-list').innerHTML = items
         .map(
-          ({ p, m }) => `<button class="row${ATTENTION.has(m.state) ? ' unread' : ''}" type="button" data-open-mate="${p.id}:${m.id}">
+          ({
+            p,
+            m
+          }) => `<button class="row${ATTENTION.has(m.state) ? ' unread' : ''}" type="button" data-open-mate="${p.id}:${m.id}">
             ${agChip(m.agent, m.state)}
             <span class="rm"><strong>${esc(m.id)} ${TITLE[m.state]}</strong><span>${esc(p.id)} · ${esc(m.msg)}</span></span>
             <span class="when">${esc(m.time)}</span></button>`
@@ -3164,9 +3756,12 @@
         .join('')
     }
     function syncBell() {
-      document.getElementById('bell-dot').hidden = !PROJECTS.some((p) => p.mates.some((m) => ATTENTION.has(m.state)))
+      document.getElementById('bell-dot').hidden = !PROJECTS.some((p) =>
+        p.mates.some((m) => ATTENTION.has(m.state))
+      )
       const lead = PROJECTS[0].mates[0]
-      document.getElementById('resume-line').textContent = `${STATE_LABEL[lead.state]} · ${lead.msg}`
+      document.getElementById('resume-line').textContent =
+        `${STATE_LABEL[lead.state]} · ${lead.msg}`
     }
 
     /* ─────────────── Conta sem dispositivos ─────────────── */
@@ -3177,7 +3772,9 @@
       phone.toggleAttribute('data-empty', v)
       document.getElementById('greet-title').textContent = v ? 'Conta pronta' : 'Bem-vindo de volta'
       const email = document.querySelector('.acct-email').textContent
-      document.getElementById('greet-sub').textContent = v ? `${email} · nenhum dispositivo ainda` : `${email} · 3 dispositivos na conta`
+      document.getElementById('greet-sub').textContent = v
+        ? `${email} · nenhum dispositivo ainda`
+        : `${email} · 3 dispositivos na conta`
     }
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-recheck]')
@@ -3209,7 +3806,10 @@
       if (om) return push('sessao', { key: om.dataset.openMate })
       const connect = t.closest('[data-connect]')
       if (connect) {
-        push('projetos', { host: connect.dataset.connect, route: connect.dataset.route === 'QR' ? 'pareado por QR' : connect.dataset.route })
+        push('projetos', {
+          host: connect.dataset.connect,
+          route: connect.dataset.route === 'QR' ? 'pareado por QR' : connect.dataset.route
+        })
         toast(`Conectado a ${connect.dataset.connect}`)
       }
     })
@@ -3239,8 +3839,21 @@
       ['inicio', 'Início', [['inicio']]],
       ['projetos', 'Projetos', [['inicio'], ['projetos', HOST]]],
       ['equipe', 'Teammates', [['inicio'], ['projetos', HOST], TEAM]],
-      ['chat', 'Chat', [['inicio'], ['projetos', HOST], TEAM, ['sessao', { key: 'dolphin:lead', tab: 'chat' }]]],
-      ['terminal', 'Terminal', [['inicio'], ['projetos', HOST], TEAM, ['sessao', { key: 'dolphin:relay-fix', tab: 'terminal' }]]],
+      [
+        'chat',
+        'Chat',
+        [['inicio'], ['projetos', HOST], TEAM, ['sessao', { key: 'dolphin:lead', tab: 'chat' }]]
+      ],
+      [
+        'terminal',
+        'Terminal',
+        [
+          ['inicio'],
+          ['projetos', HOST],
+          TEAM,
+          ['sessao', { key: 'dolphin:relay-fix', tab: 'terminal' }]
+        ]
+      ],
       ['tarefas', 'Tarefas', [['inicio'], ['tarefas']]],
       ['notificacoes', 'Notificações', [['inicio'], ['notificacoes']]],
       ['configuracoes', 'Configurações', [['inicio'], ['configuracoes']]],
@@ -3248,20 +3861,31 @@
       ['parear', 'Parear por QR', [['inicio'], ['parear']]]
     ]
     const NOTES = {
-      conta: 'Primeira abertura sem conta. O usuário cria a conta grátis com e-mail ou entra numa existente. O QR code continua para quem não quer conta.',
-      'sem-dispositivos': 'A conta é criada só no celular, sem depender do desktop. Sem nenhum dispositivo na conta, o início avisa e pede para entrar com o mesmo e-mail no Dolphin do computador.',
-      inicio: 'Com a conta logada nos dois lados, os computadores aparecem sozinhos, com estado ao vivo e o caminho da conexão. Toque num dispositivo para ver os projetos.',
-      projetos: 'A árvore vira um baralho: um card por projeto, com quem precisa de você, quem está rodando e quem terminou. Arraste o card do topo ou toque nele para abrir.',
-      equipe: 'Ao abrir um projeto aparecem os teammates nos estados que existem hoje. Toque num deles para cair no chat ou no terminal.',
-      sessao: 'A sessão abre na visão padrão do agente (Chat UI ou terminal). Dá para responder permissões e perguntas sem sair do celular.',
+      conta:
+        'Primeira abertura sem conta. O usuário cria a conta grátis com e-mail ou entra numa existente. O QR code continua para quem não quer conta.',
+      'sem-dispositivos':
+        'A conta é criada só no celular, sem depender do desktop. Sem nenhum dispositivo na conta, o início avisa e pede para entrar com o mesmo e-mail no Dolphin do computador.',
+      inicio:
+        'Com a conta logada nos dois lados, os computadores aparecem sozinhos, com estado ao vivo e o caminho da conexão. Toque num dispositivo para ver os projetos.',
+      projetos:
+        'A árvore vira um baralho: um card por projeto, com quem precisa de você, quem está rodando e quem terminou. Arraste o card do topo ou toque nele para abrir.',
+      equipe:
+        'Ao abrir um projeto aparecem os teammates nos estados que existem hoje. Toque num deles para cair no chat ou no terminal.',
+      sessao:
+        'A sessão abre na visão padrão do agente (Chat UI ou terminal). Dá para responder permissões e perguntas sem sair do celular.',
       tarefas: 'Tarefas do GitHub e do Linear dos repositórios conectados.',
-      notificacoes: 'Alertas dos agentes, com quem precisa de você primeiro. Tocar leva direto à sessão.',
-      configuracoes: 'A Conta Dolphin entra no topo das configurações. O resto continua como no app atual.',
+      notificacoes:
+        'Alertas dos agentes, com quem precisa de você primeiro. Tocar leva direto à sessão.',
+      configuracoes:
+        'A Conta Dolphin entra no topo das configurações. O resto continua como no app atual.',
       'conta-detalhe': 'Dispositivos da conta e saída. Sair volta para a tela de criar conta.',
       parear: 'O pareamento por QR continua disponível, com ou sem conta.'
     }
     const jumpEl = document.getElementById('jump')
-    jumpEl.innerHTML = JUMPS.map(([k, label], i) => `<button type="button" data-jump="${k}"><b>${String(i + 1).padStart(2, '0')}</b>${label}</button>`).join('')
+    jumpEl.innerHTML = JUMPS.map(
+      ([k, label], i) =>
+        `<button type="button" data-jump="${k}"><b>${String(i + 1).padStart(2, '0')}</b>${label}</button>`
+    ).join('')
     jumpEl.addEventListener('click', (e) => {
       const b = e.target.closest('[data-jump]')
       if (b) jump(b.dataset.jump)
