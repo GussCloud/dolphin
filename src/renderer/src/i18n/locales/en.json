@@ -18552,6 +18552,14 @@
         "catalogDescription": "Dolphin approves only the kinds of deletion you check. Anything else, and every teammate's deletion, still asks you.",
         "approveAllWarning": "Dolphin approves every deletion Claude asks about in bypass mode, including deleting this workspace folder. Agent Teams teammates still ask in the lead's pane: Claude doesn't let Dolphin answer for them.",
         "unseenTargetCaution": "Dolphin can't see the target: this can delete any folder"
+      },
+      "accountDevicePair": {
+        "title": "Allow a phone to connect?",
+        "descriptionWithAccount": "A phone signed in to {{value0}} wants to see and control this computer from the Dolphin app.",
+        "description": "A phone signed in to your Dolphin account wants to see and control this computer from the Dolphin app.",
+        "hint": "Only allow it if you just asked to connect from your phone. You can remove it later in Settings → Mobile.",
+        "decline": "Decline",
+        "allow": "Allow"
       }
     },
     "i18n": {

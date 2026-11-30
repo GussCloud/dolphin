@@ -37,6 +37,7 @@ function HostStack({ animation }: { animation: 'none' | 'default' }) {
       <Stack.Screen name="[hostId]/edit" options={{ title: t('editHost') }} />
       <Stack.Screen name="[hostId]/accounts" options={{ title: t('routeAccounts') }} />
       <Stack.Screen name="[hostId]/tasks" options={{ title: t('routeTasks') }} />
+      <Stack.Screen name="[hostId]/project/[projectKey]" options={{ title: t('routeProject') }} />
       <Stack.Screen name="[hostId]/session/[worktreeId]" options={{ title: t('routeTerminal') }} />
       <Stack.Screen
         name="[hostId]/source-control/[worktreeId]"

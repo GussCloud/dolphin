@@ -484,7 +484,7 @@ describe('the Phase C budget', () => {
       join(projectDir, 'config', 'scripts', 'verify-mobile-web-app-bundle.mjs'),
       'utf8'
     )
-    // The bound reads like a per-route escape hatch and is not one: of the fourteen routes in the
+    // The bound reads like a per-route escape hatch and is not one: of the fifteen routes in the
     // tree, session breaks it outright at 3.32 MiB and five more spend most of it, so the hatch is
     // one route away from unusable rather than free. What keeps it survivable is that expo-router
     // wants a synchronous export off layout nodes only, so the note has to name the layout and the
@@ -539,10 +539,11 @@ describe('the Phase C budget', () => {
         key
       ).toBeGreaterThanOrEqual(measured)
     }
-    // 1 to 9 per route, which is why four per route was a bound rather than a fit and why the
-    // envelope cannot be a line through the measurement either.
+    // 1 to 12 per route, which is why four per route was a bound rather than a fit and why the
+    // envelope cannot be a line through the measurement either. The project route moved the top
+    // from 9 to 12, at `session`, which now shares its agent display and navigation modules with it.
     expect(Math.min(...MOBILE_WEB_APP_BUNDLE_ROUTE_SCRIPT_SPREAD)).toBe(1)
-    expect(Math.max(...MOBILE_WEB_APP_BUNDLE_ROUTE_SCRIPT_SPREAD)).toBe(9)
+    expect(Math.max(...MOBILE_WEB_APP_BUNDLE_ROUTE_SCRIPT_SPREAD)).toBe(12)
   })
 
   it('sits exactly one margin over the swept tree and grants the worst route beyond it', () => {
@@ -614,14 +615,16 @@ describe('the Phase C budget', () => {
   it('fails the build when the derived ceiling passes what the phone will accept', async () => {
     // The shell hands back null for a manifest over its own ceiling, so a derived ceiling above
     // that ships a green build no device can open. At the 42 images the tree carries, the envelope
-    // plus 42 plus the document crosses 256 at 31 routes, which Phase C reaches. The crossing came
-    // in from 50 with the envelope: it grants the worst swept route to each one past the sweep,
-    // where `4r + 16` granted four, so re-measuring a tree whose routes share more moves it out.
-    // The i18n catalogs' re-measure (69 to 77 at the swept tree) moved it in from 32.
+    // plus 42 plus the document crosses 256 at 28 routes, short of the 31 Phase C reaches. The
+    // crossing came in from 50 with the envelope: it grants the worst swept route to each one past
+    // the sweep, where `4r + 16` granted four, so re-measuring a tree whose routes share more
+    // moves it out.
+    // The i18n catalogs' re-measure (69 to 77 at the swept tree) moved it in from 32, and the
+    // project route's (77 to 84, worst route 9 to 12) moved it in from 31 to 28.
     expect(await readMobileWebBundleMaxAssets()).toBe(MOBILE_WEB_BUNDLE_MAX_ASSETS)
-    expect(assertAssetCeilingFitsShell(30, 42, MOBILE_WEB_BUNDLE_MAX_ASSETS)).toBe(250)
-    expect(() => assertAssetCeilingFitsShell(31, 42, MOBILE_WEB_BUNDLE_MAX_ASSETS)).toThrow(
-      /259 .*256/
+    expect(assertAssetCeilingFitsShell(27, 42, MOBILE_WEB_BUNDLE_MAX_ASSETS)).toBe(251)
+    expect(() => assertAssetCeilingFitsShell(28, 42, MOBILE_WEB_BUNDLE_MAX_ASSETS)).toThrow(
+      /263 .*256/
     )
   })
 })

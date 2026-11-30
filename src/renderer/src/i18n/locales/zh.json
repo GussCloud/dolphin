@@ -17917,6 +17917,14 @@
         "cancel": "取消登录",
         "systemBrowser": "在系统浏览器中打开",
         "inAppWindow": "在 Dolphin 窗口中登录"
+      },
+      "accountDevicePair": {
+        "title": "允许手机连接吗？",
+        "descriptionWithAccount": "一部已登录 {{value0}} 的手机想通过 Dolphin 应用查看并控制这台电脑。",
+        "description": "一部已登录你的 Dolphin 账户的手机想通过 Dolphin 应用查看并控制这台电脑。",
+        "hint": "仅当你刚刚在手机上请求连接时才允许。之后可以在 设置 → 移动端 中移除。",
+        "decline": "拒绝",
+        "allow": "允许"
       }
     },
     "i18n": {

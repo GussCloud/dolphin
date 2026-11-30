@@ -25,6 +25,9 @@ export const colors = {
   statusGreen: '#22c55e',
   statusAmber: '#f59e0b',
   statusRed: '#ef4444',
+  // Agent state, 1:1 with AgentStateDot: working spinner and finished dot.
+  agentWorking: '#eab308',
+  agentDone: '#10b981',
   // Merge CTA fill + its on-fill text, mirroring the desktop ChecksPanel's
   // bg-green-600 "Squash and merge" button (green-600 / white).
   mergeGreen: '#16a34a',

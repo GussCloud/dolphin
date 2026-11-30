@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { AccountDeviceStore } from './account-device-store.js'
 import { AzureDevOpsIdentityStore } from './azure-devops-identity-store.js'
 import { ConsoleSessionStore } from './console-session.js'
 import { OfficeDisplayLinkStore } from './office-display-link-store.js'
@@ -81,6 +82,7 @@ export class AuthStore {
   readonly azureDevOpsIdentities: AzureDevOpsIdentityStore
   readonly officeDisplayLinks: OfficeDisplayLinkStore
   readonly avatars: UserAvatarStore
+  readonly accountDevices: AccountDeviceStore
 
   constructor(dataDir: string) {
     mkdirSync(dataDir, { recursive: true })
@@ -92,6 +94,7 @@ export class AuthStore {
     this.azureDevOpsIdentities = new AzureDevOpsIdentityStore(this.db)
     this.officeDisplayLinks = new OfficeDisplayLinkStore(this.db)
     this.avatars = new UserAvatarStore(this.db)
+    this.accountDevices = new AccountDeviceStore(this.db)
     this.azureDevOpsIdentities.backfillFromMemberships(Date.now())
   }
 
@@ -218,6 +221,8 @@ export class AuthStore {
     this.db.prepare('DELETE FROM auth_codes WHERE expires_at < ?').run(now)
     this.db.prepare('DELETE FROM sessions WHERE refresh_expires_at < ? OR revoked = 1').run(now)
     this.consoleSessions.pruneExpired(now)
+    // Why keep answered rows a day: the phone may come back late and should read 'expired', not 404.
+    this.accountDevices.prune(now, 24 * 3600 * 1000)
   }
 
   insertFeedback(row: {

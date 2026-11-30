@@ -1,4 +1,7 @@
 import { Hono, type Context } from 'hono'
+import { accountDeviceRoutes } from './account-device-routes.js'
+import type { AccountPairRequestHub } from './account-pair-request-hub.js'
+import type { AuthRateLimiter } from './auth-rate-limiter.js'
 import { z } from 'zod'
 import { renderAuthorizePage, type AuthorizeParams } from './authorize-page.js'
 import { azureDevOpsLinkRoutes, type AuthedHandler } from './azure-devops-link-routes.js'
@@ -15,6 +18,7 @@ import {
   organizationsFor
 } from './session-service.js'
 import { consoleRoutes } from './console-routes.js'
+import { mobileAccountRoutes } from './mobile-account-routes.js'
 import type { SigningKey } from './signing-key.js'
 import type { AuthStore } from './store.js'
 import { feedbackRoutes } from './feedback.js'
@@ -77,6 +81,9 @@ export function createAuthApp(deps: {
   azureDevOpsFetch?: AzureDevOpsFetch
   workPresence?: WorkPresenceRegistry
   streamTiming?: WorkViewStreamTiming
+  rateLimiter?: AuthRateLimiter
+  pairRequestHub?: AccountPairRequestHub
+  now?: () => number
 }) {
   const { store, config, key } = deps
   const workPresence = deps.workPresence ?? new WorkPresenceRegistry()
@@ -86,7 +93,7 @@ export function createAuthApp(deps: {
     ...(deps.azureDevOpsFetch ? { fetchImpl: deps.azureDevOpsFetch } : {})
   })
   const app = new Hono()
-  const now = (): number => Date.now()
+  const now = deps.now ?? ((): number => Date.now())
 
   app.get('/healthz', (c) => c.json({ ok: true }))
   app.get('/.well-known/jwks.json', (c) => c.json({ keys: [key.publicJwk] }))
@@ -244,6 +251,8 @@ export function createAuthApp(deps: {
   app.route('/', feedbackRoutes(store))
   app.route('/', azureDevOpsLinkRoutes({ store, verifier, authed, captureAvatar }))
   app.route('/', azureDevOpsSignInRoutes({ store, config, verifier, captureAvatar }))
+  app.route('/', mobileAccountRoutes({ store, config, now, ...(deps.rateLimiter ? { limiter: deps.rateLimiter } : {}) }))
+  app.route('/', accountDeviceRoutes({ store, authed, now, ...(deps.pairRequestHub ? { hub: deps.pairRequestHub } : {}) }))
   app.route('/', workPresenceRoutes({ store, registry: workPresence, authed }))
   app.route('/', consoleRoutes({ store, config, verifier, workPresence, streamTiming: deps.streamTiming }))
   return app

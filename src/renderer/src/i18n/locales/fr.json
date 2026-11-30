@@ -18016,6 +18016,14 @@
         "cancel": "Annuler la connexion",
         "systemBrowser": "Ouvrir dans le navigateur du système",
         "inAppWindow": "Se connecter dans une fenêtre Dolphin"
+      },
+      "accountDevicePair": {
+        "title": "Autoriser un téléphone à se connecter ?",
+        "descriptionWithAccount": "Un téléphone connecté à {{value0}} veut voir et contrôler cet ordinateur depuis l’app Dolphin.",
+        "description": "Un téléphone connecté à votre compte Dolphin veut voir et contrôler cet ordinateur depuis l’app Dolphin.",
+        "hint": "N’autorisez que si vous venez de demander la connexion depuis votre téléphone. Vous pourrez le retirer dans Réglages → Mobile.",
+        "decline": "Refuser",
+        "allow": "Autoriser"
       }
     },
     "i18n": {

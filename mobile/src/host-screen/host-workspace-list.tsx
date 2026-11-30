@@ -13,6 +13,8 @@ import { HostWorkspaceListStates } from '../worktree/host-workspace-list-states'
 import { getWorktreeStatus } from '../worktree/workspace-list-sections'
 import { repoColor } from '../worktree/repo-color'
 import { hostScreenStyles as styles } from './host-screen-styles'
+import { HostProjectDeck } from '../project-deck/HostProjectDeck'
+import { projectRoute } from '../project-deck/project-route'
 import type { HostScreenController } from './use-host-screen-controller'
 import { hostScreenCatalog } from '../i18n/catalogs/host-screen'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -111,7 +113,20 @@ export function HostWorkspaceList({ controller }: { controller: HostScreenContro
         activeFilterCount={settings.activeFilterCount}
       />
 
-      {sections.length > 0 && (
+      {/* Phones browse projects as a deck; search, tablets and the sidebar keep the grouped list. */}
+      {sections.length > 0 && !embedded && !isWideLayout && !state.showSearch ? (
+        <HostProjectDeck
+          worktrees={displayWorktrees}
+          now={now}
+          bottomInset={insets.bottom}
+          refreshing={catalog.refreshing}
+          onRefresh={catalog.onRefresh}
+          repoColors={uniqueRepoColors}
+          repoIcons={state.repoIconsByName}
+          onOpenProject={(card) => hostId && router.push(projectRoute(hostId, card.key))}
+        />
+      ) : null}
+      {sections.length > 0 && (embedded || isWideLayout || state.showSearch) && (
         <SectionList
           ref={activeWorktreeScroll.sectionListRef}
           sections={sections}

@@ -38,6 +38,7 @@ import { scheduleAllPendingHistoryTreeRemovals } from '../terminal-history-delet
 import { triggerStartupNotificationRegistration } from '../ipc/startup-notification-registration'
 import { startDesktopPushService } from './main-process-push-startup'
 import { startWorkPresencePublishing } from './main-process-work-presence-startup'
+import { startAccountDevicePairing } from './main-process-account-devices'
 import { mainProcessState as state } from './main-process-state'
 import { logStartupMilestone } from './startup-diagnostics'
 import { emitServeBrowserIdentityActionLine } from '../server/serve-stdout-boundary'
@@ -274,6 +275,7 @@ async function launchDesktopMode(
         provisionRelay: (context, params) => relayService.provisionRelay(context, params)
       })
       relayService.start()
+      startAccountDevicePairing(cloudAuth.config, runtimeRpc)
       // Why: sleeping past relay-token expiry kills the broker with no retry
       // timer; resume is the moment that state becomes recoverable.
       powerMonitor.on('resume', () => state.desktopRelayService?.ensureLive())

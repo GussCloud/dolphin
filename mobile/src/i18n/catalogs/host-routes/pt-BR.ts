@@ -5,6 +5,7 @@ export const hostRoutesPtBR: MobileLocaleMessages<typeof hostRoutesEn> = {
   // Route titles
   routeHost: 'Host',
   routeAccounts: 'Contas',
+  routeProject: 'Projeto',
   routeTasks: 'Tarefas',
   routeTerminal: 'Terminal',
   routeSourceControl: 'Controle de código-fonte',

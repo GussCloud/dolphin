@@ -3,6 +3,10 @@ import type { MobilePairingConnectionMode } from '../../shared/mobile-pairing-co
 import type { RuntimePairingReach } from '../../shared/runtime-pairing-reach'
 import type { MobileRelayMintFailure } from '../../shared/mobile-relay-mint-failure'
 import type { RuntimeAccessGrant } from '../../shared/runtime-access-grants'
+import type {
+  AccountPairRequestAnswer,
+  AccountPairRequestPrompt
+} from '../../shared/account-device-pairing'
 
 export type MobileApi = {
   listNetworkInterfaces: () => Promise<{
@@ -85,4 +89,9 @@ export type MobileApi = {
   consumePendingUnpairedDeviceAuthFailure?: () => Promise<boolean>
   /** Fires (throttled, once per session) when an unpaired phone repeatedly fails direct-transport auth. */
   onUnpairedDeviceAuthFailure?: (callback: () => void) => () => void
+  /** A phone on the signed-in Dolphin account asks to pair; the user allows or declines it. */
+  onAccountPairRequest?: (callback: (prompt: AccountPairRequestPrompt) => void) => () => void
+  onAccountPairRequestClosed?: (callback: (args: { requestId: string }) => void) => () => void
+  answerAccountPairRequest?: (answer: AccountPairRequestAnswer) => Promise<boolean>
+  listPendingAccountPairRequests?: () => Promise<AccountPairRequestPrompt[]>
 }

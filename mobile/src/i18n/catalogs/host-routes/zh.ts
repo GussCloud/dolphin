@@ -5,6 +5,7 @@ export const hostRoutesZh: MobileLocaleMessages<typeof hostRoutesEn> = {
   // Route titles
   routeHost: '主机',
   routeAccounts: '账户',
+  routeProject: '项目',
   routeTasks: '任务',
   routeTerminal: '终端',
   routeSourceControl: '源代码管理',

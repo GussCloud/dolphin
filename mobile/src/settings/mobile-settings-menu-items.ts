@@ -7,6 +7,7 @@ import {
   Mic,
   Radio,
   Terminal,
+  UserRound,
   Wrench
 } from 'lucide-react-native'
 import type { MobileSettingsMenuItem } from './mobile-settings-menu'
@@ -19,6 +20,7 @@ export function mobileSettingsMenuItems(
   t: MobileTranslate<typeof settingsEn>
 ): MobileSettingsMenuItem[] {
   return [
+    { label: t('dolphinAccount'), icon: UserRound, onPress: () => push('/dolphin-account') },
     { label: t('terminal'), icon: Terminal, onPress: () => push('/terminal-settings') },
     { label: t('chatUi'), icon: MessageSquare, onPress: () => push('/native-chat-settings') },
     { label: t('browser'), icon: Globe, onPress: () => push('/browser-settings') },

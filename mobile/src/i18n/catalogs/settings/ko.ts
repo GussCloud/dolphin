@@ -8,6 +8,7 @@ export const settingsKo: MobileLocaleMessages<typeof settingsEn> = {
   retry: '다시 시도',
   openSettings: '설정 열기',
 
+  dolphinAccount: 'Dolphin 계정',
   settings: '설정',
   terminal: '터미널',
   chatUi: 'Chat UI',

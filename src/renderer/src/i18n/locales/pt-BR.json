@@ -18552,6 +18552,14 @@
         "catalogDescription": "O Dolphin aprova só os tipos de exclusão marcados. O resto, e toda exclusão de um teammate, continua perguntando a você.",
         "approveAllWarning": "O Dolphin aprova toda exclusão que o Claude perguntar no modo bypass, inclusive apagar a pasta deste workspace. Teammates do Agent Teams ainda perguntam no painel do líder: o Claude não deixa o Dolphin responder por eles.",
         "unseenTargetCaution": "O Dolphin não consegue ver o alvo: pode apagar qualquer pasta"
+      },
+      "accountDevicePair": {
+        "title": "Permitir que um celular conecte?",
+        "descriptionWithAccount": "Um celular conectado a {{value0}} quer ver e controlar este computador pelo app Dolphin.",
+        "description": "Um celular conectado à sua conta Dolphin quer ver e controlar este computador pelo app Dolphin.",
+        "hint": "Só permita se você acabou de pedir a conexão pelo celular. Dá para remover depois em Configurações → Mobile.",
+        "decline": "Recusar",
+        "allow": "Permitir"
       }
     },
     "i18n": {

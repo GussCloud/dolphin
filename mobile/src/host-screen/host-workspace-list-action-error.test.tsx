@@ -25,6 +25,7 @@ vi.mock('../components/NewWorkspaceFab', () => ({
   FAB_SIZE: 56
 }))
 vi.mock('../components/WorktreeListRow', () => ({ WorktreeListRow: 'WorktreeListRow' }))
+vi.mock('../project-deck/HostProjectDeck', () => ({ HostProjectDeck: 'HostProjectDeck' }))
 vi.mock('../worktree/host-workspace-list-states', () => ({
   HostWorkspaceListStates: 'HostWorkspaceListStates'
 }))
