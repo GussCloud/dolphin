@@ -1,0 +1,1717 @@
+<title>Dolphin Mobile · Conta e Deck</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+/>
+<style>
+  /* Layout: phone frame centered on a stage; three screens (conta, dispositivos, projetos) routed by hash.
+     Tokens mirror mobile/src/theme/mobile-theme.ts — the app is dark-only, so this page is too. */
+  :root {
+    color-scheme: dark;
+    --stage: #0a0a0a;
+    --bg-base: #111111;
+    --bg-panel: #1a1a1a;
+    --bg-raised: #242424;
+    --border-subtle: #2a2a2a;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a1a1a1;
+    --text-muted: #8c8c8c;
+    --surface-bright: #f5f5f5;
+    --on-bright: #111111;
+    --accent-blue: #3b82f6;
+    --on-accent: #ffffff;
+    --status-green: #22c55e;
+    --status-amber: #f59e0b;
+    --status-red: #ef4444;
+    --status-purple: #a78bfa;
+    --scrim: rgba(17, 17, 17, 0.92);
+    --sp-xs: 4px;
+    --sp-sm: 8px;
+    --sp-md: 12px;
+    --sp-lg: 16px;
+    --sp-xl: 24px;
+    --r-row: 6px;
+    --r-card: 14px;
+    --font-ui: Geist, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html,
+  body {
+    background: var(--stage);
+    color: var(--text-primary);
+  }
+  body {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 40px;
+  }
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+    border: 0;
+    background: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
+
+  /* ── Stage ── */
+  .stage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: center;
+    align-items: flex-start;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .notes {
+    flex: 1 1 280px;
+    max-width: 380px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 8px;
+  }
+  .notes h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .notes p {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+  .switcher {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+  }
+  .switcher a {
+    flex: 1;
+    text-align: center;
+    padding: 8px 6px;
+    border-radius: 7px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .switcher a[aria-current='page'] {
+    background: var(--bg-raised);
+    color: var(--text-primary);
+  }
+  .spec {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .spec li {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .spec b {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding-top: 2px;
+  }
+  .spec span {
+    color: var(--text-secondary);
+  }
+  .spec code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-primary);
+  }
+
+  /* ── Phone ── */
+  .phone {
+    width: 390px;
+    max-width: 100%;
+    height: 800px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  }
+  .statusbar {
+    height: 44px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .statusbar .sys {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .screen {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .screen[hidden] {
+    display: none !important;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px 8px 20px;
+    flex: none;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-sm);
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+  }
+  .icon-btn:active {
+    background: var(--bg-raised);
+  }
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  svg.i {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sample {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  /* ── Buttons (match the app: one bright primary per screen) ── */
+  .btn {
+    min-height: 48px;
+    border-radius: 12px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-sm);
+    font-weight: 600;
+    font-size: 15px;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: var(--surface-bright);
+    color: var(--on-bright);
+  }
+  .btn-secondary {
+    background: var(--bg-raised);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+  }
+  .btn-ghost {
+    color: var(--text-secondary);
+    min-height: 44px;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .btn-sm {
+    min-height: 36px;
+    border-radius: 9px;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+
+  /* ── Conta (first open) ── */
+  .welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 24px 20px;
+    gap: 20px;
+  }
+  .welcome-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 28px;
+  }
+  .welcome-hero h2 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .welcome-hero p {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .benefits {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-card);
+    padding: 6px 0;
+  }
+  .benefit {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 14px;
+  }
+  .benefit .bi {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--bg-raised);
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+    flex: none;
+  }
+  .benefit strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .benefit span {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .field input {
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-panel);
+    padding: 0 14px;
+    font-size: 16px; /* ≥16px so iOS does not zoom on focus */
+  }
+  .field input:focus {
+    border-color: var(--text-muted);
+    outline: none;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fineprint {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.45;
+    margin: 0;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-subtle);
+  }
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-card);
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    padding: 14px;
+    align-items: start;
+  }
+  .step + .step {
+    border-top: 1px solid var(--border-subtle);
+  }
+  .step .n {
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    background: var(--bg-raised);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+  .step.done .n {
+    background: var(--status-green);
+    color: var(--bg-base);
+  }
+  .step strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .step span {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+  .waiting {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── Dispositivos ── */
+  .section {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 4px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .account-card {
+    margin: 4px 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-card);
+  }
+  .account-card .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    font-size: 14px;
+  }
+  .account-card .who {
+    flex: 1;
+    min-width: 0;
+  }
+  .account-card .who strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .account-card .who span {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .plan {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-card);
+    padding: 2px 8px;
+  }
+  .device {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-card);
+  }
+  .device .dicon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--bg-raised);
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+    flex: none;
+    position: relative;
+  }
+  .device .dicon svg.i {
+    width: 20px;
+    height: 20px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    flex: none;
+    background: var(--text-muted);
+  }
+  .device .dicon .dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    border: 2px solid var(--bg-panel);
+  }
+  .dot.on {
+    background: var(--status-green);
+  }
+  .dot.wait {
+    background: var(--status-amber);
+  }
+  .dot.err {
+    background: var(--status-red);
+  }
+  .device .dmain {
+    flex: 1;
+    min-width: 0;
+  }
+  .device .dmain strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .device .dmeta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    min-width: 0;
+  }
+  .device .dmeta svg.i {
+    width: 12px;
+    height: 12px;
+  }
+  .device .dsub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .device.offline .dmain strong {
+    color: var(--text-secondary);
+  }
+  .link-hint {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border: 1px dashed var(--border-subtle);
+    border-radius: var(--r-card);
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  /* ── Projetos (deck) ── */
+  .deck-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 20px 0;
+  }
+  .host-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 6px 10px;
+    border-radius: 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+  }
+  .counter {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .deck {
+    position: relative;
+    margin: 18px 16px 0;
+    height: 470px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .card {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 440px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform-origin: 50% 100%;
+    will-change: transform;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    contain: layout paint;
+  }
+  .card .shade {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-base);
+    opacity: 0;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .repo-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--bg-raised);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .repo-icon svg.i {
+    width: 22px;
+    height: 22px;
+  }
+  .card-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .card-title strong {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-title span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .card-title span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+  .card-title span svg.i {
+    vertical-align: -1px;
+    margin-right: 5px;
+    width: 12px;
+    height: 12px;
+  }
+  .count-chip {
+    font-size: 11px;
+    color: var(--text-secondary);
+    background: var(--bg-raised);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat {
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .stat b {
+    display: block;
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .stat .dot {
+    width: 6px;
+    height: 6px;
+  }
+  .rows-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: -6px;
+  }
+  .rows {
+    display: flex;
+    flex-direction: column;
+    margin: 0 -16px;
+  }
+  /* Mirrors WorktreeListRow: 20px indicator column, 14/600 name, 11px mono branch. */
+  .wt {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 16px;
+    border-left: 2px solid transparent;
+  }
+  .wt.active {
+    background: var(--bg-raised);
+    border-left-color: var(--text-secondary);
+  }
+  .wt .ind {
+    width: 20px;
+    display: flex;
+    justify-content: center;
+    padding-top: 6px;
+  }
+  .wt .wmain {
+    flex: 1;
+    min-width: 0;
+  }
+  .wt .wname {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .wt .wname em {
+    font-style: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--bg-raised);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    flex: none;
+  }
+  .wt.active .badge {
+    background: var(--bg-panel);
+  }
+  .badge svg.i {
+    width: 10px;
+    height: 10px;
+  }
+  .wt .wmeta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 0;
+  }
+  .wt .wmeta code {
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .wt .wstate {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+  .spinner {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    border: 1.5px solid var(--status-green);
+    border-right-color: transparent;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .card-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-foot .ago {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .deck-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 4px 20px 16px;
+  }
+  .pips {
+    display: flex;
+    gap: 6px;
+  }
+  .pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border-subtle);
+    transition:
+      width 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 200ms ease;
+  }
+  .pip.on {
+    width: 18px;
+    background: var(--text-secondary);
+  }
+  .nav-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-panel);
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .nav-btn:active {
+    transform: scale(0.94);
+  }
+  .swipe-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 0 24px 8px;
+  }
+  .fab {
+    position: absolute;
+    right: 20px;
+    bottom: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    background: var(--surface-bright);
+    color: var(--on-bright);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    z-index: 200;
+  }
+  .fab svg.i {
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .switcher a:hover {
+      color: var(--text-primary);
+    }
+    .icon-btn:hover,
+    .nav-btn:hover {
+      background: var(--bg-raised);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation-duration: 2.4s;
+    }
+    .btn,
+    .nav-btn,
+    .pip {
+      transition: none;
+    }
+  }
+  @media (max-width: 460px) {
+    body {
+      padding-block: 8px 24px;
+    }
+    .phone {
+      border-radius: 28px;
+      height: 760px;
+    }
+  }
+</style>
+
+<div class="stage">
+  <div class="phone" aria-label="Pré-visualização do app Dolphin">
+    <div class="statusbar" aria-hidden="true">
+      <span>9:41</span>
+      <span class="sys">
+        <svg class="i" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16" /></svg>
+        <svg class="i" viewBox="0 0 24 24">
+          <rect x="2" y="7" width="18" height="10" rx="2" /><path d="M22 11v2" />
+        </svg>
+      </span>
+    </div>
+
+    <!-- ═══ Tela 1: primeira abertura, sem conta ═══ -->
+    <section class="screen" id="screen-conta" data-screen="conta">
+      <form class="welcome" id="signup-form" novalidate>
+        <div class="welcome-hero">
+          <svg width="40" height="40" viewBox="96 90 338 338" aria-hidden="true">
+            <path
+              fill="#e0e0e0"
+              d="M102 315c-9-72 23-146 94-190 53-33 118-42 178-15-38 4-73 20-101 46 57-9 112 3 157 37-31 0-61 8-88 24-33 20-57 49-68 84-16 51-9 91 12 126-62-17-124-49-156-112-13 16-20 35-28 55zM177 296c27-44 66-75 113-91-29 25-47 54-54 86-8 36-1 72 18 107-39-17-64-45-77-78z"
+            />
+            <path fill="#e0e0e0" d="M124 147c27-24 62-42 102-48-28 18-50 39-67 66-18-6-34-11-35-18z" />
+          </svg>
+          <h2>Seus computadores, no bolso</h2>
+          <p>
+            Crie uma conta Dolphin grátis. Entre com ela no desktop e ele aparece aqui, sem QR code e
+            sem digitar endereço.
+          </p>
+        </div>
+
+        <div class="benefits">
+          <div class="benefit">
+            <div class="bi">
+              <svg class="i" viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
+              </svg>
+            </div>
+            <div>
+              <strong>Todos os dispositivos da conta</strong>
+              <span>Mac, Linux, Windows e hosts SSH que o desktop já conhece.</span>
+            </div>
+          </div>
+          <div class="benefit">
+            <div class="bi">
+              <svg class="i" viewBox="0 0 24 24">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" />
+              </svg>
+            </div>
+            <div>
+              <strong>Na mesma rede ou de longe</strong>
+              <span>Conecta direto pela rede local e usa o relay quando você está fora.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="field">
+            <label for="signup-email">E-mail</label>
+            <input
+              id="signup-email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              placeholder="voce@exemplo.com"
+              value="voce@exemplo.com"
+            />
+          </div>
+          <button class="btn btn-primary" type="submit">Criar conta grátis</button>
+          <button class="btn btn-secondary" type="button" data-go="dispositivos">
+            Já tenho conta · Entrar
+          </button>
+        </div>
+
+        <div class="divider">ou</div>
+        <button class="btn btn-ghost" type="button">
+          <svg class="i" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" />
+          </svg>
+          Parear sem conta, com QR code
+        </button>
+        <p class="fineprint">O pareamento por QR continua funcionando como hoje.</p>
+      </form>
+
+      <div class="welcome" id="signup-done" hidden>
+        <div class="welcome-hero">
+          <h2>Conta criada</h2>
+          <p>Falta um passo: entre com a mesma conta no Dolphin do seu computador.</p>
+        </div>
+        <div class="steps">
+          <div class="step done">
+            <div class="n">✓</div>
+            <div>
+              <strong>Conta Dolphin</strong>
+              <span id="done-email">voce@exemplo.com · plano grátis</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="n">2</div>
+            <div>
+              <strong>No desktop: Configurações › Conta Dolphin › Entrar</strong>
+              <span>O computador registra este dispositivo na conta e liga o servidor móvel.</span>
+              <div class="waiting">
+                <span class="spinner" aria-hidden="true"></span> Aguardando o primeiro computador…
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="n">3</div>
+            <div>
+              <strong>Toque no computador para conectar</strong>
+              <span>A primeira conexão pede confirmação no desktop. Depois é automática.</span>
+            </div>
+          </div>
+        </div>
+        <div class="stack" style="margin-top: auto">
+          <button class="btn btn-primary" type="button" data-go="dispositivos">
+            Ver meus dispositivos
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Tela 2: dispositivos da conta ═══ -->
+    <section class="screen" id="screen-dispositivos" data-screen="dispositivos" hidden>
+      <div class="topbar">
+        <div class="brand">
+          <svg width="20" height="20" viewBox="96 90 338 338" aria-hidden="true">
+            <path
+              fill="#e0e0e0"
+              d="M102 315c-9-72 23-146 94-190 53-33 118-42 178-15-38 4-73 20-101 46 57-9 112 3 157 37-31 0-61 8-88 24-33 20-57 49-68 84-16 51-9 91 12 126-62-17-124-49-156-112-13 16-20 35-28 55zM177 296c27-44 66-75 113-91-29 25-47 54-54 86-8 36-1 72 18 107-39-17-64-45-77-78z"
+            />
+          </svg>
+          Dolphin
+        </div>
+        <button class="icon-btn" type="button" aria-label="Configurações">
+          <svg class="i" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <div class="account-card">
+        <div class="avatar">VC</div>
+        <div class="who">
+          <strong>Conta Dolphin</strong>
+          <span>voce@exemplo.com</span>
+        </div>
+        <span class="plan">Grátis</span>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span>Dispositivos</span>
+          <span class="sample">Exemplo</span>
+        </div>
+
+        <div class="device">
+          <div class="dicon">
+            <svg class="i" viewBox="0 0 24 24">
+              <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
+            </svg>
+            <span class="dot on"></span>
+          </div>
+          <div class="dmain">
+            <strong>MacBook Pro</strong>
+            <div class="dmeta">
+              <svg class="i" viewBox="0 0 24 24">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" />
+              </svg>
+              Mesma rede · 3 agentes ativos
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" type="button" data-connect="MacBook Pro">
+            Conectar
+          </button>
+        </div>
+
+        <div class="device">
+          <div class="dicon">
+            <svg class="i" viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="8" rx="2" /><rect x="2" y="14" width="20" height="8" rx="2" />
+              <path d="M6 6h.01M6 18h.01" />
+            </svg>
+            <span class="dot on"></span>
+          </div>
+          <div class="dmain">
+            <strong>Workstation Linux</strong>
+            <div class="dmeta">
+              <svg class="i" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z" /></svg>
+              Via relay · 1 agente ativo
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" data-connect="Workstation Linux">
+            Conectar
+          </button>
+        </div>
+
+        <div class="device offline">
+          <div class="dicon">
+            <svg class="i" viewBox="0 0 24 24">
+              <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
+            </svg>
+            <span class="dot"></span>
+          </div>
+          <div class="dmain">
+            <strong>Notebook Windows</strong>
+            <div class="dmeta">Offline · visto há 2 dias</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" disabled style="opacity: 0.5">
+            Offline
+          </button>
+        </div>
+
+        <div class="section-title"><span>Pareados por QR</span></div>
+        <div class="device">
+          <div class="dicon">
+            <svg class="i" viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="8" rx="2" /><rect x="2" y="14" width="20" height="8" rx="2" />
+              <path d="M6 6h.01M6 18h.01" />
+            </svg>
+            <span class="dot on"></span>
+          </div>
+          <div class="dmain">
+            <strong>build-01</strong>
+            <div class="dmeta">Pareado manualmente · fora da conta</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" data-connect="build-01">Abrir</button>
+        </div>
+
+        <div class="link-hint">
+          <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+          <span>Para adicionar outro computador, entre com esta conta no Dolphin dele.</span>
+        </div>
+        <div style="height: 16px"></div>
+      </div>
+    </section>
+
+    <!-- ═══ Tela 3: projetos em deck ═══ -->
+    <section class="screen" id="screen-projetos" data-screen="projetos" hidden>
+      <div class="topbar">
+        <button class="icon-btn" type="button" aria-label="Voltar para dispositivos" data-go="dispositivos">
+          <svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
+        <div class="host-chip">
+          <span class="dot on"></span><span id="host-name">MacBook Pro</span>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Buscar workspaces">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+        </button>
+      </div>
+      <div class="deck-head">
+        <span class="sample">Dados de exemplo</span>
+        <span class="counter" id="deck-counter" aria-live="polite">1 de 6</span>
+      </div>
+
+      <div class="deck" id="deck" role="region" aria-roledescription="carrossel" aria-label="Projetos"></div>
+
+      <p class="swipe-hint">Deslize para a direita para o próximo · para a esquerda para voltar</p>
+      <div class="deck-nav">
+        <button class="nav-btn" type="button" id="deck-prev" aria-label="Projeto anterior">
+          <svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
+        <div class="pips" id="deck-pips" aria-hidden="true"></div>
+        <button class="nav-btn" type="button" id="deck-next" aria-label="Próximo projeto">
+          <svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
+        </button>
+      </div>
+      <button class="fab" type="button" aria-label="Novo workspace">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+    </section>
+  </div>
+
+  <aside class="notes">
+    <h1>Conta Dolphin e projetos em deck</h1>
+    <nav class="switcher" aria-label="Telas">
+      <a href="#conta" data-tab="conta">1 · Conta</a>
+      <a href="#dispositivos" data-tab="dispositivos">2 · Dispositivos</a>
+      <a href="#projetos" data-tab="projetos">3 · Projetos</a>
+    </nav>
+    <p id="note-text"></p>
+    <ul class="spec">
+      <li>
+        <b>Arrastar</b
+        ><span>O card segue o dedo 1:1 (só <code>transform</code>, sem re-render por movimento).</span>
+      </li>
+      <li>
+        <b>Soltar</b
+        ><span>Mola com a velocidade do gesto. Passa por distância (35%) ou por um peteleco rápido.</span>
+      </li>
+      <li>
+        <b>Pilha</b
+        ><span>Os cards de trás sobem junto com o arraste, derivados do mesmo valor. Nada anima separado.</span>
+      </li>
+      <li>
+        <b>Interromper</b
+        ><span>Dá para pegar um card no meio da animação e arrastar de volta.</span>
+      </li>
+      <li>
+        <b>Botões</b
+        ><span>Setas e teclado (← →) fazem o mesmo, sem quique: botão não aplica força.</span>
+      </li>
+      <li>
+        <b>No app</b
+        ><span><code>Gesture.Pan</code> + Reanimated <code>withSpring</code> na UI thread e háptico ao cruzar o limite.</span>
+      </li>
+    </ul>
+  </aside>
+</div>
+
+<script>
+  ;(() => {
+    const ICON = {
+      branch:
+        '<svg class="i" viewBox="0 0 24 24"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/></svg>',
+      pr: '<svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></svg>',
+      monitor:
+        '<svg class="i" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+      server:
+        '<svg class="i" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>',
+      folder:
+        '<svg class="i" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>',
+      repo: '<svg class="i" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>'
+    }
+
+    // Repo colors come from REPO_COLOR_PALETTE in mobile/src/worktree/repo-color.ts.
+    const PROJECTS = [
+      {
+        name: 'dolphin',
+        color: '#06b6d4',
+        where: ['monitor', 'MacBook Pro · mesma rede'],
+        total: 5,
+        stats: [2, 1, 0],
+        ago: 'Atualizado agora',
+        rows: [
+          { name: 'Cards de projetos', branch: 'feat/devices-card-view', state: 'work', label: 'Claude', active: true },
+          { name: 'Reconexão do relay', branch: 'fix/relay-reconnect', state: 'wait', label: 'Aguardando você', pr: 412 },
+          { name: 'Login de conta', branch: 'feat/mobile-account', state: 'work', label: 'Codex' }
+        ]
+      },
+      {
+        name: 'api-gateway',
+        color: '#8b5cf6',
+        where: ['server', 'Workstation Linux · relay'],
+        total: 3,
+        stats: [1, 0, 0],
+        ago: 'Há 4 min',
+        rows: [
+          { name: 'Rate limit por tenant', branch: 'feat/tenant-limits', state: 'work', label: 'Claude' },
+          { name: 'main', branch: 'main', state: 'idle', label: 'Sem agente' },
+          { name: 'Logs estruturados', branch: 'chore/pino-logs', state: 'done', label: 'Pronto', pr: 88 }
+        ]
+      },
+      {
+        name: 'site-institucional',
+        color: '#f97316',
+        where: ['monitor', 'MacBook Pro · mesma rede'],
+        total: 2,
+        stats: [0, 0, 0],
+        ago: 'Ontem',
+        rows: [
+          { name: 'Nova home', branch: 'feat/home-2027', state: 'done', label: 'PR mesclado', pr: 31, merged: true },
+          { name: 'main', branch: 'main', state: 'idle', label: 'Sem agente' }
+        ]
+      },
+      {
+        name: 'infra-terraform',
+        color: '#84cc16',
+        where: ['server', 'build-01 · SSH pelo desktop'],
+        total: 4,
+        stats: [0, 1, 1],
+        ago: 'Há 12 min',
+        rows: [
+          { name: 'Módulo de VPC', branch: 'feat/vpc-module', state: 'err', label: 'Falhou' },
+          { name: 'Upgrade do provider', branch: 'chore/aws-provider-6', state: 'wait', label: 'Aguardando você' },
+          { name: 'main', branch: 'main', state: 'idle', label: 'Sem agente' }
+        ]
+      },
+      {
+        name: 'app-financeiro',
+        color: '#ec4899',
+        where: ['server', 'Workstation Linux · relay'],
+        total: 6,
+        stats: [3, 0, 0],
+        ago: 'Há 1 min',
+        rows: [
+          { name: 'Importar extrato OFX', branch: 'feat/ofx-import', state: 'work', label: 'Claude' },
+          { name: 'Gráfico de despesas', branch: 'feat/expense-chart', state: 'work', label: 'Gemini' },
+          { name: 'Testes de categorias', branch: 'test/categories', state: 'work', label: 'Codex' }
+        ]
+      },
+      {
+        name: 'anotacoes',
+        color: '#6366f1',
+        where: ['monitor', 'MacBook Pro · mesma rede'],
+        total: 1,
+        stats: [0, 0, 0],
+        ago: 'Há 3 dias',
+        folder: true,
+        rows: [{ name: 'anotacoes', branch: '~/Documents/anotacoes', state: 'idle', label: 'Sem agente', folder: true }]
+      }
+    ]
+
+    const esc = (s) =>
+      String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
+    function indicator(state) {
+      if (state === 'work') return '<span class="spinner" aria-hidden="true"></span>'
+      const cls = { wait: 'wait', done: 'on', err: 'err' }[state] || ''
+      return `<span class="dot ${cls}" aria-hidden="true"></span>`
+    }
+
+    function cardHTML(p) {
+      const rows = p.rows
+        .map(
+          (r) => `
+        <div class="wt${r.active ? ' active' : ''}">
+          <div class="ind">${indicator(r.state)}</div>
+          <div class="wmain">
+            <div class="wname"><em>${esc(r.name)}</em>${
+              r.pr
+                ? `<span class="badge" style="color:${r.merged ? 'var(--status-purple)' : 'var(--text-secondary)'}">${ICON.pr}#${r.pr}</span>`
+                : ''
+            }${r.folder ? '<span class="badge">pasta</span>' : ''}</div>
+            <div class="wmeta">${r.folder ? ICON.folder : ICON.branch}<code>${esc(r.branch)}</code></div>
+          </div>
+          <span class="wstate">${esc(r.label)}</span>
+        </div>`
+        )
+        .join('')
+      return `
+        <div class="card-head">
+          <div class="repo-icon" style="color:${p.color}">${p.folder ? ICON.folder : ICON.repo}</div>
+          <div class="card-title">
+            <strong>${esc(p.name)}</strong>
+            <span>${ICON[p.where[0]]}${esc(p.where[1])}</span>
+          </div>
+          <span class="count-chip">${p.total} ${p.total === 1 ? 'workspace' : 'workspaces'}</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>${p.stats[0]}</b><span><span class="dot on"></span>Trabalhando</span></div>
+          <div class="stat"><b>${p.stats[1]}</b><span><span class="dot wait"></span>Aguardando</span></div>
+          <div class="stat"><b>${p.stats[2]}</b><span><span class="dot err"></span>Com erro</span></div>
+        </div>
+        <div class="rows-label">Workspaces recentes</div>
+        <div class="rows">${rows}</div>
+        <div class="card-foot">
+          <span class="ago">${esc(p.ago)}</span>
+          <button class="btn btn-secondary btn-sm" type="button" data-no-drag>Abrir projeto</button>
+        </div>
+        <div class="shade"></div>`
+    }
+
+    /* ─────────────── Deck ─────────────── */
+    const deck = document.getElementById('deck')
+    const counter = document.getElementById('deck-counter')
+    const pips = document.getElementById('deck-pips')
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+    const els = PROJECTS.map((p, i) => {
+      const el = document.createElement('article')
+      el.className = 'card'
+      el.setAttribute('aria-roledescription', 'card')
+      el.setAttribute('aria-label', `${p.name}, ${i + 1} de ${PROJECTS.length}`)
+      el.innerHTML = cardHTML(p)
+      deck.appendChild(el)
+      return el
+    })
+    pips.innerHTML = PROJECTS.map(() => '<span class="pip"></span>').join('')
+
+    let order = PROJECTS.map((_, i) => i)
+    const N = order.length
+    const VISIBLE = 3
+    const STEP_Y = 14
+    const STEP_S = 0.05
+    let width = deck.clientWidth || 358
+
+    // Gesture state: mode 'rest' | 'next' (top card moves right) | 'prev' (previous enters from left).
+    const g = { mode: 'rest', x: 0 }
+    let anim = null
+
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+
+    // Everything below the top card derives from g.x, so the stack can never drift from the finger.
+    function progress() {
+      if (g.mode === 'next') return clamp(g.x / (width * 0.6), 0, 1)
+      if (g.mode === 'prev') return clamp((g.x + width * 1.1) / (width * 1.1), 0, 1)
+      return 0
+    }
+
+    function place(el, x, depth, rot, z) {
+      const d = Math.max(depth, 0)
+      const y = Math.min(d, VISIBLE) * STEP_Y
+      const s = 1 - Math.min(d, VISIBLE) * STEP_S
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${s})`
+      el.style.opacity = d <= VISIBLE - 1 ? 1 : clamp(VISIBLE - d, 0, 1)
+      el.style.zIndex = z
+      el.lastElementChild.style.opacity = Math.min(d * 0.22, 0.55)
+      el.style.pointerEvents = d < 0.01 ? 'auto' : 'none'
+    }
+
+    function render() {
+      const p = progress()
+      order.forEach((idx, k) => {
+        const el = els[idx]
+        if (g.mode === 'next') {
+          if (k === 0) place(el, g.x, 0, (g.x / width) * 9, 100)
+          else place(el, 0, k - p, 0, 100 - k)
+        } else if (g.mode === 'prev') {
+          if (k === N - 1) place(el, g.x, 0, (g.x / width) * 9, 101)
+          else place(el, 0, k + p, 0, 100 - k)
+        } else {
+          place(el, 0, k, 0, 100 - k)
+        }
+      })
+    }
+
+    function updateIndex() {
+      const top = order[0]
+      counter.textContent = `${top + 1} de ${N}`
+      ;[...pips.children].forEach((pip, i) => pip.classList.toggle('on', i === top))
+    }
+
+    // Semi-implicit Euler spring; retargetable mid-flight because it keeps its velocity.
+    function springTo(target, velocity, cfg, onDone) {
+      cancelAnimationFrame(anim?.raf)
+      const state = { v: velocity, raf: 0 }
+      anim = state
+      let last = performance.now()
+      const tick = (now) => {
+        const dt = Math.min((now - last) / 1000, 1 / 30)
+        last = now
+        const f = -cfg.k * (g.x - target) - cfg.c * state.v
+        state.v += f * dt
+        g.x += state.v * dt
+        render()
+        if (Math.abs(state.v) < 8 && Math.abs(g.x - target) < 0.5) {
+          g.x = target
+          render()
+          anim = null
+          onDone?.()
+          return
+        }
+        state.raf = requestAnimationFrame(tick)
+      }
+      state.raf = requestAnimationFrame(tick)
+    }
+
+    // Release: slight bounce (ζ≈0.8). Buttons/keys: critically damped, no bounce. Snap-back: stiff and fast.
+    const SPRING_FLING = { k: 420, c: 33 }
+    const SPRING_BUTTON = { k: 520, c: 2 * Math.sqrt(520) }
+    const SPRING_BACK = { k: 700, c: 44 }
+    const SPRING_REDUCED = { k: 1400, c: 2 * Math.sqrt(1400) }
+    const cfg = (c) => (reduceMotion.matches ? SPRING_REDUCED : c)
+
+    function commitNext(v, spring) {
+      g.mode = 'next'
+      springTo(width * 1.25, reduceMotion.matches ? 0 : v, cfg(spring), () => {
+        order.push(order.shift())
+        g.mode = 'rest'
+        g.x = 0
+        render()
+        updateIndex()
+      })
+    }
+
+    function commitPrev(v, spring) {
+      if (g.mode !== 'prev') {
+        g.mode = 'prev'
+        g.x = -width * 1.1
+      }
+      springTo(0, reduceMotion.matches ? 0 : v, cfg(spring), () => {
+        order.unshift(order.pop())
+        g.mode = 'rest'
+        g.x = 0
+        render()
+        updateIndex()
+      })
+    }
+
+    function cancelGesture(v) {
+      const target = g.mode === 'prev' ? -width * 1.1 : 0
+      springTo(target, v, cfg(SPRING_BACK), () => {
+        g.mode = 'rest'
+        g.x = 0
+        render()
+      })
+    }
+
+    /* Pointer tracking */
+    let drag = null
+    const haptic = () => {
+      try {
+        navigator.vibrate?.(6)
+      } catch {}
+    }
+
+    deck.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('[data-no-drag]')) return
+      width = deck.clientWidth || width
+      // Catch a card mid-flight: stop the spring and keep its current position as the drag origin.
+      if (anim) {
+        cancelAnimationFrame(anim.raf)
+        anim = null
+      }
+      const PREV_LEAD = 1.4 // the incoming card covers its distance a bit faster than the finger
+      drag = {
+        id: e.pointerId,
+        x0: e.clientX,
+        y0: e.clientY,
+        mode0: g.mode,
+        gx0: g.x,
+        lead: PREV_LEAD,
+        samples: [{ t: e.timeStamp, x: e.clientX }],
+        decided: g.mode !== 'rest',
+        crossed: false
+      }
+    })
+
+    deck.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return
+      const dx = e.clientX - drag.x0
+      const dy = e.clientY - drag.y0
+      if (!drag.decided) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
+        if (Math.abs(dy) > Math.abs(dx)) {
+          drag = null
+          return
+        }
+        drag.decided = true
+        deck.setPointerCapture(e.pointerId)
+      }
+      drag.samples.push({ t: e.timeStamp, x: e.clientX })
+      if (drag.samples.length > 6) drag.samples.shift()
+
+      if (N < 2) {
+        g.mode = 'next'
+        g.x = dx * 0.2 // rubber-band: nothing else to show
+      } else if (drag.mode0 === 'prev') {
+        g.mode = 'prev'
+        g.x = clamp(drag.gx0 - dx * drag.lead, -width * 1.1, 0)
+      } else if (drag.mode0 === 'next') {
+        g.mode = 'next'
+        g.x = Math.max(drag.gx0 + dx, 0)
+      } else if (dx >= 0) {
+        g.mode = 'next'
+        g.x = dx
+      } else {
+        g.mode = 'prev'
+        // Dragging left pulls the previous card in from the left edge.
+        g.x = clamp(-width * 1.1 - dx * drag.lead, -width * 1.1, 0)
+      }
+
+      const p = progress()
+      const over = g.mode === 'next' ? g.x > width * 0.35 : p > 0.55
+      if (over !== drag.crossed) {
+        drag.crossed = over
+        if (over) haptic()
+      }
+      render()
+    })
+
+    function release(e) {
+      if (!drag || e.pointerId !== drag.id) return
+      const d = drag
+      drag = null
+      if (!d.decided) return
+      const s = d.samples
+      const a = s[0]
+      const b = s[s.length - 1]
+      const dt = Math.max(b.t - a.t, 1)
+      const vx = ((b.x - a.x) / dt) * 1000 // px/s
+      if (N < 2) return cancelGesture(0)
+      if (g.mode === 'next') {
+        if (g.x > width * 0.35 || (vx > 650 && g.x > 12)) commitNext(Math.max(vx, 0), SPRING_FLING)
+        else cancelGesture(Math.min(vx, 0))
+      } else if (g.mode === 'prev') {
+        const v = -vx * d.lead
+        if (progress() > 0.55 || (vx < -650 && progress() > 0.08)) commitPrev(Math.max(v, 0), SPRING_FLING)
+        else cancelGesture(Math.min(v, 0))
+      }
+    }
+    deck.addEventListener('pointerup', release)
+    deck.addEventListener('pointercancel', (e) => {
+      if (drag && e.pointerId === drag.id) {
+        drag = null
+        if (g.mode !== 'rest') cancelGesture(0)
+      }
+    })
+
+    document.getElementById('deck-next').addEventListener('click', () => {
+      if (g.mode === 'prev') return
+      commitNext(0, SPRING_BUTTON)
+    })
+    document.getElementById('deck-prev').addEventListener('click', () => {
+      if (g.mode === 'next') return
+      commitPrev(0, SPRING_BUTTON)
+    })
+    document.addEventListener('keydown', (e) => {
+      if (currentScreen() !== 'projetos' || e.target.closest('input')) return
+      if (e.key === 'ArrowRight') document.getElementById('deck-next').click()
+      if (e.key === 'ArrowLeft') document.getElementById('deck-prev').click()
+    })
+    new ResizeObserver(() => {
+      width = deck.clientWidth || width
+      render()
+    }).observe(deck)
+
+    render()
+    updateIndex()
+
+    /* ─────────────── Screens ─────────────── */
+    const NOTES = {
+      conta:
+        'Primeira abertura sem conta. O usuário cria uma conta grátis com e-mail ou entra numa existente. O QR code continua disponível para quem não quer conta.',
+      dispositivos:
+        'Com a conta logada no app e no desktop, os computadores aparecem sozinhos com o estado ao vivo e o caminho de conexão (rede local ou relay). Hosts pareados por QR continuam listados à parte.',
+      projetos:
+        'A árvore de workspaces vira um baralho: um card por projeto, com o estado dos agentes e os workspaces mais recentes. Arraste o card do topo ou use as setas.'
+    }
+    const SCREENS = ['conta', 'dispositivos', 'projetos']
+    const currentScreen = () => (SCREENS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'projetos')
+
+    function show() {
+      const name = currentScreen()
+      document.querySelectorAll('[data-screen]').forEach((s) => (s.hidden = s.dataset.screen !== name))
+      document.querySelectorAll('[data-tab]').forEach((a) => {
+        if (a.dataset.tab === name) a.setAttribute('aria-current', 'page')
+        else a.removeAttribute('aria-current')
+      })
+      document.getElementById('note-text').textContent = NOTES[name]
+      if (name === 'projetos') {
+        width = deck.clientWidth || width
+        render()
+      }
+    }
+    addEventListener('hashchange', show)
+    document.addEventListener('click', (e) => {
+      const go = e.target.closest('[data-go]')
+      if (go) location.hash = go.dataset.go
+      const connect = e.target.closest('[data-connect]')
+      if (connect) {
+        connect.textContent = 'Conectando…'
+        setTimeout(() => {
+          connect.textContent = 'Conectar'
+          document.getElementById('host-name').textContent = connect.dataset.connect
+          location.hash = 'projetos'
+        }, 700)
+      }
+    })
+    document.getElementById('signup-form').addEventListener('submit', (e) => {
+      e.preventDefault()
+      const email = document.getElementById('signup-email').value.trim() || 'voce@exemplo.com'
+      document.getElementById('done-email').textContent = `${email} · plano grátis`
+      document.getElementById('signup-form').hidden = true
+      document.getElementById('signup-done').hidden = false
+    })
+    show()
+  })()
+</script>
