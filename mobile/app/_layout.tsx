@@ -223,6 +223,8 @@ function RootLayoutContents() {
               headerTitle: () => <DolphinLogo size={22} />
             }}
           />
+          <Stack.Screen name="account-welcome" options={{ headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="dolphin-account" options={{ headerShown: false }} />
           <Stack.Screen name="pair-scan" options={{ headerShown: false }} />
           <Stack.Screen name="pair" options={{ headerShown: false }} />
           <Stack.Screen name="pair-confirm" options={{ headerShown: false }} />

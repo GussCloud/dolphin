@@ -8,6 +8,7 @@ export const settingsJa: MobileLocaleMessages<typeof settingsEn> = {
   retry: '再試行',
   openSettings: '設定を開く',
 
+  dolphinAccount: 'Dolphin アカウント',
   settings: '設定',
   terminal: 'ターミナル',
   chatUi: 'Chat UI',

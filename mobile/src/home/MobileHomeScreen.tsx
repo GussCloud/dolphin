@@ -28,7 +28,10 @@ import type { HostCatalogEntry, HostProfile } from '../transport/types'
 import { useOpenMobileHostEdit } from '../transport/use-open-mobile-host-edit'
 import type { HomeWorktreeSummary } from '../worktree/home-worktree-info'
 import { isResumeTargetConfirmedMissing, type HomeResumeCard } from '../worktree/home-resume-card'
-import { MobileHomeEmptyState } from './MobileHomeEmptyState'
+import { AccountDevicesSection } from '../dolphin-account/AccountDevicesSection'
+import { useDolphinAccountState } from '../dolphin-account/dolphin-account-state'
+import { useAccountWelcomeGate } from '../dolphin-account/use-account-welcome-gate'
+import { MobileHomeEmptyWithAccount } from './MobileHomeEmptyWithAccount'
 import { MobileHomeHostList } from './MobileHomeHostList'
 import { MobileHomeListFooter } from './MobileHomeListFooter'
 import { MobileHomeTopBar } from './MobileHomeTopBar'
@@ -51,6 +54,9 @@ export function MobileHomeScreen() {
   const [actionTarget, setActionTarget] = useState<HostProfile | null>(null)
   const [confirmRemove, setConfirmRemove] = useState<{ id: string; name: string } | null>(null)
   const [confirmUpdate, setConfirmUpdate] = useState<HostCatalogEntry | null>(null)
+  const account = useDolphinAccountState()
+  useAccountWelcomeGate(account)
+  const openWelcome = useCallback(() => data.router.push('/account-welcome'), [data.router])
 
   const openResume = useCallback(
     (card: HomeResumeCard) => {
@@ -120,11 +126,12 @@ export function MobileHomeScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <MobileHomeTopBar onOpenSettings={() => data.router.push('/settings')} />
       {data.hostCatalog.length === 0 ? (
-        <MobileHomeEmptyState
+        <MobileHomeEmptyWithAccount
           bottomInset={insets.bottom}
           contentMaxWidth={contentMaxWidth}
           isWideLayout={isWideLayout}
           onPairDesktop={() => data.router.push('/pair-scan')}
+          onOpenWelcome={openWelcome}
         />
       ) : (
         <MobileHomeHostList
@@ -132,6 +139,12 @@ export function MobileHomeScreen() {
           bottomInset={insets.bottom}
           contentMaxWidth={contentMaxWidth}
           footer={
+            <>
+            <AccountDevicesSection
+              pairedPublicKeys={data.hostCatalog.map((host) => host.publicKeyB64)}
+              onPairWithQr={() => data.router.push('/pair-scan')}
+              onOpenWelcome={openWelcome}
+            />
             <MobileHomeListFooter
               accountsHosts={data.accountsHosts}
               connectedHosts={data.connectedHosts}
@@ -144,6 +157,7 @@ export function MobileHomeScreen() {
               onOpenTasks={openTasks}
               onPairDesktop={() => data.router.push('/pair-scan')}
             />
+            </>
           }
           hostAttempts={data.hostAttempts}
           hostLastConnected={data.hostLastConnected}

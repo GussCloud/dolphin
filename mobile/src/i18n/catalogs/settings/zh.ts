@@ -8,6 +8,7 @@ export const settingsZh: MobileLocaleMessages<typeof settingsEn> = {
   retry: '重试',
   openSettings: '打开设置',
 
+  dolphinAccount: 'Dolphin 账户',
   settings: '设置',
   terminal: '终端',
   chatUi: 'Chat UI',

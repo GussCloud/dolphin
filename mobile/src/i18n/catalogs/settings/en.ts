@@ -9,6 +9,7 @@ export const settingsEn = {
   openSettings: 'Open Settings',
 
   // Menu items, which double as their screens' headings
+  dolphinAccount: 'Dolphin account',
   settings: 'Settings',
   terminal: 'Terminal',
   chatUi: 'Chat UI',
