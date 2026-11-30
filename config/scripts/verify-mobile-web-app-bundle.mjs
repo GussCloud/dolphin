@@ -63,6 +63,10 @@ export const MOBILE_WEB_APP_BUNDLE_MAX_TOTAL_BYTES = 9 * 1024 * 1024
  * from `accounts` on moved, by up to seven at `index` (37 to 44). That is new shared code, not a
  * refactor, so it is re-measured here rather than spent from the margin.
  *
+ * The project teammates route (`project/[projectKey]`) re-measured it at 17 routes: the route itself
+ * costs five, and every prefix after it moved by four to seven because the project-deck catalog and
+ * components are a new importer set shared with `index`. Every prefix up to `pr` read unchanged.
+ *
  * This table is the fence's only input, so a route added to the tree stales it and the pins beside
  * the fence fail until it is re-measured. That is the point: the bound is re-derived, never bumped.
  */
@@ -77,12 +81,13 @@ export const MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP = [
   ['./h/[hostId]/history/[worktreeId].tsx', 35],
   ['./h/[hostId]/index.tsx', 44],
   ['./h/[hostId]/pr/[worktreeId].tsx', 45],
-  ['./h/[hostId]/review/[worktreeId].tsx', 53],
-  ['./h/[hostId]/session/[worktreeId].tsx', 62],
-  ['./h/[hostId]/source-control/[worktreeId].tsx', 67],
-  ['./h/[hostId]/tasks.tsx', 74],
-  ['./h/[hostId]/web.tsx', 75],
-  ['./h/_layout.tsx', 77]
+  ['./h/[hostId]/project/[projectKey].tsx', 50],
+  ['./h/[hostId]/review/[worktreeId].tsx', 57],
+  ['./h/[hostId]/session/[worktreeId].tsx', 69],
+  ['./h/[hostId]/source-control/[worktreeId].tsx', 74],
+  ['./h/[hostId]/tasks.tsx', 81],
+  ['./h/[hostId]/web.tsx', 82],
+  ['./h/_layout.tsx', 84]
 ]
 
 const sweptScripts = MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP.map(([, scripts]) => scripts)
