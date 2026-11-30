@@ -6,8 +6,9 @@
   href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
 />
 <style>
-  /* Layout: phone frame centered on a stage; three screens (conta, dispositivos, projetos) routed by hash.
-     Tokens mirror mobile/src/theme/mobile-theme.ts — the app is dark-only, so this page is too. */
+  /* Layout: a phone with a native-style navigation stack beside a notes column.
+     Tokens mirror mobile/src/theme/mobile-theme.ts; agent colors mirror AgentStateDot.tsx.
+     The app is dark-only, so this page commits to the dark look. */
   :root {
     color-scheme: dark;
     --stage: #0a0a0a;
@@ -21,19 +22,23 @@
     --surface-bright: #f5f5f5;
     --on-bright: #111111;
     --accent-blue: #3b82f6;
-    --on-accent: #ffffff;
     --status-green: #22c55e;
-    --status-amber: #f59e0b;
     --status-red: #ef4444;
-    --status-purple: #a78bfa;
-    --scrim: rgba(17, 17, 17, 0.92);
-    --sp-xs: 4px;
-    --sp-sm: 8px;
-    --sp-md: 12px;
-    --sp-lg: 16px;
-    --sp-xl: 24px;
-    --r-row: 6px;
+    --agent-working: #eab308;
+    --agent-done: #10b981;
+    --agent-attention: #ef4444;
+    --agent-idle: rgba(115, 115, 115, 0.4);
+    --term-bg: #1a1b26;
+    --term-fg: #c0caf5;
+    --term-dim: #565f89;
+    --term-blue: #7aa2f7;
+    --term-green: #9ece6a;
+    --term-yellow: #e0af68;
+    --term-red: #f7768e;
+    --term-cyan: #7dcfff;
+    --term-magenta: #bb9af7;
     --r-card: 14px;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --font-ui: Geist, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   }
@@ -62,10 +67,32 @@
     cursor: pointer;
     border: 0;
     background: none;
+    padding: 0;
+    text-align: inherit;
   }
   :focus-visible {
     outline: 2px solid var(--accent-blue);
     outline-offset: 2px;
+  }
+  p,
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+  }
+  svg.i {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  [data-icon] {
+    display: inline-flex;
+    align-items: center;
   }
 
   /* ── Stage ── */
@@ -75,50 +102,59 @@
     gap: 32px;
     justify-content: center;
     align-items: flex-start;
-    max-width: 980px;
+    max-width: 1000px;
     margin: 0 auto;
   }
   .notes {
-    flex: 1 1 280px;
-    max-width: 380px;
+    flex: 1 1 300px;
+    max-width: 400px;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
     padding-top: 8px;
   }
   .notes h1 {
-    margin: 0;
     font-size: 22px;
     font-weight: 700;
     text-wrap: balance;
   }
-  .notes p {
-    margin: 0;
+  .notes > p {
     color: var(--text-secondary);
     line-height: 1.55;
+    min-height: 4.6em;
   }
-  .switcher {
-    display: flex;
-    gap: 4px;
-    padding: 4px;
+  .jump {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .jump button {
+    padding: 9px 10px;
+    border-radius: 8px;
     background: var(--bg-panel);
     border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-  }
-  .switcher a {
-    flex: 1;
-    text-align: center;
-    padding: 8px 6px;
-    border-radius: 7px;
     color: var(--text-secondary);
-    text-decoration: none;
     font-size: 13px;
-    font-weight: 500;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    min-width: 0;
+    transition: transform 160ms var(--ease-out);
   }
-  .switcher a[aria-current='page'] {
+  .jump button:active {
+    transform: scale(0.97);
+  }
+  .jump button b {
+    font-weight: 500;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+  }
+  .jump button[aria-current='page'] {
     background: var(--bg-raised);
     color: var(--text-primary);
+    border-color: var(--text-muted);
   }
   .spec {
     margin: 0;
@@ -130,7 +166,7 @@
   }
   .spec li {
     display: grid;
-    grid-template-columns: 92px 1fr;
+    grid-template-columns: 96px 1fr;
     gap: 10px;
     font-size: 13px;
     line-height: 1.45;
@@ -152,11 +188,11 @@
     color: var(--text-primary);
   }
 
-  /* ── Phone ── */
+  /* ── Phone and navigation stack ── */
   .phone {
     width: 390px;
     max-width: 100%;
-    height: 800px;
+    height: 820px;
     background: var(--bg-base);
     border: 1px solid var(--border-subtle);
     border-radius: 44px;
@@ -176,34 +212,90 @@
     font-size: 14px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+    position: relative;
+    z-index: 50;
+    background: var(--bg-base);
   }
   .statusbar .sys {
     display: flex;
     gap: 6px;
     align-items: center;
   }
-  .screen {
+  .viewport {
+    position: relative;
     flex: 1;
     min-height: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-base);
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    will-change: transform;
   }
   .screen[hidden] {
     display: none !important;
   }
+  .screen-dim {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 40;
+  }
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ── Shared chrome ── */
   .topbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px 8px 20px;
+    gap: 4px;
+    padding: 6px 8px;
     flex: none;
+    min-height: 52px;
   }
-  .brand {
+  .topbar .title {
+    flex: 1;
+    min-width: 0;
+    padding: 0 4px;
+  }
+  .topbar .title strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar .title > span {
     display: flex;
     align-items: center;
-    gap: var(--sp-sm);
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 12px;
     font-size: 17px;
     font-weight: 700;
   }
@@ -214,31 +306,47 @@
     display: grid;
     place-items: center;
     color: var(--text-secondary);
+    flex: none;
+    position: relative;
+    transition: transform 160ms var(--ease-out);
   }
   .icon-btn:active {
+    transform: scale(0.94);
     background: var(--bg-raised);
   }
+  .icon-btn .badge-dot {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--agent-attention);
+    border: 2px solid var(--bg-base);
+  }
   .avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 16px;
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
     background: var(--bg-raised);
     border: 1px solid var(--border-subtle);
     display: grid;
     place-items: center;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--text-primary);
-  }
-  svg.i {
-    width: 16px;
-    height: 16px;
     flex: none;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
   .sample {
     font-size: 10px;
@@ -248,9 +356,91 @@
     border: 1px solid var(--border-subtle);
     border-radius: 4px;
     padding: 1px 5px;
+    font-weight: 500;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    flex: none;
+    background: var(--agent-idle);
+  }
+  .dot.on {
+    background: var(--status-green);
+  }
+  .dot.off {
+    background: var(--text-muted);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 5px 10px;
+    border-radius: 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    white-space: nowrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--bg-raised);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    flex: none;
   }
 
-  /* ── Buttons (match the app: one bright primary per screen) ── */
+  /* Agent state indicator: 1:1 with AgentStateDot (spinner, Activity glyph, dot). */
+  .astate {
+    width: 10px;
+    height: 10px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .astate i {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    display: block;
+  }
+  .astate[data-s='done'] i {
+    background: var(--agent-done);
+  }
+  .astate[data-s='blocked'] i,
+  .astate[data-s='waiting'] i,
+  .astate[data-s='interrupted'] i {
+    background: var(--agent-attention);
+  }
+  .astate[data-s='idle'] i {
+    background: var(--agent-idle);
+  }
+  .astate[data-s='working'] i {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    border: 1.5px solid var(--agent-working);
+    border-right-color: transparent;
+    animation: spin 1s linear infinite;
+  }
+  .astate[data-s='monitoring'] svg.i {
+    width: 10px;
+    height: 10px;
+    color: var(--agent-working);
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ── Buttons: one bright primary per screen, scale on press ── */
   .btn {
     min-height: 48px;
     border-radius: 12px;
@@ -258,12 +448,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--sp-sm);
+    gap: 8px;
     font-weight: 600;
     font-size: 15px;
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition: transform 160ms var(--ease-out);
     user-select: none;
     -webkit-user-select: none;
+    white-space: nowrap;
   }
   .btn:active {
     transform: scale(0.97);
@@ -283,73 +474,87 @@
     font-weight: 500;
     font-size: 14px;
   }
+  .btn-danger {
+    color: var(--status-red);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+  }
   .btn-sm {
     min-height: 36px;
     border-radius: 9px;
     font-size: 13px;
     padding: 0 12px;
   }
+  /* Label swap: blur bridges the two states so it reads as one morph. */
+  .btn .lbl {
+    transition:
+      filter 200ms ease,
+      opacity 200ms ease;
+  }
+  .btn.swapping .lbl {
+    filter: blur(2px);
+    opacity: 0.4;
+  }
 
   /* ── Conta (first open) ── */
   .welcome {
-    flex: 1;
     display: flex;
     flex-direction: column;
-    padding: 24px 24px 20px;
+    padding: 20px 24px 24px;
     gap: 20px;
+    min-height: 100%;
   }
   .welcome-hero {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding-top: 28px;
+    padding-top: 24px;
   }
   .welcome-hero h2 {
-    margin: 0;
     font-size: 26px;
     line-height: 1.15;
     font-weight: 700;
     text-wrap: balance;
   }
   .welcome-hero p {
-    margin: 0;
     color: var(--text-secondary);
     line-height: 1.5;
   }
-  .benefits {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  .panel {
     background: var(--bg-panel);
     border: 1px solid var(--border-subtle);
     border-radius: var(--r-card);
-    padding: 6px 0;
   }
   .benefit {
     display: flex;
     gap: 12px;
     align-items: flex-start;
-    padding: 10px 14px;
+    padding: 12px 14px;
   }
-  .benefit .bi {
+  .benefit + .benefit {
+    border-top: 1px solid var(--border-subtle);
+  }
+  .tile {
     width: 30px;
     height: 30px;
     border-radius: 9px;
     background: var(--bg-raised);
-    display: grid;
+    display: grid !important;
     place-items: center;
     color: var(--text-secondary);
     flex: none;
   }
-  .benefit strong {
+  .benefit strong,
+  .step strong {
     display: block;
     font-size: 14px;
     font-weight: 600;
   }
-  .benefit span {
+  .benefit span,
+  .step span {
     font-size: 12px;
     color: var(--text-secondary);
-    line-height: 1.4;
+    line-height: 1.45;
   }
   .field {
     display: flex;
@@ -360,15 +565,16 @@
     font-size: 12px;
     color: var(--text-secondary);
   }
-  .field input {
+  .input {
     height: 48px;
     border-radius: 12px;
     border: 1px solid var(--border-subtle);
     background: var(--bg-panel);
     padding: 0 14px;
     font-size: 16px; /* ≥16px so iOS does not zoom on focus */
+    width: 100%;
   }
-  .field input:focus {
+  .input:focus {
     border-color: var(--text-muted);
     outline: none;
   }
@@ -382,7 +588,6 @@
     color: var(--text-muted);
     text-align: center;
     line-height: 1.45;
-    margin: 0;
   }
   .divider {
     display: flex;
@@ -397,14 +602,6 @@
     flex: 1;
     height: 1px;
     background: var(--border-subtle);
-  }
-  .steps {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--r-card);
   }
   .step {
     display: grid;
@@ -425,24 +622,13 @@
     place-items: center;
     font-size: 12px;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
     color: var(--text-secondary);
   }
   .step.done .n {
-    background: var(--status-green);
+    background: var(--agent-done);
     color: var(--bg-base);
   }
-  .step strong {
-    display: block;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .step span {
-    font-size: 12px;
-    color: var(--text-secondary);
-    line-height: 1.45;
-  }
-  .waiting {
+  .waiting-line {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -451,71 +637,93 @@
     color: var(--text-muted);
   }
 
-  /* ── Dispositivos ── */
-  .section {
-    padding: 0 16px;
+  /* ── Início ── */
+  .greet {
+    padding: 4px 20px 0;
+  }
+  .greet h2 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .greet p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 14px 16px 0;
+  }
+  .stat {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+  .stat b {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .stat span {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .list {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    padding: 0 16px;
   }
-  .section-title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 4px 4px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+  .press {
+    transition: transform 160ms var(--ease-out);
   }
-  .account-card {
-    margin: 4px 16px 0;
+  .press:active {
+    transform: scale(0.98);
+  }
+  .resume {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--r-card);
+    padding: 12px 14px;
+    width: 100%;
+    color: var(--text-primary);
   }
-  .account-card .avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 20px;
-    font-size: 14px;
-  }
-  .account-card .who {
+  .resume .rmain {
     flex: 1;
     min-width: 0;
   }
-  .account-card .who strong {
+  .resume .rmain strong {
     display: block;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
   }
-  .account-card .who span {
+  .resume .rmain span {
+    display: block;
     font-size: 12px;
     color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .plan {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--r-card);
-    padding: 2px 8px;
+  .resume > [data-icon='chev'],
+  .device > [data-icon='chev'] {
+    color: var(--text-muted);
   }
   .device {
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 12px;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--r-card);
+    width: 100%;
+    color: var(--text-primary);
   }
-  .device .dicon {
+  .dicon {
     width: 46px;
     height: 46px;
     border-radius: 13px;
@@ -526,18 +734,11 @@
     flex: none;
     position: relative;
   }
-  .device .dicon svg.i {
+  .dicon svg.i {
     width: 20px;
     height: 20px;
   }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 4px;
-    flex: none;
-    background: var(--text-muted);
-  }
-  .device .dicon .dot {
+  .dicon .dot {
     position: absolute;
     right: -2px;
     bottom: -2px;
@@ -546,20 +747,11 @@
     border-radius: 6px;
     border: 2px solid var(--bg-panel);
   }
-  .dot.on {
-    background: var(--status-green);
-  }
-  .dot.wait {
-    background: var(--status-amber);
-  }
-  .dot.err {
-    background: var(--status-red);
-  }
-  .device .dmain {
+  .dmain {
     flex: 1;
     min-width: 0;
   }
-  .device .dmain strong {
+  .dmain strong {
     display: block;
     font-size: 15px;
     font-weight: 600;
@@ -568,7 +760,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .device .dmeta {
+  .dmeta {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -576,15 +768,7 @@
     font-size: 12px;
     color: var(--text-secondary);
     min-width: 0;
-  }
-  .device .dmeta svg.i {
-    width: 12px;
-    height: 12px;
-  }
-  .device .dsub {
-    margin-top: 2px;
-    font-size: 12px;
-    color: var(--text-muted);
+    white-space: nowrap;
   }
   .device.offline .dmain strong {
     color: var(--text-secondary);
@@ -606,18 +790,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 20px 0;
-  }
-  .host-chip {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: var(--text-secondary);
-    padding: 6px 10px;
-    border-radius: 16px;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-subtle);
+    padding: 0 20px;
   }
   .counter {
     font-size: 13px;
@@ -626,16 +799,17 @@
   }
   .deck {
     position: relative;
-    margin: 18px 16px 0;
-    height: 470px;
+    margin: 16px 16px 0;
+    height: 476px;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
+    flex: none;
   }
   .card {
     position: absolute;
     inset: 0 0 auto 0;
-    height: 440px;
+    height: 444px;
     background: var(--bg-panel);
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
@@ -648,6 +822,7 @@
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     overflow: hidden;
     contain: layout paint;
+    cursor: grab;
   }
   .card .shade {
     position: absolute;
@@ -688,24 +863,13 @@
     text-overflow: ellipsis;
   }
   .card-title span {
-    display: flex;
-    align-items: center;
-    gap: 5px;
+    display: block;
     margin-top: 2px;
     font-size: 12px;
     color: var(--text-secondary);
-  }
-  .card-title span {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    display: block;
-  }
-  .card-title span svg.i {
-    vertical-align: -1px;
-    margin-right: 5px;
-    width: 12px;
-    height: 12px;
   }
   .count-chip {
     font-size: 11px;
@@ -716,31 +880,26 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .stats {
+  .tally {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
   }
-  .stat {
+  .tally .stat {
     background: var(--bg-base);
-    border: 1px solid var(--border-subtle);
     border-radius: 10px;
     padding: 8px 10px;
   }
-  .stat b {
-    display: block;
+  .tally .stat b {
     font-size: 20px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
   }
-  .stat span {
+  .tally .stat span {
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 11px;
-    color: var(--text-secondary);
+    white-space: nowrap;
   }
-  .stat .dot {
+  .tally .dot {
     width: 6px;
     height: 6px;
   }
@@ -752,116 +911,77 @@
     color: var(--text-muted);
     margin-bottom: -6px;
   }
-  .rows {
+  .mini-rows {
     display: flex;
     flex-direction: column;
     margin: 0 -16px;
   }
-  /* Mirrors WorktreeListRow: 20px indicator column, 14/600 name, 11px mono branch. */
-  .wt {
+  /* Mirrors WorktreeListRow: 20px indicator column, 14/600 name, 11px mono meta. */
+  .mini {
     display: flex;
     align-items: flex-start;
     gap: 8px;
     padding: 9px 16px;
-    border-left: 2px solid transparent;
   }
-  .wt.active {
-    background: var(--bg-raised);
-    border-left-color: var(--text-secondary);
-  }
-  .wt .ind {
+  .mini .ind {
     width: 20px;
     display: flex;
     justify-content: center;
-    padding-top: 6px;
+    padding-top: 5px;
   }
-  .wt .wmain {
+  .mini .mmain {
     flex: 1;
     min-width: 0;
   }
-  .wt .wname {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .mini .mname {
     font-size: 14px;
     font-weight: 600;
-  }
-  .wt .wname em {
-    font-style: normal;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    min-width: 0;
   }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    background: var(--bg-raised);
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    flex: none;
-  }
-  .wt.active .badge {
-    background: var(--bg-panel);
-  }
-  .badge svg.i {
-    width: 10px;
-    height: 10px;
-  }
-  .wt .wmeta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  .mini .mmeta {
     margin-top: 2px;
     font-size: 11px;
     color: var(--text-muted);
-    min-width: 0;
-  }
-  .wt .wmeta code {
     font-family: var(--font-mono);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    min-width: 0;
   }
-  .wt .wstate {
+  .mini .mstate {
     font-size: 11px;
     color: var(--text-secondary);
     white-space: nowrap;
     padding-top: 2px;
   }
-  .spinner {
-    width: 10px;
-    height: 10px;
-    border-radius: 5px;
-    border: 1.5px solid var(--status-green);
-    border-right-color: transparent;
-    animation: spin 0.9s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+  .attn {
+    color: var(--agent-attention) !important;
   }
   .card-foot {
     margin-top: auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
   }
   .card-foot .ago {
     font-size: 12px;
     color: var(--text-muted);
+    flex: 1;
+  }
+  .avatars {
+    display: flex;
+  }
+  .avatars .ag {
+    margin-left: -6px;
+    box-shadow: 0 0 0 2px var(--bg-panel);
+  }
+  .avatars .ag:first-child {
+    margin-left: 0;
   }
   .deck-nav {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
     gap: 16px;
     padding: 4px 20px 16px;
   }
@@ -875,7 +995,7 @@
     border-radius: 3px;
     background: var(--border-subtle);
     transition:
-      width 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      width 200ms var(--ease-out),
       background-color 200ms ease;
   }
   .pip.on {
@@ -891,7 +1011,7 @@
     display: grid;
     place-items: center;
     color: var(--text-secondary);
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition: transform 160ms var(--ease-out);
   }
   .nav-btn:active {
     transform: scale(0.94);
@@ -914,30 +1034,851 @@
     display: grid;
     place-items: center;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    z-index: 200;
+    z-index: 20;
+    transition: transform 160ms var(--ease-out);
+  }
+  .fab:active {
+    transform: scale(0.94);
   }
   .fab svg.i {
     width: 22px;
     height: 22px;
   }
 
+  /* ── Agent identity chip (agentIdentityLabel fallback: CL, CX, GM, OC) ── */
+  .ag {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--bg-raised);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+    flex: none;
+    position: relative;
+  }
+  .ag.xs {
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    font-size: 9px;
+  }
+  .ag[data-a='claude'] {
+    color: #d97757;
+  }
+  .ag[data-a='gemini'] {
+    color: #8ab4f8;
+  }
+  .ag[data-a='opencode'] {
+    color: var(--text-secondary);
+  }
+  .ag .astate {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    background: var(--bg-base);
+  }
+
+  /* ── Equipe (teammates) ── */
+  .team-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 20px 12px;
+  }
+  .team-head h2 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .team-head p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 1px;
+  }
+  .summary {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px;
+    flex-wrap: wrap;
+  }
+  .summary .chip b {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .summary .dot {
+    width: 6px;
+    height: 6px;
+  }
+  .group-title {
+    padding: 18px 20px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .group-title .n {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  .mate {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 20px 12px 18px;
+    width: 100%;
+    border-left: 2px solid transparent;
+    transition: background-color 120ms ease;
+    color: var(--text-primary);
+  }
+  .mate:active {
+    background: var(--bg-panel);
+  }
+  .mate.need {
+    border-left-color: var(--agent-attention);
+  }
+  .mate .mm {
+    flex: 1;
+    min-width: 0;
+    display: block;
+  }
+  .mate .mtop {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .mate .mtop strong {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mate .mtop .time {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .mate .msg {
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .mate .mfoot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 0;
+  }
+  .mate .mfoot .st {
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .mate .mfoot code {
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .mate .mfoot .opens {
+    margin-left: auto;
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .mate .mfoot svg.i {
+    width: 11px;
+    height: 11px;
+  }
+  /* Entrance: one cascade on push only, never on back. */
+  .enter-item {
+    animation: rise 260ms var(--ease-out) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  /* ── Sessão ── */
+  .tabs {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    margin: 0 16px 8px;
+    padding: 3px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    flex: none;
+  }
+  .tabs .tab {
+    flex: 1;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-radius: 7px;
+  }
+  .tabs .tab.add {
+    flex: 0 0 40px;
+  }
+  .tabs .tab svg.i {
+    width: 14px;
+    height: 14px;
+  }
+  /* Clip-path tabs: the active copy is clipped to one tab, so text color and fill move as one. */
+  .tabs .active-layer {
+    position: absolute;
+    inset: 3px;
+    display: flex;
+    gap: 2px;
+    pointer-events: none;
+    transition: clip-path 220ms var(--ease-out);
+  }
+  .tabs .active-layer .tab {
+    background: var(--bg-raised);
+    color: var(--text-primary);
+  }
+  .pane {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .pane[hidden] {
+    display: none !important;
+  }
+  .chat {
+    padding: 8px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .msg-user {
+    align-self: flex-end;
+    max-width: 84%;
+    background: var(--bg-raised);
+    border-radius: 16px 16px 4px 16px;
+    padding: 9px 13px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .msg-agent {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .msg-agent ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+  .tools {
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .tools > button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .tools > button svg.i {
+    width: 12px;
+    height: 12px;
+    transition: transform 200ms var(--ease-out);
+  }
+  .tools[data-open='true'] > button svg.i {
+    transform: rotate(90deg);
+  }
+  .tools ol {
+    list-style: none;
+    margin: 0;
+    padding: 0 12px 10px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .tools ol b {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .tools[data-open='false'] ol {
+    display: none;
+  }
+  .turn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .turn svg.i {
+    width: 12px;
+    height: 12px;
+    color: var(--agent-done);
+  }
+  .perm {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-card);
+    background: var(--bg-panel);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .perm h3 {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.35;
+  }
+  .perm h3 svg.i {
+    margin-top: 1px;
+    color: var(--agent-attention);
+  }
+  .perm pre {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 10px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .perm .why {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .perm .acts {
+    display: flex;
+    gap: 8px;
+  }
+  .perm .acts .btn {
+    flex: 1;
+    padding: 0 6px;
+  }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    font-size: 14px;
+    width: 100%;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .opt .radio {
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    border: 1.5px solid var(--text-muted);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .opt .radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--text-primary);
+    transform: scale(0.5);
+    opacity: 0;
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 160ms var(--ease-out);
+  }
+  .opt[aria-checked='true'] {
+    border-color: var(--text-muted);
+    background: var(--bg-raised);
+  }
+  .opt[aria-checked='true'] .radio::after {
+    transform: scale(1);
+    opacity: 1;
+  }
+  .notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .notice .btn {
+    margin-left: auto;
+  }
+  .bg-task {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .bg-task .row-l {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bg-task code {
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+  }
+  .bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--bg-raised);
+    overflow: hidden;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    background: var(--agent-working);
+    transform-origin: left;
+  }
+  .composer {
+    flex: none;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 8px 12px 14px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-base);
+  }
+  .composer .input {
+    height: 44px;
+    border-radius: 22px;
+    flex: 1;
+    min-width: 0;
+  }
+  .round {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: transform 160ms var(--ease-out);
+  }
+  .round:active {
+    transform: scale(0.94);
+  }
+  .round.bright {
+    background: var(--surface-bright);
+    color: var(--on-bright);
+  }
+  .round.muted {
+    background: var(--bg-raised);
+    color: var(--text-secondary);
+  }
+  .round.stop {
+    background: var(--bg-raised);
+    color: var(--text-primary);
+  }
+  .round.stop i {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  /* Terminal pane: Tokyonight surface, separate from app chrome. */
+  .term {
+    flex: 1;
+    min-height: 0;
+    background: var(--term-bg);
+    overflow-y: auto;
+    padding: 12px 12px 16px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--term-fg);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .term .d {
+    color: var(--term-dim);
+  }
+  .term .b {
+    color: var(--term-blue);
+  }
+  .term .g {
+    color: var(--term-green);
+  }
+  .term .y {
+    color: var(--term-yellow);
+  }
+  .term .r {
+    color: var(--term-red);
+  }
+  .term .c {
+    color: var(--term-cyan);
+  }
+  .term .m {
+    color: var(--term-magenta);
+  }
+  .term .sel {
+    background: rgba(122, 162, 247, 0.18);
+  }
+  .cursor {
+    display: inline-block;
+    width: 7px;
+    height: 14px;
+    vertical-align: -2px;
+    background: var(--term-fg);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .keys {
+    flex: none;
+    display: flex;
+    gap: 6px;
+    padding: 8px 10px 14px;
+    overflow-x: auto;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-subtle);
+    scrollbar-width: none;
+  }
+  .keys::-webkit-scrollbar {
+    display: none;
+  }
+  .key {
+    height: 34px;
+    min-width: 40px;
+    padding: 0 10px;
+    border-radius: 7px;
+    background: var(--bg-raised);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-primary);
+    display: grid;
+    place-items: center;
+    flex: none;
+    white-space: nowrap;
+    transition: transform 100ms var(--ease-out);
+  }
+  .key:active {
+    transform: scale(0.94);
+    background: var(--border-subtle);
+  }
+  .key.ctrl-c {
+    color: var(--status-red);
+  }
+
+  /* ── Tarefas / Notificações / Configurações ── */
+  .seg {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: none;
+  }
+  .seg::-webkit-scrollbar {
+    display: none;
+  }
+  .seg button {
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    white-space: nowrap;
+    transition: transform 160ms var(--ease-out);
+  }
+  .seg button:active {
+    transform: scale(0.96);
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--surface-bright);
+    color: var(--on-bright);
+    border-color: var(--surface-bright);
+  }
+  .row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 20px;
+    width: 100%;
+    color: var(--text-primary);
+    transition: background-color 120ms ease;
+  }
+  .row:active {
+    background: var(--bg-panel);
+  }
+  .row + .row {
+    border-top: 1px solid var(--border-subtle);
+  }
+  .row .rm {
+    flex: 1;
+    min-width: 0;
+    display: block;
+  }
+  .row .rm strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .row .rm > span {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .row .lead-icon {
+    padding-top: 2px;
+    color: var(--text-secondary);
+  }
+  .row .when {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+  .row.unread .rm strong {
+    font-weight: 600;
+  }
+  .label-chip {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+  }
+  .settings-group {
+    margin: 0 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-card);
+    overflow: hidden;
+  }
+  .setting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    min-height: 50px;
+    width: 100%;
+    font-size: 15px;
+    color: var(--text-primary);
+    transition: background-color 120ms ease;
+  }
+  button.setting:active {
+    background: var(--bg-raised);
+  }
+  .setting + .setting {
+    border-top: 1px solid var(--border-subtle);
+  }
+  .setting .sv {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .setting > [data-icon]:first-child {
+    color: var(--text-secondary);
+  }
+  .setting.account {
+    min-height: 68px;
+  }
+  .setting.account .who {
+    display: block;
+    min-width: 0;
+  }
+  .setting.account .who strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .setting.account .who span {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .plan {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-card);
+    padding: 2px 8px;
+  }
+
+  /* ── Parear (QR) ── */
+  .camera {
+    flex: 1;
+    background: #050505;
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .finder {
+    width: 230px;
+    height: 230px;
+    position: relative;
+  }
+  .finder::before,
+  .finder::after,
+  .finder i::before,
+  .finder i::after {
+    content: '';
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--surface-bright);
+  }
+  .finder::before {
+    top: 0;
+    left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: 14px;
+  }
+  .finder::after {
+    top: 0;
+    right: 0;
+    border-left: 0;
+    border-bottom: 0;
+    border-top-right-radius: 14px;
+  }
+  .finder i::before {
+    bottom: 0;
+    left: 0;
+    border-right: 0;
+    border-top: 0;
+    border-bottom-left-radius: 14px;
+  }
+  .finder i::after {
+    bottom: 0;
+    right: 0;
+    border-left: 0;
+    border-top: 0;
+    border-bottom-right-radius: 14px;
+  }
+  .camera p {
+    position: absolute;
+    bottom: 32px;
+    left: 24px;
+    right: 24px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ── Toast (Sonner timing: 400ms ease, enters and leaves from the bottom) ── */
+  .toast {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 20px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    font-size: 13px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transform: translateY(calc(100% + 24px));
+    opacity: 0;
+    transition:
+      transform 400ms ease,
+      opacity 400ms ease;
+    pointer-events: none;
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    .switcher a:hover {
+    .jump button:hover {
       color: var(--text-primary);
     }
     .icon-btn:hover,
     .nav-btn:hover {
       background: var(--bg-raised);
     }
+    .mate:hover,
+    .row:hover {
+      background: var(--bg-panel);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .spinner {
-      animation-duration: 2.4s;
+    .enter-item {
+      animation-name: fade;
     }
-    .btn,
-    .nav-btn,
-    .pip {
-      transition: none;
+    @keyframes fade {
+      from {
+        opacity: 0;
+      }
+    }
+    .cursor {
+      animation: none;
+    }
+    .toast {
+      transform: none;
+      transition: opacity 200ms ease;
     }
   }
   @media (max-width: 460px) {
@@ -946,7 +1887,7 @@
     }
     .phone {
       border-radius: 28px;
-      height: 760px;
+      height: 780px;
     }
   }
 </style>
@@ -957,494 +1898,722 @@
       <span>9:41</span>
       <span class="sys">
         <svg class="i" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16" /></svg>
-        <svg class="i" viewBox="0 0 24 24">
-          <rect x="2" y="7" width="18" height="10" rx="2" /><path d="M22 11v2" />
-        </svg>
+        <svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2" /><path d="M22 11v2" /></svg>
       </span>
     </div>
 
-    <!-- ═══ Tela 1: primeira abertura, sem conta ═══ -->
-    <section class="screen" id="screen-conta" data-screen="conta">
-      <form class="welcome" id="signup-form" novalidate>
-        <div class="welcome-hero">
-          <svg width="40" height="40" viewBox="96 90 338 338" aria-hidden="true">
-            <path
-              fill="#e0e0e0"
-              d="M102 315c-9-72 23-146 94-190 53-33 118-42 178-15-38 4-73 20-101 46 57-9 112 3 157 37-31 0-61 8-88 24-33 20-57 49-68 84-16 51-9 91 12 126-62-17-124-49-156-112-13 16-20 35-28 55zM177 296c27-44 66-75 113-91-29 25-47 54-54 86-8 36-1 72 18 107-39-17-64-45-77-78z"
-            />
-            <path fill="#e0e0e0" d="M124 147c27-24 62-42 102-48-28 18-50 39-67 66-18-6-34-11-35-18z" />
-          </svg>
-          <h2>Seus computadores, no bolso</h2>
-          <p>
-            Crie uma conta Dolphin grátis. Entre com ela no desktop e ele aparece aqui, sem QR code e
-            sem digitar endereço.
-          </p>
-        </div>
-
-        <div class="benefits">
-          <div class="benefit">
-            <div class="bi">
-              <svg class="i" viewBox="0 0 24 24">
-                <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
-              </svg>
+    <div class="viewport" id="viewport">
+      <!-- ═══ Conta: primeira abertura ═══ -->
+      <section class="screen" data-screen="conta" hidden>
+        <div class="scroll">
+          <form class="welcome" id="signup-form" novalidate>
+            <div class="welcome-hero">
+              <svg width="40" height="40" viewBox="96 90 338 338" aria-hidden="true" data-logo></svg>
+              <h2>Seus computadores, no bolso</h2>
+              <p>Crie uma conta Dolphin grátis. Entre com ela no desktop e ele aparece aqui, sem QR code e sem digitar endereço.</p>
             </div>
-            <div>
-              <strong>Todos os dispositivos da conta</strong>
-              <span>Mac, Linux, Windows e hosts SSH que o desktop já conhece.</span>
-            </div>
-          </div>
-          <div class="benefit">
-            <div class="bi">
-              <svg class="i" viewBox="0 0 24 24">
-                <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" />
-              </svg>
-            </div>
-            <div>
-              <strong>Na mesma rede ou de longe</strong>
-              <span>Conecta direto pela rede local e usa o relay quando você está fora.</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="stack">
-          <div class="field">
-            <label for="signup-email">E-mail</label>
-            <input
-              id="signup-email"
-              type="email"
-              inputmode="email"
-              autocomplete="email"
-              placeholder="voce@exemplo.com"
-              value="voce@exemplo.com"
-            />
-          </div>
-          <button class="btn btn-primary" type="submit">Criar conta grátis</button>
-          <button class="btn btn-secondary" type="button" data-go="dispositivos">
-            Já tenho conta · Entrar
-          </button>
-        </div>
-
-        <div class="divider">ou</div>
-        <button class="btn btn-ghost" type="button">
-          <svg class="i" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
-            <rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" />
-          </svg>
-          Parear sem conta, com QR code
-        </button>
-        <p class="fineprint">O pareamento por QR continua funcionando como hoje.</p>
-      </form>
-
-      <div class="welcome" id="signup-done" hidden>
-        <div class="welcome-hero">
-          <h2>Conta criada</h2>
-          <p>Falta um passo: entre com a mesma conta no Dolphin do seu computador.</p>
-        </div>
-        <div class="steps">
-          <div class="step done">
-            <div class="n">✓</div>
-            <div>
-              <strong>Conta Dolphin</strong>
-              <span id="done-email">voce@exemplo.com · plano grátis</span>
-            </div>
-          </div>
-          <div class="step">
-            <div class="n">2</div>
-            <div>
-              <strong>No desktop: Configurações › Conta Dolphin › Entrar</strong>
-              <span>O computador registra este dispositivo na conta e liga o servidor móvel.</span>
-              <div class="waiting">
-                <span class="spinner" aria-hidden="true"></span> Aguardando o primeiro computador…
+            <div class="panel">
+              <div class="benefit">
+                <span class="tile" data-icon="monitor"></span>
+                <div>
+                  <strong>Todos os dispositivos da conta</strong>
+                  <span>Mac, Linux, Windows e hosts SSH que o desktop já conhece.</span>
+                </div>
+              </div>
+              <div class="benefit">
+                <span class="tile" data-icon="wifi"></span>
+                <div>
+                  <strong>Na mesma rede ou de longe</strong>
+                  <span>Conecta direto pela rede local e usa o relay quando você está fora.</span>
+                </div>
               </div>
             </div>
+            <div class="stack">
+              <div class="field">
+                <label for="signup-email">E-mail</label>
+                <input class="input" id="signup-email" type="email" inputmode="email" autocomplete="email" value="voce@exemplo.com" />
+              </div>
+              <button class="btn btn-primary" type="submit">Criar conta grátis</button>
+              <button class="btn btn-secondary" type="button" data-reset="inicio">Já tenho conta · Entrar</button>
+            </div>
+            <div class="divider">ou</div>
+            <button class="btn btn-ghost" type="button" data-push="parear"><span data-icon="qr"></span>Parear sem conta, com QR code</button>
+            <p class="fineprint">O pareamento por QR continua funcionando como hoje.</p>
+          </form>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="conta-ok" hidden>
+        <div class="topbar"><button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button></div>
+        <div class="scroll">
+          <div class="welcome" style="padding-top: 0">
+            <div class="welcome-hero" style="padding-top: 4px">
+              <h2>Conta criada</h2>
+              <p>Falta um passo: entre com a mesma conta no Dolphin do seu computador.</p>
+            </div>
+            <div class="panel">
+              <div class="step done">
+                <div class="n">✓</div>
+                <div><strong>Conta Dolphin</strong><span id="done-email">voce@exemplo.com · plano grátis</span></div>
+              </div>
+              <div class="step">
+                <div class="n">2</div>
+                <div>
+                  <strong>No desktop: Configurações › Conta Dolphin › Entrar</strong>
+                  <span>O computador se registra na conta e liga o servidor móvel.</span>
+                  <div class="waiting-line"><span class="astate" data-s="working"><i></i></span>Aguardando o primeiro computador…</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="n">3</div>
+                <div>
+                  <strong>Toque no computador para conectar</strong>
+                  <span>A primeira conexão pede confirmação no desktop. Depois é automática.</span>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="button" data-reset="inicio" style="margin-top: auto">Ver meus dispositivos</button>
           </div>
-          <div class="step">
-            <div class="n">3</div>
-            <div>
-              <strong>Toque no computador para conectar</strong>
-              <span>A primeira conexão pede confirmação no desktop. Depois é automática.</span>
+        </div>
+      </section>
+
+      <!-- ═══ Início ═══ -->
+      <section class="screen" data-screen="inicio" hidden>
+        <div class="topbar">
+          <div class="brand"><svg width="20" height="20" viewBox="96 90 338 338" aria-hidden="true" data-logo></svg>Dolphin</div>
+          <button class="icon-btn" type="button" data-push="notificacoes" aria-label="Notificações"><span data-icon="bell"></span><span class="badge-dot" id="bell-dot"></span></button>
+          <button class="icon-btn" type="button" data-push="configuracoes" aria-label="Configurações e conta"><span class="avatar">VC</span></button>
+        </div>
+        <div class="scroll">
+          <div class="greet">
+            <h2>Bem-vindo de volta</h2>
+            <p>voce@exemplo.com · 3 dispositivos na conta</p>
+          </div>
+          <div class="stats-row">
+            <div class="stat"><b>24</b><span>Agentes iniciados</span></div>
+            <div class="stat"><b>11h 40min</b><span>Tempo de agentes</span></div>
+            <div class="stat"><b>7</b><span>PRs criados</span></div>
+          </div>
+          <div class="section-title"><span>Retomar</span></div>
+          <div class="list">
+            <button class="panel resume press" type="button" data-open-mate="dolphin:lead">
+              <span class="ag xs" data-a="claude">CL</span>
+              <span class="rmain"><strong>lead · dolphin</strong><span id="resume-line"></span></span>
+              <span data-icon="chev"></span>
+            </button>
+          </div>
+          <div class="section-title"><span>Dispositivos</span><span class="sample">Exemplo</span></div>
+          <div class="list">
+            <button class="panel device press" type="button" data-connect="MacBook Pro" data-route="mesma rede">
+              <span class="dicon"><span data-icon="monitor"></span><span class="dot on"></span></span>
+              <span class="dmain"><strong>MacBook Pro</strong><span class="dmeta"><span data-icon="wifi-sm"></span>Mesma rede · 7 agentes</span></span>
+              <span data-icon="chev"></span>
+            </button>
+            <button class="panel device press" type="button" data-connect="Workstation Linux" data-route="relay">
+              <span class="dicon"><span data-icon="server"></span><span class="dot on"></span></span>
+              <span class="dmain"><strong>Workstation Linux</strong><span class="dmeta"><span data-icon="cloud-sm"></span>Via relay · 3 agentes</span></span>
+              <span data-icon="chev"></span>
+            </button>
+            <div class="panel device offline">
+              <span class="dicon"><span data-icon="monitor"></span><span class="dot off"></span></span>
+              <span class="dmain"><strong>Notebook Windows</strong><span class="dmeta">Offline · visto há 2 dias</span></span>
             </div>
           </div>
-        </div>
-        <div class="stack" style="margin-top: auto">
-          <button class="btn btn-primary" type="button" data-go="dispositivos">
-            Ver meus dispositivos
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ Tela 2: dispositivos da conta ═══ -->
-    <section class="screen" id="screen-dispositivos" data-screen="dispositivos" hidden>
-      <div class="topbar">
-        <div class="brand">
-          <svg width="20" height="20" viewBox="96 90 338 338" aria-hidden="true">
-            <path
-              fill="#e0e0e0"
-              d="M102 315c-9-72 23-146 94-190 53-33 118-42 178-15-38 4-73 20-101 46 57-9 112 3 157 37-31 0-61 8-88 24-33 20-57 49-68 84-16 51-9 91 12 126-62-17-124-49-156-112-13 16-20 35-28 55zM177 296c27-44 66-75 113-91-29 25-47 54-54 86-8 36-1 72 18 107-39-17-64-45-77-78z"
-            />
-          </svg>
-          Dolphin
-        </div>
-        <button class="icon-btn" type="button" aria-label="Configurações">
-          <svg class="i" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="3" />
-            <path
-              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-            />
-          </svg>
-        </button>
-      </div>
-
-      <div class="account-card">
-        <div class="avatar">VC</div>
-        <div class="who">
-          <strong>Conta Dolphin</strong>
-          <span>voce@exemplo.com</span>
-        </div>
-        <span class="plan">Grátis</span>
-      </div>
-
-      <div class="section">
-        <div class="section-title">
-          <span>Dispositivos</span>
-          <span class="sample">Exemplo</span>
-        </div>
-
-        <div class="device">
-          <div class="dicon">
-            <svg class="i" viewBox="0 0 24 24">
-              <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
-            </svg>
-            <span class="dot on"></span>
+          <div class="section-title"><span>Pareados por QR</span></div>
+          <div class="list">
+            <button class="panel device press" type="button" data-connect="build-01" data-route="QR">
+              <span class="dicon"><span data-icon="server"></span><span class="dot on"></span></span>
+              <span class="dmain"><strong>build-01</strong><span class="dmeta">Pareado manualmente · fora da conta</span></span>
+              <span data-icon="chev"></span>
+            </button>
+            <div class="link-hint"><span data-icon="plus"></span><span>Para adicionar outro computador, entre com esta conta no Dolphin dele.</span></div>
           </div>
-          <div class="dmain">
-            <strong>MacBook Pro</strong>
-            <div class="dmeta">
-              <svg class="i" viewBox="0 0 24 24">
-                <path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" />
-              </svg>
-              Mesma rede · 3 agentes ativos
-            </div>
+          <div class="section-title"><span>Tarefas</span></div>
+          <div class="list" style="padding-bottom: 24px">
+            <button class="panel resume press" type="button" data-push="tarefas">
+              <span class="tile" data-icon="list"></span>
+              <span class="rmain"><strong>5 tarefas abertas</strong><span>GitHub e Linear · 2 atribuídas a você</span></span>
+              <span data-icon="chev"></span>
+            </button>
           </div>
-          <button class="btn btn-primary btn-sm" type="button" data-connect="MacBook Pro">
-            Conectar
-          </button>
         </div>
+      </section>
 
-        <div class="device">
-          <div class="dicon">
-            <svg class="i" viewBox="0 0 24 24">
-              <rect x="2" y="2" width="20" height="8" rx="2" /><rect x="2" y="14" width="20" height="8" rx="2" />
-              <path d="M6 6h.01M6 18h.01" />
-            </svg>
-            <span class="dot on"></span>
-          </div>
-          <div class="dmain">
-            <strong>Workstation Linux</strong>
-            <div class="dmeta">
-              <svg class="i" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z" /></svg>
-              Via relay · 1 agente ativo
-            </div>
-          </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-connect="Workstation Linux">
-            Conectar
-          </button>
+      <!-- ═══ Projetos (deck) ═══ -->
+      <section class="screen" data-screen="projetos" hidden>
+        <div class="topbar">
+          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <div class="title"><strong id="deck-host">MacBook Pro</strong><span><span class="dot on" style="width: 6px; height: 6px"></span><span id="deck-route">Conectado · mesma rede</span></span></div>
+          <button class="icon-btn" type="button" aria-label="Buscar workspaces"><span data-icon="search"></span></button>
         </div>
-
-        <div class="device offline">
-          <div class="dicon">
-            <svg class="i" viewBox="0 0 24 24">
-              <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
-            </svg>
-            <span class="dot"></span>
-          </div>
-          <div class="dmain">
-            <strong>Notebook Windows</strong>
-            <div class="dmeta">Offline · visto há 2 dias</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" type="button" disabled style="opacity: 0.5">
-            Offline
-          </button>
+        <div class="deck-head">
+          <span class="sample">Dados de exemplo</span>
+          <span class="counter" id="deck-counter" aria-live="polite">1 de 6</span>
         </div>
+        <div class="deck" id="deck" role="region" aria-roledescription="carrossel" aria-label="Projetos"></div>
+        <p class="swipe-hint">Deslize para a direita para o próximo · para a esquerda para voltar</p>
+        <div class="deck-nav">
+          <button class="nav-btn" type="button" id="deck-prev" aria-label="Projeto anterior"><span data-icon="back"></span></button>
+          <div class="pips" id="deck-pips" aria-hidden="true"></div>
+          <button class="nav-btn" type="button" id="deck-next" aria-label="Próximo projeto"><span data-icon="chev"></span></button>
+        </div>
+        <button class="fab" type="button" aria-label="Novo workspace"><span data-icon="plus"></span></button>
+      </section>
 
-        <div class="section-title"><span>Pareados por QR</span></div>
-        <div class="device">
-          <div class="dicon">
-            <svg class="i" viewBox="0 0 24 24">
-              <rect x="2" y="2" width="20" height="8" rx="2" /><rect x="2" y="14" width="20" height="8" rx="2" />
-              <path d="M6 6h.01M6 18h.01" />
-            </svg>
-            <span class="dot on"></span>
+      <!-- ═══ Teammates do projeto ═══ -->
+      <section class="screen" data-screen="equipe" hidden>
+        <div class="topbar">
+          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <div class="title"><span id="team-host">MacBook Pro</span></div>
+          <button class="icon-btn" type="button" aria-label="Controle de código-fonte"><span data-icon="branch"></span></button>
+        </div>
+        <div class="scroll" id="team-scroll"></div>
+        <button class="fab" type="button" aria-label="Novo teammate"><span data-icon="plus"></span></button>
+      </section>
+
+      <!-- ═══ Sessão: chat ou terminal ═══ -->
+      <section class="screen" data-screen="sessao" hidden>
+        <div class="topbar">
+          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <div class="title"><strong id="s-title"></strong><span id="s-sub"></span></div>
+          <button class="icon-btn" type="button" aria-label="Mais ações da sessão"><span data-icon="more"></span></button>
+        </div>
+        <div class="tabs" id="s-tabs" role="tablist">
+          <button class="tab" type="button" role="tab" data-tab="chat"><span data-icon="chat"></span>Chat</button>
+          <button class="tab" type="button" role="tab" data-tab="terminal"><span data-icon="terminal"></span>Terminal</button>
+          <button class="tab add" type="button" aria-label="Nova aba"><span data-icon="plus"></span></button>
+          <div class="active-layer" aria-hidden="true">
+            <span class="tab"><span data-icon="chat"></span>Chat</span>
+            <span class="tab"><span data-icon="terminal"></span>Terminal</span>
+            <span class="tab add"></span>
           </div>
-          <div class="dmain">
-            <strong>build-01</strong>
-            <div class="dmeta">Pareado manualmente · fora da conta</div>
+        </div>
+        <div class="pane" data-pane="chat">
+          <div class="scroll" id="s-chat-scroll"><div class="chat" id="s-chat"></div></div>
+          <form class="composer" id="s-composer">
+            <button class="round muted" type="button" aria-label="Anexar imagem"><span data-icon="image"></span></button>
+            <input class="input" id="s-input" placeholder="Mensagem, @arquivos, /comandos" autocomplete="off" />
+            <span id="s-send-slot"></span>
+          </form>
+        </div>
+        <div class="pane" data-pane="terminal" hidden>
+          <div class="term" id="s-term"></div>
+          <div class="keys" id="s-keys"></div>
+        </div>
+      </section>
+
+      <!-- ═══ Tarefas ═══ -->
+      <section class="screen" data-screen="tarefas" hidden>
+        <div class="topbar">
+          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <div class="title"><strong>Tarefas</strong><span>2 repositórios · GitHub e Linear</span></div>
+          <button class="icon-btn" type="button" aria-label="Atualizar"><span data-icon="refresh"></span></button>
+        </div>
+        <div class="seg" id="task-seg">
+          <button type="button" aria-pressed="true" data-f="all">Todos</button>
+          <button type="button" aria-pressed="false" data-f="gh">GitHub</button>
+          <button type="button" aria-pressed="false" data-f="ln">Linear</button>
+          <button type="button" aria-pressed="false" data-f="me">Atribuídas a mim</button>
+        </div>
+        <div class="scroll" id="task-list"></div>
+      </section>
+
+      <!-- ═══ Notificações ═══ -->
+      <section class="screen" data-screen="notificacoes" hidden>
+        <div class="topbar">
+          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <div class="title"><strong>Notificações</strong><span>Dos agentes nos seus dispositivos</span></div>
+        </div>
+        <div class="scroll" id="notif-list"></div>
+      </section>
+
+      <!-- ═══ Configurações ═══ -->
+      <section class="screen" data-screen="configuracoes" hidden>
+        <div class="topbar">
+          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <div class="title"><strong>Configurações</strong></div>
+        </div>
+        <div class="scroll">
+          <div class="section-title"><span>Conta</span></div>
+          <div class="settings-group">
+            <button class="setting account" type="button" data-push="conta-detalhe">
+              <span class="avatar" style="width: 40px; height: 40px; border-radius: 20px">VC</span>
+              <span class="who"><strong>Conta Dolphin</strong><span>voce@exemplo.com</span></span>
+              <span class="sv"><span class="plan">Grátis</span><span data-icon="chev"></span></span>
+            </button>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-connect="build-01">Abrir</button>
+          <div class="section-title"><span>App</span></div>
+          <div class="settings-group">
+            <button class="setting" type="button"><span data-icon="terminal"></span>Terminal<span class="sv">Médio<span data-icon="chev"></span></span></button>
+            <button class="setting" type="button"><span data-icon="chat"></span>Chat UI<span class="sv">Ativado<span data-icon="chev"></span></span></button>
+            <button class="setting" type="button"><span data-icon="globe"></span>Navegador<span class="sv">Do desktop<span data-icon="chev"></span></span></button>
+            <button class="setting" type="button"><span data-icon="mic"></span>Voz<span class="sv"><span data-icon="chev"></span></span></button>
+            <button class="setting" type="button" data-push="notificacoes"><span data-icon="bell"></span>Notificações<span class="sv">Ativado<span data-icon="chev"></span></span></button>
+            <button class="setting" type="button"><span data-icon="wifi"></span>Conexão em segundo plano<span class="sv">5 min<span data-icon="chev"></span></span></button>
+            <button class="setting" type="button"><span data-icon="globe"></span>Idioma<span class="sv">Português<span data-icon="chev"></span></span></button>
+          </div>
+          <div class="section-title"><span>Suporte</span></div>
+          <div class="settings-group" style="margin-bottom: 24px">
+            <button class="setting" type="button" data-push="parear"><span data-icon="qr"></span>Parear desktop por QR<span class="sv"><span data-icon="chev"></span></span></button>
+            <button class="setting" type="button"><span data-icon="wrench"></span>Solução de problemas<span class="sv"><span data-icon="chev"></span></span></button>
+            <button class="setting" type="button"><span data-icon="info"></span>Sobre<span class="sv"><span data-icon="chev"></span></span></button>
+          </div>
         </div>
+      </section>
 
-        <div class="link-hint">
-          <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-          <span>Para adicionar outro computador, entre com esta conta no Dolphin dele.</span>
+      <section class="screen" data-screen="conta-detalhe" hidden>
+        <div class="topbar">
+          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <div class="title"><strong>Conta Dolphin</strong></div>
         </div>
-        <div style="height: 16px"></div>
-      </div>
-    </section>
-
-    <!-- ═══ Tela 3: projetos em deck ═══ -->
-    <section class="screen" id="screen-projetos" data-screen="projetos" hidden>
-      <div class="topbar">
-        <button class="icon-btn" type="button" aria-label="Voltar para dispositivos" data-go="dispositivos">
-          <svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
-        </button>
-        <div class="host-chip">
-          <span class="dot on"></span><span id="host-name">MacBook Pro</span>
+        <div class="scroll">
+          <div class="greet" style="display: flex; gap: 14px; align-items: center; padding-top: 8px">
+            <span class="avatar" style="width: 56px; height: 56px; border-radius: 28px; font-size: 18px">VC</span>
+            <div><h2 style="font-size: 18px">voce@exemplo.com</h2><p>Plano grátis</p></div>
+          </div>
+          <div class="section-title"><span>Dispositivos da conta</span></div>
+          <div class="settings-group">
+            <div class="setting"><span data-icon="monitor"></span>MacBook Pro<span class="sv"><span class="dot on"></span>Online</span></div>
+            <div class="setting"><span data-icon="server"></span>Workstation Linux<span class="sv"><span class="dot on"></span>Online</span></div>
+            <div class="setting"><span data-icon="monitor"></span>Notebook Windows<span class="sv">Há 2 dias</span></div>
+            <div class="setting"><span data-icon="phone"></span>Este celular<span class="sv">iPhone</span></div>
+          </div>
+          <p class="fineprint" style="padding: 10px 24px 0; text-align: left">Remover um dispositivo da conta o desconecta deste celular. O desktop pede login de novo.</p>
+          <div class="list" style="padding-top: 20px; padding-bottom: 24px">
+            <button class="btn btn-danger" type="button" data-reset="conta">Sair da conta</button>
+          </div>
         </div>
-        <button class="icon-btn" type="button" aria-label="Buscar workspaces">
-          <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-        </button>
-      </div>
-      <div class="deck-head">
-        <span class="sample">Dados de exemplo</span>
-        <span class="counter" id="deck-counter" aria-live="polite">1 de 6</span>
-      </div>
+      </section>
 
-      <div class="deck" id="deck" role="region" aria-roledescription="carrossel" aria-label="Projetos"></div>
+      <!-- ═══ Parear por QR ═══ -->
+      <section class="screen" data-screen="parear" hidden>
+        <div class="topbar">
+          <button class="icon-btn" type="button" data-back aria-label="Voltar"><span data-icon="back"></span></button>
+          <div class="title"><strong>Parear desktop</strong></div>
+        </div>
+        <div class="camera">
+          <div class="finder"><i></i></div>
+          <p>No desktop, vá em Configurações → Mobile e aponte para o QR code de pareamento.</p>
+        </div>
+      </section>
 
-      <p class="swipe-hint">Deslize para a direita para o próximo · para a esquerda para voltar</p>
-      <div class="deck-nav">
-        <button class="nav-btn" type="button" id="deck-prev" aria-label="Projeto anterior">
-          <svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
-        </button>
-        <div class="pips" id="deck-pips" aria-hidden="true"></div>
-        <button class="nav-btn" type="button" id="deck-next" aria-label="Próximo projeto">
-          <svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
-        </button>
-      </div>
-      <button class="fab" type="button" aria-label="Novo workspace">
-        <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-      </button>
-    </section>
+      <div class="toast" id="toast" role="status"><span class="dot on"></span><span id="toast-text"></span></div>
+    </div>
   </div>
 
   <aside class="notes">
-    <h1>Conta Dolphin e projetos em deck</h1>
-    <nav class="switcher" aria-label="Telas">
-      <a href="#conta" data-tab="conta">1 · Conta</a>
-      <a href="#dispositivos" data-tab="dispositivos">2 · Dispositivos</a>
-      <a href="#projetos" data-tab="projetos">3 · Projetos</a>
-    </nav>
+    <h1>Dolphin Mobile com conta e deck</h1>
     <p id="note-text"></p>
+    <div class="jump" id="jump"></div>
     <ul class="spec">
-      <li>
-        <b>Arrastar</b
-        ><span>O card segue o dedo 1:1 (só <code>transform</code>, sem re-render por movimento).</span>
-      </li>
-      <li>
-        <b>Soltar</b
-        ><span>Mola com a velocidade do gesto. Passa por distância (35%) ou por um peteleco rápido.</span>
-      </li>
-      <li>
-        <b>Pilha</b
-        ><span>Os cards de trás sobem junto com o arraste, derivados do mesmo valor. Nada anima separado.</span>
-      </li>
-      <li>
-        <b>Interromper</b
-        ><span>Dá para pegar um card no meio da animação e arrastar de volta.</span>
-      </li>
-      <li>
-        <b>Botões</b
-        ><span>Setas e teclado (← →) fazem o mesmo, sem quique: botão não aplica força.</span>
-      </li>
-      <li>
-        <b>No app</b
-        ><span><code>Gesture.Pan</code> + Reanimated <code>withSpring</code> na UI thread e háptico ao cruzar o limite.</span>
-      </li>
+      <li><b>Navegação</b><span>Entrada com a curva de sheet do iOS (<code>0.32, 0.72, 0, 1</code>) em 400 ms e volta em 300 ms. Arraste da borda esquerda para voltar.</span></li>
+      <li><b>Deck</b><span>O card segue o dedo 1:1. Ao soltar, uma mola continua com a velocidade do gesto. Passa por distância ou por peteleco, e pode ser pego no meio do caminho.</span></li>
+      <li><b>Teammates</b><span>Os 7 estados reais do <code>agentDotState</code>. Quem precisa de você vem primeiro, com a borda vermelha de atenção.</span></li>
+      <li><b>Abas</b><span>Chat e Terminal com indicador por <code>clip-path</code>: cor e fundo andam juntos em 220 ms.</span></li>
+      <li><b>Respostas</b><span>Permitir, responder ou continuar troca o rótulo com um leve blur, e o estado do agente muda na lista.</span></li>
+      <li><b>No app</b><span><code>Gesture.Pan</code> + Reanimated <code>withSpring</code> na UI thread e <code>expo-haptics</code> ao cruzar o limite.</span></li>
     </ul>
   </aside>
 </div>
 
 <script>
   ;(() => {
-    const ICON = {
-      branch:
-        '<svg class="i" viewBox="0 0 24 24"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/></svg>',
-      pr: '<svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></svg>',
-      monitor:
-        '<svg class="i" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
-      server:
-        '<svg class="i" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>',
-      folder:
-        '<svg class="i" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>',
-      repo: '<svg class="i" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>'
+    /* ─────────────── Icons ─────────────── */
+    const P = {
+      back: '<path d="m15 18-6-6 6-6"/>',
+      chev: '<path d="m9 18 6-6-6-6"/>',
+      monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+      server: '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
+      wifi: '<path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>',
+      cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>',
+      qr: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+      bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      branch: '<path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/>',
+      pr: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/>',
+      issue: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>',
+      linear: '<path d="M3 13.5 10.5 21M3 9l12 12M5 5.5 18.5 19M9 3l12 12"/>',
+      repo: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+      folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>',
+      chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+      terminal: '<path d="m4 17 6-6-6-6M12 19h8"/>',
+      more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+      image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+      send: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+      mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/>',
+      activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+      list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+      refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5"/>',
+      globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+      wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+      info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+      phone: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+      shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
+      check: '<path d="M20 6 9 17l-5-5"/>'
     }
+    const icon = (n) => {
+      const small = n.endsWith('-sm')
+      const name = small ? n.slice(0, -3) : n
+      return `<svg class="i" viewBox="0 0 24 24"${small ? ' style="width:12px;height:12px"' : ''}>${P[name] || ''}</svg>`
+    }
+    const LOGO =
+      '<path fill="#e0e0e0" d="M102 315c-9-72 23-146 94-190 53-33 118-42 178-15-38 4-73 20-101 46 57-9 112 3 157 37-31 0-61 8-88 24-33 20-57 49-68 84-16 51-9 91 12 126-62-17-124-49-156-112-13 16-20 35-28 55zM177 296c27-44 66-75 113-91-29 25-47 54-54 86-8 36-1 72 18 107-39-17-64-45-77-78z"/><path fill="#e0e0e0" d="M124 147c27-24 62-42 102-48-28 18-50 39-67 66-18-6-34-11-35-18z"/>'
+    const hydrateIcons = (root = document) => {
+      root.querySelectorAll('[data-icon]').forEach((el) => {
+        if (!el.dataset.done) {
+          el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon))
+          el.dataset.done = '1'
+        }
+      })
+      root.querySelectorAll('[data-logo]').forEach((el) => (el.innerHTML = LOGO))
+    }
+    const esc = (s) =>
+      String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+    /* ─────────────── Data (exemplo) ─────────────── */
+    // Labels: mobile/src/i18n/catalogs/worktree/pt-BR.ts. Attention = blocked | waiting | interrupted.
+    const STATE_LABEL = {
+      working: 'Trabalhando',
+      monitoring: 'Monitorando',
+      blocked: 'Bloqueado',
+      waiting: 'Aguardando resposta',
+      interrupted: 'Interrompido',
+      done: 'Concluído',
+      idle: 'Ocioso'
+    }
+    const ATTENTION = new Set(['blocked', 'waiting', 'interrupted'])
+    const RANK = { blocked: 0, waiting: 1, interrupted: 2, working: 3, monitoring: 4, done: 5, idle: 6 }
+    const AGENT = { claude: ['CL', 'Claude'], codex: ['CX', 'Codex'], gemini: ['GM', 'Gemini'], opencode: ['OC', 'OpenCode'] }
+    const astate = (s) =>
+      `<span class="astate" data-s="${s}" role="img" aria-label="${STATE_LABEL[s]}">${s === 'monitoring' ? icon('activity') : '<i></i>'}</span>`
+    const agChip = (a, s, cls = '') => `<span class="ag ${cls}" data-a="${a}">${AGENT[a][0]}${s ? astate(s) : ''}</span>`
 
     // Repo colors come from REPO_COLOR_PALETTE in mobile/src/worktree/repo-color.ts.
     const PROJECTS = [
       {
-        name: 'dolphin',
+        id: 'dolphin',
         color: '#06b6d4',
-        where: ['monitor', 'MacBook Pro · mesma rede'],
-        total: 5,
-        stats: [2, 1, 0],
+        where: 'MacBook Pro · mesma rede',
+        workspaces: 5,
         ago: 'Atualizado agora',
-        rows: [
-          { name: 'Cards de projetos', branch: 'feat/devices-card-view', state: 'work', label: 'Claude', active: true },
-          { name: 'Reconexão do relay', branch: 'fix/relay-reconnect', state: 'wait', label: 'Aguardando você', pr: 412 },
-          { name: 'Login de conta', branch: 'feat/mobile-account', state: 'work', label: 'Codex' }
+        team: 'Equipe de agentes · lead + 6 teammates',
+        mates: [
+          { id: 'lead', agent: 'claude', state: 'blocked', role: 'lead', branch: 'feat/devices-card-view', msg: 'Quero rodar os testes focados do mobile antes de abrir o PR.', time: 'agora', view: 'chat' },
+          { id: 'relay-fix', agent: 'codex', state: 'waiting', branch: 'fix/relay-reconnect', msg: 'Qual timeout usar quando o relay não responde: 10 s ou 30 s?', time: 'há 3 min', view: 'terminal' },
+          { id: 'mobile-account', agent: 'gemini', state: 'interrupted', branch: 'feat/mobile-account', msg: 'Parou no meio da migração do armazenamento seguro.', time: 'há 9 min', view: 'terminal' },
+          { id: 'ui-cards', agent: 'claude', state: 'working', branch: 'feat/devices-card-view', msg: 'Ajustando a mola do deck para o peteleco não pular dois cards.', time: 'agora', view: 'chat' },
+          { id: 'tests', agent: 'codex', state: 'monitoring', branch: 'feat/devices-card-view', msg: 'Acompanhando a suíte e2e no CI: 12 de 40 testes.', time: 'há 1 min', view: 'terminal' },
+          { id: 'reviewer', agent: 'claude', state: 'done', branch: 'fix/relay-reconnect', msg: 'Revisão pronta: 2 sugestões no PR #412.', time: 'há 14 min', view: 'chat' },
+          { id: 'docs', agent: 'opencode', state: 'idle', branch: 'main', msg: 'Sem atividade desde ontem.', time: 'ontem', view: 'terminal' }
         ]
       },
       {
-        name: 'api-gateway',
+        id: 'api-gateway',
         color: '#8b5cf6',
-        where: ['server', 'Workstation Linux · relay'],
-        total: 3,
-        stats: [1, 0, 0],
+        where: 'Workstation Linux · relay',
+        workspaces: 3,
         ago: 'Há 4 min',
-        rows: [
-          { name: 'Rate limit por tenant', branch: 'feat/tenant-limits', state: 'work', label: 'Claude' },
-          { name: 'main', branch: 'main', state: 'idle', label: 'Sem agente' },
-          { name: 'Logs estruturados', branch: 'chore/pino-logs', state: 'done', label: 'Pronto', pr: 88 }
+        mates: [
+          { id: 'limits', agent: 'claude', state: 'working', branch: 'feat/tenant-limits', msg: 'Escrevendo o teste de carga do limite por tenant.', time: 'agora', view: 'chat' },
+          { id: 'logs', agent: 'codex', state: 'done', branch: 'chore/pino-logs', msg: 'PR #88 aberto com os logs em JSON.', time: 'há 20 min', view: 'terminal' }
         ]
       },
       {
-        name: 'site-institucional',
+        id: 'site-institucional',
         color: '#f97316',
-        where: ['monitor', 'MacBook Pro · mesma rede'],
-        total: 2,
-        stats: [0, 0, 0],
+        where: 'MacBook Pro · mesma rede',
+        workspaces: 2,
         ago: 'Ontem',
-        rows: [
-          { name: 'Nova home', branch: 'feat/home-2027', state: 'done', label: 'PR mesclado', pr: 31, merged: true },
-          { name: 'main', branch: 'main', state: 'idle', label: 'Sem agente' }
+        mates: [
+          { id: 'home', agent: 'claude', state: 'done', branch: 'feat/home-2027', msg: 'PR #31 mesclado.', time: 'ontem', view: 'chat' },
+          { id: 'seo', agent: 'gemini', state: 'idle', branch: 'main', msg: 'Sem atividade.', time: 'há 2 dias', view: 'terminal' }
         ]
       },
       {
-        name: 'infra-terraform',
+        id: 'infra-terraform',
         color: '#84cc16',
-        where: ['server', 'build-01 · SSH pelo desktop'],
-        total: 4,
-        stats: [0, 1, 1],
+        where: 'build-01 · SSH pelo desktop',
+        workspaces: 4,
         ago: 'Há 12 min',
-        rows: [
-          { name: 'Módulo de VPC', branch: 'feat/vpc-module', state: 'err', label: 'Falhou' },
-          { name: 'Upgrade do provider', branch: 'chore/aws-provider-6', state: 'wait', label: 'Aguardando você' },
-          { name: 'main', branch: 'main', state: 'idle', label: 'Sem agente' }
+        mates: [
+          { id: 'vpc', agent: 'codex', state: 'blocked', branch: 'feat/vpc-module', msg: 'Precisa de permissão para rodar terraform plan.', time: 'há 12 min', view: 'terminal' },
+          { id: 'provider', agent: 'claude', state: 'waiting', branch: 'chore/aws-provider-6', msg: 'Atualizo também o lockfile dos módulos internos?', time: 'há 15 min', view: 'chat' },
+          { id: 'drift', agent: 'opencode', state: 'monitoring', branch: 'main', msg: 'Monitorando o drift a cada 10 minutos.', time: 'há 2 min', view: 'terminal' }
         ]
       },
       {
-        name: 'app-financeiro',
+        id: 'app-financeiro',
         color: '#ec4899',
-        where: ['server', 'Workstation Linux · relay'],
-        total: 6,
-        stats: [3, 0, 0],
+        where: 'Workstation Linux · relay',
+        workspaces: 6,
         ago: 'Há 1 min',
-        rows: [
-          { name: 'Importar extrato OFX', branch: 'feat/ofx-import', state: 'work', label: 'Claude' },
-          { name: 'Gráfico de despesas', branch: 'feat/expense-chart', state: 'work', label: 'Gemini' },
-          { name: 'Testes de categorias', branch: 'test/categories', state: 'work', label: 'Codex' }
+        mates: [
+          { id: 'ofx', agent: 'claude', state: 'working', branch: 'feat/ofx-import', msg: 'Lendo o OFX com transações sem identificador.', time: 'agora', view: 'chat' },
+          { id: 'chart', agent: 'gemini', state: 'working', branch: 'feat/expense-chart', msg: 'Ajustando o eixo para meses sem gastos.', time: 'agora', view: 'terminal' },
+          { id: 'cats', agent: 'codex', state: 'working', branch: 'test/categories', msg: 'Rodando 48 testes de categorização.', time: 'agora', view: 'terminal' }
         ]
       },
       {
-        name: 'anotacoes',
+        id: 'anotacoes',
         color: '#6366f1',
-        where: ['monitor', 'MacBook Pro · mesma rede'],
-        total: 1,
-        stats: [0, 0, 0],
-        ago: 'Há 3 dias',
+        where: 'MacBook Pro · pasta, sem git',
+        workspaces: 1,
         folder: true,
-        rows: [{ name: 'anotacoes', branch: '~/Documents/anotacoes', state: 'idle', label: 'Sem agente', folder: true }]
+        ago: 'Há 3 dias',
+        mates: [
+          { id: 'resumo', agent: 'claude', state: 'done', branch: '~/Documents/anotacoes', msg: 'Resumo da semana salvo em resumo.md.', time: 'há 3 dias', view: 'chat' },
+          { id: 'busca', agent: 'opencode', state: 'idle', branch: '~/Documents/anotacoes', msg: 'Sem atividade.', time: 'há 3 dias', view: 'terminal' }
+        ]
       }
     ]
+    const findMate = (key) => {
+      const [pid, mid] = key.split(':')
+      const project = PROJECTS.find((p) => p.id === pid)
+      return { project, mate: project.mates.find((m) => m.id === mid) }
+    }
+    const sorted = (mates) => [...mates].sort((a, b) => RANK[a.state] - RANK[b.state])
+    const tally = (mates) => ({
+      need: mates.filter((m) => ATTENTION.has(m.state)).length,
+      run: mates.filter((m) => m.state === 'working' || m.state === 'monitoring').length,
+      fin: mates.filter((m) => m.state === 'done' || m.state === 'idle').length
+    })
 
-    const esc = (s) =>
-      String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+    /* ─────────────── Navigation stack ─────────────── */
+    const viewport = document.getElementById('viewport')
+    const screenEl = (id) => viewport.querySelector(`[data-screen="${id}"]`)
+    viewport.querySelectorAll('.screen').forEach((s) => s.insertAdjacentHTML('beforeend', '<div class="screen-dim"></div>'))
+    const dimOf = (el) => el.querySelector(':scope > .screen-dim')
+    let stack = []
+    const renderers = {}
+    const PARALLAX = 28
+    const PUSH = 'transform 400ms cubic-bezier(0.32, 0.72, 0, 1)'
+    const POP = 'transform 300ms cubic-bezier(0.32, 0.72, 0, 1)'
+    const DIM_PUSH = 'opacity 400ms cubic-bezier(0.32, 0.72, 0, 1)'
+    const DIM_POP = 'opacity 300ms cubic-bezier(0.32, 0.72, 0, 1)'
 
-    function indicator(state) {
-      if (state === 'work') return '<span class="spinner" aria-hidden="true"></span>'
-      const cls = { wait: 'wait', done: 'on', err: 'err' }[state] || ''
-      return `<span class="dot ${cls}" aria-hidden="true"></span>`
+    function setX(el, pct, transition) {
+      el.style.transition = transition || 'none'
+      el.style.transform = pct === 0 ? 'translate3d(0, 0, 0)' : `translate3d(${pct}%, 0, 0)`
+    }
+    function setDim(el, v, transition) {
+      const d = dimOf(el)
+      d.style.transition = transition || 'none'
+      d.style.opacity = v
+    }
+    function afterTransition(el, fn) {
+      let done = false
+      const finish = () => {
+        if (done) return
+        done = true
+        el.removeEventListener('transitionend', onEnd)
+        fn()
+      }
+      const onEnd = (e) => e.target === el && e.propertyName === 'transform' && finish()
+      el.addEventListener('transitionend', onEnd)
+      setTimeout(finish, 480)
+    }
+    const inStack = (id) => stack.some((s) => s.id === id)
+
+    function push(id, params = {}) {
+      if (stack.at(-1)?.id === id && id !== 'sessao' && id !== 'equipe') return
+      const prev = stack.length ? screenEl(stack.at(-1).id) : null
+      // The same screen can be pushed again with new params (another teammate); reuse its element.
+      if (inStack(id)) stack = stack.filter((s) => s.id !== id)
+      renderers[id]?.(params, { entering: true })
+      const next = screenEl(id)
+      stack.push({ id, params })
+      next.hidden = false
+      next.style.zIndex = stack.length
+      if (reduceMotion.matches) {
+        setX(next, 0)
+        next.style.opacity = 0
+        next.offsetWidth
+        next.style.transition = 'opacity 150ms ease'
+        next.style.opacity = 1
+        if (prev && prev !== next) setTimeout(() => (prev.hidden = true), 160)
+      } else {
+        setX(next, 100)
+        setDim(next, 0)
+        next.offsetWidth
+        setX(next, 0, PUSH)
+        if (prev && prev !== next) {
+          setX(prev, -PARALLAX, PUSH)
+          setDim(prev, 0.35, DIM_PUSH)
+          afterTransition(next, () => {
+            if (stack.at(-1)?.id === id) prev.hidden = true
+          })
+        }
+      }
+      syncChrome()
     }
 
-    function cardHTML(p) {
-      const rows = p.rows
-        .map(
-          (r) => `
-        <div class="wt${r.active ? ' active' : ''}">
-          <div class="ind">${indicator(r.state)}</div>
-          <div class="wmain">
-            <div class="wname"><em>${esc(r.name)}</em>${
-              r.pr
-                ? `<span class="badge" style="color:${r.merged ? 'var(--status-purple)' : 'var(--text-secondary)'}">${ICON.pr}#${r.pr}</span>`
-                : ''
-            }${r.folder ? '<span class="badge">pasta</span>' : ''}</div>
-            <div class="wmeta">${r.folder ? ICON.folder : ICON.branch}<code>${esc(r.branch)}</code></div>
-          </div>
-          <span class="wstate">${esc(r.label)}</span>
-        </div>`
-        )
-        .join('')
-      return `
-        <div class="card-head">
-          <div class="repo-icon" style="color:${p.color}">${p.folder ? ICON.folder : ICON.repo}</div>
-          <div class="card-title">
-            <strong>${esc(p.name)}</strong>
-            <span>${ICON[p.where[0]]}${esc(p.where[1])}</span>
-          </div>
-          <span class="count-chip">${p.total} ${p.total === 1 ? 'workspace' : 'workspaces'}</span>
-        </div>
-        <div class="stats">
-          <div class="stat"><b>${p.stats[0]}</b><span><span class="dot on"></span>Trabalhando</span></div>
-          <div class="stat"><b>${p.stats[1]}</b><span><span class="dot wait"></span>Aguardando</span></div>
-          <div class="stat"><b>${p.stats[2]}</b><span><span class="dot err"></span>Com erro</span></div>
-        </div>
-        <div class="rows-label">Workspaces recentes</div>
-        <div class="rows">${rows}</div>
-        <div class="card-foot">
-          <span class="ago">${esc(p.ago)}</span>
-          <button class="btn btn-secondary btn-sm" type="button" data-no-drag>Abrir projeto</button>
-        </div>
-        <div class="shade"></div>`
+    function pop() {
+      if (stack.length < 2) return
+      const cur = screenEl(stack.pop().id)
+      const below = stack.at(-1)
+      const prev = screenEl(below.id)
+      renderers[below.id]?.(below.params, { entering: false })
+      prev.hidden = false
+      prev.style.opacity = ''
+      if (reduceMotion.matches) {
+        setX(prev, 0)
+        setDim(prev, 0)
+        cur.hidden = true
+      } else {
+        setX(prev, 0, POP)
+        setDim(prev, 0, DIM_POP)
+        setX(cur, 100, POP)
+        afterTransition(cur, () => {
+          if (!inStack(cur.dataset.screen)) cur.hidden = true
+        })
+      }
+      syncChrome()
+    }
+
+    function resetTo(path) {
+      viewport.querySelectorAll('.screen').forEach((s) => {
+        s.hidden = true
+        setX(s, 0)
+        setDim(s, 0)
+        s.style.opacity = ''
+      })
+      stack = []
+      path.forEach(([id, params]) => {
+        renderers[id]?.(params || {}, { entering: false })
+        stack.push({ id, params: params || {} })
+      })
+      stack.forEach((s, i) => (screenEl(s.id).style.zIndex = i + 1))
+      screenEl(stack.at(-1).id).hidden = false
+      if (stack.at(-1).id === 'sessao') requestAnimationFrame(() => setTab(session.tab, false))
+      syncChrome()
+    }
+
+    /* Edge swipe back: tracks 1:1, releases on distance or velocity. */
+    let edge = null
+    viewport.addEventListener('pointerdown', (e) => {
+      if (stack.length < 2 || reduceMotion.matches || edge) return
+      const r = viewport.getBoundingClientRect()
+      if (e.clientX - r.left > 22) return
+      edge = { id: e.pointerId, x0: e.clientX, y0: e.clientY, w: r.width, lastX: e.clientX, lastT: e.timeStamp, v: 0, on: false }
+    })
+    viewport.addEventListener('pointermove', (e) => {
+      if (!edge || e.pointerId !== edge.id) return
+      const dx = e.clientX - edge.x0
+      if (!edge.on) {
+        const dy = Math.abs(e.clientY - edge.y0)
+        if (dy > Math.abs(dx) && dy > 8) return (edge = null)
+        if (dx < 8) return
+        edge.on = true
+        viewport.setPointerCapture(e.pointerId)
+        screenEl(stack.at(-2).id).hidden = false
+      }
+      const dt = Math.max(e.timeStamp - edge.lastT, 1)
+      edge.v = (e.clientX - edge.lastX) / dt
+      edge.lastX = e.clientX
+      edge.lastT = e.timeStamp
+      const p = Math.min(Math.max(dx / edge.w, 0), 1)
+      setX(screenEl(stack.at(-1).id), p * 100)
+      setX(screenEl(stack.at(-2).id), -PARALLAX * (1 - p))
+      setDim(screenEl(stack.at(-2).id), 0.35 * (1 - p))
+    })
+    const edgeEnd = (e) => {
+      if (!edge || e.pointerId !== edge.id) return
+      const ed = edge
+      edge = null
+      if (!ed.on) return
+      if ((e.clientX - ed.x0) / ed.w > 0.4 || ed.v > 0.5) return pop()
+      const cur = screenEl(stack.at(-1).id)
+      const prev = screenEl(stack.at(-2).id)
+      setX(cur, 0, POP)
+      setX(prev, -PARALLAX, POP)
+      setDim(prev, 0.35, DIM_POP)
+      afterTransition(cur, () => (prev.hidden = true))
+    }
+    viewport.addEventListener('pointerup', edgeEnd)
+    viewport.addEventListener('pointercancel', edgeEnd)
+
+    /* ─────────────── Toast ─────────────── */
+    let toastTimer = 0
+    function toast(text) {
+      document.getElementById('toast-text').textContent = text
+      const t = document.getElementById('toast')
+      t.classList.add('show')
+      clearTimeout(toastTimer)
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600)
     }
 
     /* ─────────────── Deck ─────────────── */
     const deck = document.getElementById('deck')
     const counter = document.getElementById('deck-counter')
     const pips = document.getElementById('deck-pips')
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
-
-    const els = PROJECTS.map((p, i) => {
-      const el = document.createElement('article')
-      el.className = 'card'
-      el.setAttribute('aria-roledescription', 'card')
-      el.setAttribute('aria-label', `${p.name}, ${i + 1} de ${PROJECTS.length}`)
-      el.innerHTML = cardHTML(p)
-      deck.appendChild(el)
-      return el
-    })
-    pips.innerHTML = PROJECTS.map(() => '<span class="pip"></span>').join('')
-
+    let els = []
     let order = PROJECTS.map((_, i) => i)
-    const N = order.length
+    const N = PROJECTS.length
     const VISIBLE = 3
     const STEP_Y = 14
     const STEP_S = 0.05
-    let width = deck.clientWidth || 358
-
-    // Gesture state: mode 'rest' | 'next' (top card moves right) | 'prev' (previous enters from left).
+    let width = 358
     const g = { mode: 'rest', x: 0 }
     let anim = null
-
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 
-    // Everything below the top card derives from g.x, so the stack can never drift from the finger.
+    function cardHTML(p) {
+      const t = tally(p.mates)
+      const rows = sorted(p.mates)
+        .slice(0, 3)
+        .map(
+          (m) => `<div class="mini">
+            <div class="ind">${astate(m.state)}</div>
+            <div class="mmain"><div class="mname">${esc(m.id)} · ${AGENT[m.agent][1]}</div><div class="mmeta">${esc(m.branch)}</div></div>
+            <span class="mstate${ATTENTION.has(m.state) ? ' attn' : ''}">${STATE_LABEL[m.state]}</span>
+          </div>`
+        )
+        .join('')
+      const faces = p.mates.slice(0, 5).map((m) => agChip(m.agent, null, 'xs')).join('')
+      return `
+        <div class="card-head">
+          <div class="repo-icon" style="color:${p.color}">${icon(p.folder ? 'folder' : 'repo')}</div>
+          <div class="card-title"><strong>${esc(p.id)}</strong><span>${esc(p.where)}</span></div>
+          <span class="count-chip">${p.workspaces} ${p.workspaces === 1 ? 'workspace' : 'workspaces'}</span>
+        </div>
+        <div class="tally">
+          <div class="stat"><b>${t.need}</b><span><span class="dot" style="background:var(--agent-attention)"></span>Precisam</span></div>
+          <div class="stat"><b>${t.run}</b><span><span class="dot" style="background:var(--agent-working)"></span>Rodando</span></div>
+          <div class="stat"><b>${t.fin}</b><span><span class="dot" style="background:var(--agent-done)"></span>Finalizados</span></div>
+        </div>
+        <div class="rows-label">Teammates · ${p.mates.length}</div>
+        <div class="mini-rows">${rows}</div>
+        <div class="card-foot">
+          <span class="avatars">${faces}</span>
+          <span class="ago">${esc(p.ago)}</span>
+          <button class="btn btn-secondary btn-sm" type="button" data-no-drag data-open-project="${p.id}">Abrir</button>
+        </div>
+        <div class="shade"></div>`
+    }
+    function buildDeck() {
+      deck.innerHTML = ''
+      els = PROJECTS.map((p, i) => {
+        const el = document.createElement('article')
+        el.className = 'card'
+        el.dataset.project = p.id
+        el.setAttribute('aria-roledescription', 'card')
+        el.setAttribute('aria-label', `${p.id}, ${i + 1} de ${N}`)
+        el.innerHTML = cardHTML(p)
+        deck.appendChild(el)
+        return el
+      })
+      pips.innerHTML = PROJECTS.map(() => '<span class="pip"></span>').join('')
+      render()
+      updateIndex()
+    }
     function progress() {
       if (g.mode === 'next') return clamp(g.x / (width * 0.6), 0, 1)
       if (g.mode === 'prev') return clamp((g.x + width * 1.1) / (width * 1.1), 0, 1)
       return 0
     }
-
     function place(el, x, depth, rot, z) {
       const d = Math.max(depth, 0)
       const y = Math.min(d, VISIBLE) * STEP_Y
@@ -1455,29 +2624,24 @@
       el.lastElementChild.style.opacity = Math.min(d * 0.22, 0.55)
       el.style.pointerEvents = d < 0.01 ? 'auto' : 'none'
     }
-
     function render() {
       const p = progress()
       order.forEach((idx, k) => {
         const el = els[idx]
+        if (!el) return
         if (g.mode === 'next') {
           if (k === 0) place(el, g.x, 0, (g.x / width) * 9, 100)
           else place(el, 0, k - p, 0, 100 - k)
         } else if (g.mode === 'prev') {
           if (k === N - 1) place(el, g.x, 0, (g.x / width) * 9, 101)
           else place(el, 0, k + p, 0, 100 - k)
-        } else {
-          place(el, 0, k, 0, 100 - k)
-        }
+        } else place(el, 0, k, 0, 100 - k)
       })
     }
-
     function updateIndex() {
-      const top = order[0]
-      counter.textContent = `${top + 1} de ${N}`
-      ;[...pips.children].forEach((pip, i) => pip.classList.toggle('on', i === top))
+      counter.textContent = `${order[0] + 1} de ${N}`
+      ;[...pips.children].forEach((pip, i) => pip.classList.toggle('on', i === order[0]))
     }
-
     // Semi-implicit Euler spring; retargetable mid-flight because it keeps its velocity.
     function springTo(target, velocity, cfg, onDone) {
       cancelAnimationFrame(anim?.raf)
@@ -1487,8 +2651,7 @@
       const tick = (now) => {
         const dt = Math.min((now - last) / 1000, 1 / 30)
         last = now
-        const f = -cfg.k * (g.x - target) - cfg.c * state.v
-        state.v += f * dt
+        state.v += (-cfg.k * (g.x - target) - cfg.c * state.v) * dt
         g.x += state.v * dt
         render()
         if (Math.abs(state.v) < 8 && Math.abs(g.x - target) < 0.5) {
@@ -1502,14 +2665,12 @@
       }
       state.raf = requestAnimationFrame(tick)
     }
-
-    // Release: slight bounce (ζ≈0.8). Buttons/keys: critically damped, no bounce. Snap-back: stiff and fast.
+    // Release: slight bounce (ζ≈0.8). Buttons/keys: critically damped. Snap-back: stiff and fast.
     const SPRING_FLING = { k: 420, c: 33 }
     const SPRING_BUTTON = { k: 520, c: 2 * Math.sqrt(520) }
     const SPRING_BACK = { k: 700, c: 44 }
     const SPRING_REDUCED = { k: 1400, c: 2 * Math.sqrt(1400) }
     const cfg = (c) => (reduceMotion.matches ? SPRING_REDUCED : c)
-
     function commitNext(v, spring) {
       g.mode = 'next'
       springTo(width * 1.25, reduceMotion.matches ? 0 : v, cfg(spring), () => {
@@ -1520,7 +2681,6 @@
         updateIndex()
       })
     }
-
     function commitPrev(v, spring) {
       if (g.mode !== 'prev') {
         g.mode = 'prev'
@@ -1534,7 +2694,6 @@
         updateIndex()
       })
     }
-
     function cancelGesture(v) {
       const target = g.mode === 'prev' ? -width * 1.1 : 0
       springTo(target, v, cfg(SPRING_BACK), () => {
@@ -1543,57 +2702,37 @@
         render()
       })
     }
-
-    /* Pointer tracking */
     let drag = null
     const haptic = () => {
       try {
         navigator.vibrate?.(6)
       } catch {}
     }
-
     deck.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.target.closest('[data-no-drag]')) return
+      // One finger owns the drag; extra touches are ignored so the card never jumps.
+      if (e.button !== 0 || drag || e.target.closest('[data-no-drag]')) return
+      e.stopPropagation()
       width = deck.clientWidth || width
-      // Catch a card mid-flight: stop the spring and keep its current position as the drag origin.
       if (anim) {
         cancelAnimationFrame(anim.raf)
         anim = null
       }
-      const PREV_LEAD = 1.4 // the incoming card covers its distance a bit faster than the finger
-      drag = {
-        id: e.pointerId,
-        x0: e.clientX,
-        y0: e.clientY,
-        mode0: g.mode,
-        gx0: g.x,
-        lead: PREV_LEAD,
-        samples: [{ t: e.timeStamp, x: e.clientX }],
-        decided: g.mode !== 'rest',
-        crossed: false
-      }
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, mode0: g.mode, gx0: g.x, lead: 1.4, samples: [{ t: e.timeStamp, x: e.clientX }], decided: g.mode !== 'rest', crossed: false, target: e.target }
     })
-
     deck.addEventListener('pointermove', (e) => {
       if (!drag || e.pointerId !== drag.id) return
+      e.stopPropagation()
       const dx = e.clientX - drag.x0
       const dy = e.clientY - drag.y0
       if (!drag.decided) {
         if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
-        if (Math.abs(dy) > Math.abs(dx)) {
-          drag = null
-          return
-        }
+        if (Math.abs(dy) > Math.abs(dx)) return (drag = null)
         drag.decided = true
         deck.setPointerCapture(e.pointerId)
       }
       drag.samples.push({ t: e.timeStamp, x: e.clientX })
       if (drag.samples.length > 6) drag.samples.shift()
-
-      if (N < 2) {
-        g.mode = 'next'
-        g.x = dx * 0.2 // rubber-band: nothing else to show
-      } else if (drag.mode0 === 'prev') {
+      if (drag.mode0 === 'prev') {
         g.mode = 'prev'
         g.x = clamp(drag.gx0 - dx * drag.lead, -width * 1.1, 0)
       } else if (drag.mode0 === 'next') {
@@ -1603,31 +2742,30 @@
         g.mode = 'next'
         g.x = dx
       } else {
-        g.mode = 'prev'
         // Dragging left pulls the previous card in from the left edge.
+        g.mode = 'prev'
         g.x = clamp(-width * 1.1 - dx * drag.lead, -width * 1.1, 0)
       }
-
-      const p = progress()
-      const over = g.mode === 'next' ? g.x > width * 0.35 : p > 0.55
+      const over = g.mode === 'next' ? g.x > width * 0.35 : progress() > 0.55
       if (over !== drag.crossed) {
         drag.crossed = over
         if (over) haptic()
       }
       render()
     })
-
-    function release(e) {
+    deck.addEventListener('pointerup', (e) => {
       if (!drag || e.pointerId !== drag.id) return
+      e.stopPropagation()
       const d = drag
       drag = null
-      if (!d.decided) return
-      const s = d.samples
-      const a = s[0]
-      const b = s[s.length - 1]
-      const dt = Math.max(b.t - a.t, 1)
-      const vx = ((b.x - a.x) / dt) * 1000 // px/s
-      if (N < 2) return cancelGesture(0)
+      if (!d.decided) {
+        const card = d.target.closest('.card')
+        if (card && g.mode === 'rest') openProject(card.dataset.project)
+        return
+      }
+      const a = d.samples[0]
+      const b = d.samples.at(-1)
+      const vx = ((b.x - a.x) / Math.max(b.t - a.t, 1)) * 1000
       if (g.mode === 'next') {
         if (g.x > width * 0.35 || (vx > 650 && g.x > 12)) commitNext(Math.max(vx, 0), SPRING_FLING)
         else cancelGesture(Math.min(vx, 0))
@@ -1636,82 +2774,419 @@
         if (progress() > 0.55 || (vx < -650 && progress() > 0.08)) commitPrev(Math.max(v, 0), SPRING_FLING)
         else cancelGesture(Math.min(v, 0))
       }
-    }
-    deck.addEventListener('pointerup', release)
+    })
     deck.addEventListener('pointercancel', (e) => {
       if (drag && e.pointerId === drag.id) {
         drag = null
         if (g.mode !== 'rest') cancelGesture(0)
       }
     })
-
-    document.getElementById('deck-next').addEventListener('click', () => {
-      if (g.mode === 'prev') return
-      commitNext(0, SPRING_BUTTON)
-    })
-    document.getElementById('deck-prev').addEventListener('click', () => {
-      if (g.mode === 'next') return
-      commitPrev(0, SPRING_BUTTON)
-    })
-    document.addEventListener('keydown', (e) => {
-      if (currentScreen() !== 'projetos' || e.target.closest('input')) return
-      if (e.key === 'ArrowRight') document.getElementById('deck-next').click()
-      if (e.key === 'ArrowLeft') document.getElementById('deck-prev').click()
-    })
+    document.getElementById('deck-next').addEventListener('click', () => g.mode !== 'prev' && commitNext(0, SPRING_BUTTON))
+    document.getElementById('deck-prev').addEventListener('click', () => g.mode !== 'next' && commitPrev(0, SPRING_BUTTON))
     new ResizeObserver(() => {
       width = deck.clientWidth || width
       render()
     }).observe(deck)
 
-    render()
-    updateIndex()
-
-    /* ─────────────── Screens ─────────────── */
-    const NOTES = {
-      conta:
-        'Primeira abertura sem conta. O usuário cria uma conta grátis com e-mail ou entra numa existente. O QR code continua disponível para quem não quer conta.',
-      dispositivos:
-        'Com a conta logada no app e no desktop, os computadores aparecem sozinhos com o estado ao vivo e o caminho de conexão (rede local ou relay). Hosts pareados por QR continuam listados à parte.',
-      projetos:
-        'A árvore de workspaces vira um baralho: um card por projeto, com o estado dos agentes e os workspaces mais recentes. Arraste o card do topo ou use as setas.'
+    renderers.projetos = (params) => {
+      if (params.host) {
+        document.getElementById('deck-host').textContent = params.host
+        document.getElementById('deck-route').textContent = `Conectado · ${params.route || 'mesma rede'}`
+      }
+      buildDeck()
     }
-    const SCREENS = ['conta', 'dispositivos', 'projetos']
-    const currentScreen = () => (SCREENS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'projetos')
 
-    function show() {
-      const name = currentScreen()
-      document.querySelectorAll('[data-screen]').forEach((s) => (s.hidden = s.dataset.screen !== name))
-      document.querySelectorAll('[data-tab]').forEach((a) => {
-        if (a.dataset.tab === name) a.setAttribute('aria-current', 'page')
-        else a.removeAttribute('aria-current')
-      })
-      document.getElementById('note-text').textContent = NOTES[name]
-      if (name === 'projetos') {
-        width = deck.clientWidth || width
-        render()
+    /* ─────────────── Teammates ─────────────── */
+    let currentProject = 'dolphin'
+    const openProject = (id) => push('equipe', { project: id })
+    function mateRow(p, m) {
+      const need = ATTENTION.has(m.state)
+      return `<button class="mate${need ? ' need' : ''}" type="button" data-open-mate="${p.id}:${m.id}">
+        ${agChip(m.agent, m.state)}
+        <span class="mm">
+          <span class="mtop"><strong>${esc(m.id)}</strong>${m.role ? '<span class="badge">lead</span>' : ''}<span class="time">${esc(m.time)}</span></span>
+          <span class="msg">${esc(m.msg)}</span>
+          <span class="mfoot">
+            <span class="st${need ? ' attn' : ''}">${STATE_LABEL[m.state]}</span>·<code>${esc(m.branch)}</code>
+            <span class="opens">${icon(m.view === 'chat' ? 'chat' : 'terminal')}${m.view === 'chat' ? 'Chat' : 'Terminal'}</span>
+          </span>
+        </span>
+      </button>`
+    }
+    renderers.equipe = (params, { entering }) => {
+      currentProject = params.project || currentProject
+      const p = PROJECTS.find((x) => x.id === currentProject)
+      const t = tally(p.mates)
+      document.getElementById('team-host').textContent = p.where
+      const groups = [
+        ['Precisam de você', p.mates.filter((m) => ATTENTION.has(m.state))],
+        ['Rodando', p.mates.filter((m) => m.state === 'working' || m.state === 'monitoring')],
+        ['Finalizados', p.mates.filter((m) => m.state === 'done' || m.state === 'idle')]
+      ].filter(([, list]) => list.length)
+      const body = groups
+        .map(([title, list]) => `<div class="group-title">${title}<span class="n">${list.length}</span></div>` + sorted(list).map((m) => mateRow(p, m)).join(''))
+        .join('')
+      const scroll = document.getElementById('team-scroll')
+      scroll.innerHTML = `
+        <div class="team-head">
+          <div class="repo-icon" style="color:${p.color}">${icon(p.folder ? 'folder' : 'repo')}</div>
+          <div><h2>${esc(p.id)}</h2><p>${esc(p.team || `${p.mates.length} teammates · ${p.workspaces} workspaces`)}</p></div>
+        </div>
+        <div class="summary">
+          <span class="chip"><span class="dot" style="background:var(--agent-attention)"></span><b>${t.need}</b> precisam de você</span>
+          <span class="chip"><span class="dot" style="background:var(--agent-working)"></span><b>${t.run}</b> rodando</span>
+          <span class="chip"><span class="dot" style="background:var(--agent-done)"></span><b>${t.fin}</b> finalizados</span>
+        </div>
+        ${body}
+        <div style="height:96px"></div>`
+      if (entering) {
+        scroll.scrollTop = 0
+        // Non-uniform cascade that starts as the push settles, capped so long lists never feel slow.
+        const delays = [0, 40, 70, 95, 115, 130, 140]
+        scroll.querySelectorAll('.mate').forEach((el, k) => {
+          el.classList.add('enter-item')
+          el.style.animationDelay = `${120 + (delays[k] ?? 140)}ms`
+        })
       }
     }
-    addEventListener('hashchange', show)
+
+    /* ─────────────── Sessão ─────────────── */
+    let session = null
+    let turnTimer = 0
+    const fmt = (s) => `${Math.floor(s / 60)}min ${String(s % 60).padStart(2, '0')}s`
+    const PROMPTS = {
+      lead: 'Abre o PR quando os testes do mobile passarem.',
+      'relay-fix': 'O relay fica preso quando o desktop troca de Wi-Fi. Corrige?',
+      'mobile-account': 'Migra o token da conta para o armazenamento seguro.',
+      'ui-cards': 'O peteleco no deck está pulando dois cards. Ajusta?',
+      tests: 'Acompanha a suíte e2e e me avisa se algo quebrar.',
+      reviewer: 'Revisa o PR #412.',
+      docs: 'Atualiza o guia de pareamento.'
+    }
+
+    function chatHTML(p, m) {
+      let out = `<div class="msg-user">${esc(m.userMsg || PROMPTS[m.id] || 'Segue com a tarefa deste workspace.')}</div>`
+      out += `<div class="tools" data-open="false"><button type="button" data-toggle-tools>${icon('chev')}4 chamadas de ferramenta</button><ol>
+        <li><b>Read</b> mobile/src/projects/ProjectDeck.tsx</li><li><b>Grep</b> "withSpring" mobile/src</li>
+        <li><b>Edit</b> mobile/src/projects/use-deck-gesture.ts</li><li><b>Bash</b> pnpm test use-deck-gesture</li></ol></div>`
+      const s = m.state
+      if (s === 'working') {
+        out += `<div class="msg-agent">${esc(m.msg)}</div>`
+        out += `<div class="turn">${astate('working')}<span>Trabalhando há <span id="turn-clock">${fmt(m.secs ?? 134)}</span></span></div>`
+      } else if (s === 'blocked') {
+        out += `<div class="msg-agent">${esc(m.msg)}</div>
+        <div class="perm">
+          <h3>${icon('shield')}Permitir Bash?</h3>
+          <pre>${m.id === 'vpc' ? 'terraform plan -out=vpc.tfplan' : 'pnpm test mobile/src/projects'}</pre>
+          <div class="why"><b>Motivo:</b> ${m.id === 'vpc' ? 'conferir o plano antes de aplicar.' : 'rodar os testes que cobrem o deck de projetos.'}</div>
+          <div class="acts">
+            <button class="btn btn-secondary btn-sm" type="button" data-perm="deny"><span class="lbl">Negar</span></button>
+            <button class="btn btn-secondary btn-sm" type="button" data-perm="always"><span class="lbl">Sempre permitir</span></button>
+            <button class="btn btn-primary btn-sm" type="button" data-perm="allow"><span class="lbl">Permitir</span></button>
+          </div>
+        </div>`
+      } else if (s === 'waiting') {
+        const opts = m.id === 'provider' ? ['Sim, atualizar tudo', 'Só o módulo principal', 'Não, deixar como está'] : ['10 segundos', '30 segundos', 'Usar o mesmo do SSH']
+        out += `<div class="msg-agent">Preciso de uma decisão antes de seguir.</div>
+        <div class="perm">
+          <h3>${icon('help')}${esc(m.msg)}</h3>
+          <div class="stack" role="radiogroup">${opts
+            .map((o, i) => `<button class="opt" type="button" role="radio" aria-checked="${i === 0}" data-opt><span class="radio"></span>${o}</button>`)
+            .join('')}</div>
+          <button class="btn btn-primary btn-sm" type="button" data-answer><span class="lbl">Enviar</span></button>
+        </div>`
+      } else if (s === 'interrupted') {
+        out += `<div class="msg-agent">${esc(m.msg)}</div>
+        <div class="notice">${astate('interrupted')}Interrompido no meio do turno<button class="btn btn-secondary btn-sm" type="button" data-resume><span class="lbl">Continuar</span></button></div>`
+      } else if (s === 'monitoring') {
+        out += `<div class="msg-agent">Abri o PR. Vou acompanhar a tarefa e te aviso se algo falhar.</div>
+        <div class="bg-task"><div class="row-l">${astate('monitoring')}<span>Monitorando tarefas em segundo plano</span></div>
+        <div class="row-l"><code>${m.id === 'drift' ? 'terraform plan -detailed-exitcode' : 'pnpm e2e'}</code><span style="margin-left:auto">${m.id === 'drift' ? 'a cada 10 min' : '12 de 40'}</span></div><div class="bar"><i style="transform:scaleX(0.3)"></i></div></div>`
+      } else if (s === 'done') {
+        out += `<div class="msg-agent">${esc(m.msg)}${m.id === 'reviewer' ? '<ul><li>Cancelar o timer de reconexão ao trocar de rede.</li><li>Cobrir a troca de Wi-Fi no teste do relay.</li></ul>' : ''}</div>
+        <div class="turn">${icon('check')}Trabalhou por 6min</div>`
+      } else {
+        out += `<div class="msg-agent">${esc(m.msg)}</div>`
+      }
+      return out
+    }
+
+    function termHTML(p, m) {
+      const head = `<b>&gt;_ ${AGENT[m.agent][1]}</b> <span class="d">· ${esc(p.id)} · ${esc(m.branch)}</span>
+<span class="d">${'─'.repeat(34)}</span>
+
+<span class="m">›</span> ${esc(m.userMsg || PROMPTS[m.id] || m.msg)}
+
+<span class="g">•</span> Ran <span class="c">rg "reconnect" src/main/relay</span>
+  <span class="d">└ 14 matches in 4 files</span>
+<span class="g">•</span> Edited <span class="c">src/main/relay/relay-client.ts</span> <span class="g">(+18</span> <span class="r">-4)</span>
+`
+      const s = m.state
+      if (s === 'working') return head + `\n${esc(m.msg)}\n\n<span class="y">⠋</span> Working <span class="d">(1m 12s · esc to interrupt)</span>\n`
+      if (s === 'monitoring') return head + `\n<span class="g">✓</span> PR aberto\n<span class="y">◷</span> Monitorando 1 tarefa em segundo plano <span class="d">· 12/40</span>\n`
+      if (s === 'waiting')
+        return head + `\n<span class="y">?</span> <b>${esc(m.msg)}</b>\n\n<span class="sel"> <span class="b">›</span> 1. 10 segundos              </span>\n   2. 30 segundos\n   3. Usar o mesmo do SSH\n\n<span class="d">↑↓ escolher · enter confirmar · esc cancelar</span>\n`
+      if (s === 'blocked')
+        return head + `\n<span class="y">▲</span> <b>Permitir comando?</b>\n  <span class="c">${m.id === 'vpc' ? 'terraform plan -out=vpc.tfplan' : 'pnpm test mobile/src/projects'}</span>\n\n<span class="sel"> <span class="b">›</span> Sim                          </span>\n   Sim, e não perguntar de novo\n   Não, dizer o que fazer\n`
+      if (s === 'interrupted') return head + `\n<span class="r">■ Interrompido pelo usuário</span>\n\n<span class="m">›</span> <span class="cursor"></span>`
+      if (s === 'done') return head + `\n<span class="g">✓</span> Concluído em 6m 02s\n\n<span class="m">›</span> <span class="cursor"></span>`
+      return `<span class="d">~/dev/${esc(p.id)}</span> <span class="b">${esc(m.branch)}</span>\n<span class="g">❯</span> <span class="cursor"></span>`
+    }
+
+    const KEYS = ['Esc', 'Tab', 'Ctrl', '↑', '↓', '←', '→', 'Enter', '^C', 'Shift+Tab', '/']
+    document.getElementById('s-keys').innerHTML = KEYS.map(
+      (k) => `<button class="key${k === '^C' ? ' ctrl-c' : ''}" type="button" data-key="${k}" aria-label="${k === '^C' ? 'Interromper terminal' : k}">${k}</button>`
+    ).join('')
+
+    function setTab(name, animate = true) {
+      const tabs = document.getElementById('s-tabs')
+      const btn = tabs.querySelector(`[data-tab="${name}"]`)
+      const layer = tabs.querySelector('.active-layer')
+      const W = layer.offsetWidth
+      if (W) {
+        const left = btn.offsetLeft - 3
+        const right = W - left - btn.offsetWidth
+        layer.style.transition = animate && !reduceMotion.matches ? '' : 'none'
+        layer.style.clipPath = `inset(0 ${right}px 0 ${left}px round 7px)`
+      }
+      tabs.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b === btn))
+      viewport.querySelectorAll('[data-pane]').forEach((pn) => (pn.hidden = pn.dataset.pane !== name))
+      if (session) session.tab = name
+      syncChrome()
+    }
+
+    function paintSession() {
+      const { p, m } = session
+      document.getElementById('s-title').textContent = `${m.id} · ${p.id}`
+      document.getElementById('s-sub').innerHTML = `${astate(m.state)}<span>${AGENT[m.agent][1]} · ${STATE_LABEL[m.state]}</span>`
+      document.getElementById('s-chat').innerHTML = chatHTML(p, m)
+      document.getElementById('s-term').innerHTML = termHTML(p, m)
+      document.getElementById('s-send-slot').innerHTML =
+        m.state === 'working'
+          ? `<button class="round stop" type="button" data-stop aria-label="Parar o agente"><i></i></button>`
+          : `<button class="round bright" type="submit" aria-label="Enviar mensagem">${icon('send')}</button>`
+      clearInterval(turnTimer)
+      if (m.state === 'working') {
+        m.secs = m.secs ?? 134
+        turnTimer = setInterval(() => {
+          const el = document.getElementById('turn-clock')
+          if (!el) return clearInterval(turnTimer)
+          el.textContent = fmt(++m.secs)
+        }, 1000)
+      }
+      const term = document.getElementById('s-term')
+      term.scrollTop = term.scrollHeight
+      const cs = document.getElementById('s-chat-scroll')
+      cs.scrollTop = cs.scrollHeight
+    }
+
+    renderers.sessao = (params) => {
+      const { project, mate } = findMate(params.key)
+      session = { p: project, m: mate, tab: params.tab || mate.view }
+      paintSession()
+      requestAnimationFrame(() => setTab(session.tab, false))
+    }
+
+    function setState(next, note) {
+      session.m.state = next
+      session.m.time = 'agora'
+      if (next === 'working') session.m.secs = 0
+      if (note) session.m.msg = note
+      paintSession()
+      syncBell()
+    }
+    // Label morph with blur, then the state change lands.
+    function morph(btn, label, then) {
+      btn.classList.add('swapping')
+      setTimeout(() => {
+        btn.querySelector('.lbl').textContent = label
+        btn.classList.remove('swapping')
+        setTimeout(then, 260)
+      }, 140)
+    }
+
+    viewport.addEventListener('click', (e) => {
+      const t = e.target
+      const toggle = t.closest('[data-toggle-tools]')
+      if (toggle) {
+        const box = toggle.parentElement
+        box.dataset.open = box.dataset.open === 'true' ? 'false' : 'true'
+        return
+      }
+      const perm = t.closest('[data-perm]')
+      if (perm) {
+        const kind = perm.dataset.perm
+        if (kind === 'deny') return morph(perm, 'Negado', () => setState('idle', 'Permissão negada. Aguardando instruções.'))
+        return morph(perm, kind === 'always' ? 'Sempre permitido' : 'Permitido', () => setState('working', 'Permissão recebida. Rodando o comando.'))
+      }
+      const opt = t.closest('[data-opt]')
+      if (opt) return opt.parentElement.querySelectorAll('[data-opt]').forEach((o) => o.setAttribute('aria-checked', o === opt))
+      const ans = t.closest('[data-answer]')
+      if (ans) return morph(ans, 'Enviado', () => setState('working', 'Resposta recebida. Aplicando a decisão.'))
+      const res = t.closest('[data-resume]')
+      if (res) return morph(res, 'Continuando', () => setState('working', 'Retomando de onde parou.'))
+      if (t.closest('[data-stop]')) return setState('interrupted', 'Interrompido pelo celular.')
+      const key = t.closest('[data-key]')
+      if (key && session) {
+        if (key.dataset.key === '^C' && session.m.state === 'working') setState('interrupted', 'Interrompido com Ctrl+C.')
+        if (key.dataset.key === 'Enter' && (session.m.state === 'waiting' || session.m.state === 'blocked')) setState('working', 'Resposta enviada pelo terminal.')
+        return
+      }
+      const tab = t.closest('[data-tab]')
+      if (tab) return setTab(tab.dataset.tab)
+    })
+    document.getElementById('s-composer').addEventListener('submit', (e) => {
+      e.preventDefault()
+      const input = document.getElementById('s-input')
+      const text = input.value.trim()
+      if (!text || !session) return
+      input.value = ''
+      session.m.userMsg = text
+      setState('working', 'Lendo sua mensagem e planejando os próximos passos.')
+    })
+
+    /* ─────────────── Tarefas / Notificações ─────────────── */
+    const TASKS = [
+      { src: 'gh', icon: 'issue', title: 'Relay não reconecta depois de trocar de Wi-Fi', meta: 'dolphin #398', labels: ['bug', 'mobile'], when: 'há 2 h', me: true },
+      { src: 'gh', icon: 'pr', title: 'Cards de projetos no app mobile', meta: 'dolphin #415 · rascunho', labels: ['mobile'], when: 'há 6 min', me: true },
+      { src: 'ln', icon: 'linear', title: 'Cadastro de conta grátis no primeiro acesso', meta: 'DOL-214 · Em andamento', labels: ['conta'], when: 'ontem' },
+      { src: 'ln', icon: 'linear', title: 'Listar dispositivos da conta no celular', meta: 'DOL-215 · A fazer', labels: ['conta', 'mobile'], when: 'ontem' },
+      { src: 'gh', icon: 'issue', title: 'Limite por tenant no gateway', meta: 'api-gateway #61', labels: ['feature'], when: 'há 3 dias' }
+    ]
+    function renderTasks(f) {
+      const list = TASKS.filter((t) => f === 'all' || (f === 'me' ? t.me : t.src === f))
+      document.getElementById('task-list').innerHTML =
+        list
+          .map(
+            (t) => `<button class="row" type="button"><span class="lead-icon">${icon(t.icon)}</span>
+            <span class="rm"><strong>${esc(t.title)}</strong><span>${esc(t.meta)}${t.labels.map((l) => `<span class="label-chip">${l}</span>`).join('')}</span></span>
+            <span class="when">${t.when}</span></button>`
+          )
+          .join('') || '<p class="fineprint" style="padding:40px 24px">Nenhuma tarefa neste filtro.</p>'
+    }
+    document.getElementById('task-seg').addEventListener('click', (e) => {
+      const b = e.target.closest('button')
+      if (!b) return
+      e.currentTarget.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b))
+      renderTasks(b.dataset.f)
+    })
+    renderers.tarefas = () => renderTasks(document.querySelector('#task-seg [aria-pressed="true"]').dataset.f)
+
+    renderers.notificacoes = () => {
+      const items = []
+      PROJECTS.forEach((p) => p.mates.forEach((m) => (ATTENTION.has(m.state) || m.state === 'done') && items.push({ p, m })))
+      items.sort((a, b) => RANK[a.m.state] - RANK[b.m.state])
+      const TITLE = { blocked: 'precisa de permissão', waiting: 'fez uma pergunta', interrupted: 'foi interrompido', done: 'concluiu' }
+      document.getElementById('notif-list').innerHTML = items
+        .map(
+          ({ p, m }) => `<button class="row${ATTENTION.has(m.state) ? ' unread' : ''}" type="button" data-open-mate="${p.id}:${m.id}">
+            ${agChip(m.agent, m.state)}
+            <span class="rm"><strong>${esc(m.id)} ${TITLE[m.state]}</strong><span>${esc(p.id)} · ${esc(m.msg)}</span></span>
+            <span class="when">${esc(m.time)}</span></button>`
+        )
+        .join('')
+    }
+    function syncBell() {
+      document.getElementById('bell-dot').hidden = !PROJECTS.some((p) => p.mates.some((m) => ATTENTION.has(m.state)))
+      const lead = PROJECTS[0].mates[0]
+      document.getElementById('resume-line').textContent = `${STATE_LABEL[lead.state]} · ${lead.msg}`
+    }
+
+    /* ─────────────── Wiring ─────────────── */
     document.addEventListener('click', (e) => {
-      const go = e.target.closest('[data-go]')
-      if (go) location.hash = go.dataset.go
-      const connect = e.target.closest('[data-connect]')
+      const t = e.target
+      if (t.closest('[data-back]')) return pop()
+      const pushBtn = t.closest('[data-push]')
+      if (pushBtn) return push(pushBtn.dataset.push)
+      const reset = t.closest('[data-reset]')
+      if (reset) return jump(reset.dataset.reset)
+      const op = t.closest('[data-open-project]')
+      if (op) return openProject(op.dataset.openProject)
+      const om = t.closest('[data-open-mate]')
+      if (om) return push('sessao', { key: om.dataset.openMate })
+      const connect = t.closest('[data-connect]')
       if (connect) {
-        connect.textContent = 'Conectando…'
-        setTimeout(() => {
-          connect.textContent = 'Conectar'
-          document.getElementById('host-name').textContent = connect.dataset.connect
-          location.hash = 'projetos'
-        }, 700)
+        push('projetos', { host: connect.dataset.connect, route: connect.dataset.route === 'QR' ? 'pareado por QR' : connect.dataset.route })
+        toast(`Conectado a ${connect.dataset.connect}`)
       }
     })
     document.getElementById('signup-form').addEventListener('submit', (e) => {
       e.preventDefault()
       const email = document.getElementById('signup-email').value.trim() || 'voce@exemplo.com'
       document.getElementById('done-email').textContent = `${email} · plano grátis`
-      document.getElementById('signup-form').hidden = true
-      document.getElementById('signup-done').hidden = false
+      push('conta-ok')
     })
-    show()
+    document.addEventListener('keydown', (e) => {
+      if (e.target.closest('input')) return
+      if (stack.at(-1)?.id === 'projetos') {
+        if (e.key === 'ArrowRight') document.getElementById('deck-next').click()
+        if (e.key === 'ArrowLeft') document.getElementById('deck-prev').click()
+      }
+    })
+
+    /* ─────────────── Jump list (notes column) ─────────────── */
+    const HOST = { host: 'MacBook Pro', route: 'mesma rede' }
+    const TEAM = ['equipe', { project: 'dolphin' }]
+    const JUMPS = [
+      ['conta', 'Criar conta', [['conta']]],
+      ['conta-ok', 'Conta criada', [['conta'], ['conta-ok']]],
+      ['inicio', 'Início', [['inicio']]],
+      ['projetos', 'Projetos', [['inicio'], ['projetos', HOST]]],
+      ['equipe', 'Teammates', [['inicio'], ['projetos', HOST], TEAM]],
+      ['chat', 'Chat', [['inicio'], ['projetos', HOST], TEAM, ['sessao', { key: 'dolphin:lead', tab: 'chat' }]]],
+      ['terminal', 'Terminal', [['inicio'], ['projetos', HOST], TEAM, ['sessao', { key: 'dolphin:relay-fix', tab: 'terminal' }]]],
+      ['tarefas', 'Tarefas', [['inicio'], ['tarefas']]],
+      ['notificacoes', 'Notificações', [['inicio'], ['notificacoes']]],
+      ['configuracoes', 'Configurações', [['inicio'], ['configuracoes']]],
+      ['conta-detalhe', 'Conta Dolphin', [['inicio'], ['configuracoes'], ['conta-detalhe']]],
+      ['parear', 'Parear por QR', [['inicio'], ['parear']]]
+    ]
+    const NOTES = {
+      conta: 'Primeira abertura sem conta. O usuário cria a conta grátis com e-mail ou entra numa existente. O QR code continua para quem não quer conta.',
+      'conta-ok': 'Depois do cadastro, o app mostra o único passo que falta: entrar com a mesma conta no desktop.',
+      inicio: 'Com a conta logada nos dois lados, os computadores aparecem sozinhos, com estado ao vivo e o caminho da conexão. Toque num dispositivo para ver os projetos.',
+      projetos: 'A árvore vira um baralho: um card por projeto, com quem precisa de você, quem está rodando e quem terminou. Arraste o card do topo ou toque nele para abrir.',
+      equipe: 'Ao abrir um projeto aparecem os teammates nos estados que existem hoje. Toque num deles para cair no chat ou no terminal.',
+      sessao: 'A sessão abre na visão padrão do agente (Chat UI ou terminal). Dá para responder permissões e perguntas sem sair do celular.',
+      tarefas: 'Tarefas do GitHub e do Linear dos repositórios conectados.',
+      notificacoes: 'Alertas dos agentes, com quem precisa de você primeiro. Tocar leva direto à sessão.',
+      configuracoes: 'A Conta Dolphin entra no topo das configurações. O resto continua como no app atual.',
+      'conta-detalhe': 'Dispositivos da conta e saída. Sair volta para a tela de criar conta.',
+      parear: 'O pareamento por QR continua disponível, com ou sem conta.'
+    }
+    const jumpEl = document.getElementById('jump')
+    jumpEl.innerHTML = JUMPS.map(([k, label], i) => `<button type="button" data-jump="${k}"><b>${String(i + 1).padStart(2, '0')}</b>${label}</button>`).join('')
+    jumpEl.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-jump]')
+      if (b) jump(b.dataset.jump)
+    })
+    function jump(key) {
+      const j = JUMPS.find((x) => x[0] === key)
+      if (!j) return
+      resetTo(j[2])
+      try {
+        history.replaceState(null, '', `#${key}`)
+      } catch {}
+    }
+    function syncChrome() {
+      const top = stack.at(-1)
+      if (!top) return
+      let key = top.id
+      if (key === 'sessao') key = session?.tab === 'terminal' ? 'terminal' : 'chat'
+      jumpEl.querySelectorAll('[data-jump]').forEach((b) => {
+        if (b.dataset.jump === key) b.setAttribute('aria-current', 'page')
+        else b.removeAttribute('aria-current')
+      })
+      document.getElementById('note-text').textContent = NOTES[top.id] || ''
+    }
+
+    hydrateIcons()
+    syncBell()
+    const start = location.hash.slice(1)
+    jump(JUMPS.some((j) => j[0] === start) ? start : 'conta')
+    addEventListener('hashchange', () => {
+      const k = location.hash.slice(1)
+      if (JUMPS.some((j) => j[0] === k)) jump(k)
+    })
   })()
 </script>
