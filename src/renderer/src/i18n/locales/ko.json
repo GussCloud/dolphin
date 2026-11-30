@@ -17915,6 +17915,14 @@
         "cancel": "로그인 취소",
         "systemBrowser": "시스템 브라우저에서 열기",
         "inAppWindow": "Dolphin 창에서 로그인"
+      },
+      "accountDevicePair": {
+        "title": "휴대폰 연결을 허용할까요?",
+        "descriptionWithAccount": "{{value0}}(으)로 로그인한 휴대폰이 Dolphin 앱에서 이 컴퓨터를 보고 제어하려고 합니다.",
+        "description": "Dolphin 계정으로 로그인한 휴대폰이 Dolphin 앱에서 이 컴퓨터를 보고 제어하려고 합니다.",
+        "hint": "방금 휴대폰에서 연결을 요청한 경우에만 허용하세요. 나중에 설정 → 모바일에서 제거할 수 있습니다.",
+        "decline": "거부",
+        "allow": "허용"
       }
     },
     "i18n": {

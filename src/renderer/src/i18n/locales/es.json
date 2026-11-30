@@ -15537,6 +15537,14 @@
         "cancel": "Cancelar inicio de sesión",
         "systemBrowser": "Abrir en el navegador del sistema",
         "inAppWindow": "Iniciar sesión en una ventana de Dolphin"
+      },
+      "accountDevicePair": {
+        "title": "¿Permitir que un teléfono se conecte?",
+        "descriptionWithAccount": "Un teléfono con la sesión de {{value0}} quiere ver y controlar este equipo desde la app Dolphin.",
+        "description": "Un teléfono con la sesión de tu cuenta Dolphin quiere ver y controlar este equipo desde la app Dolphin.",
+        "hint": "Permítelo solo si acabas de pedir la conexión desde tu teléfono. Puedes quitarlo después en Ajustes → Móvil.",
+        "decline": "Rechazar",
+        "allow": "Permitir"
       }
     },
     "i18n": {

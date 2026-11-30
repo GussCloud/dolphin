@@ -3,6 +3,14 @@ import type { MobileRelayStatusDetail } from '../../shared/mobile-relay-status'
 import type { MobilePairingConnectionMode } from '../../shared/mobile-pairing-connection-mode'
 import type { RuntimePairingReach } from '../../shared/runtime-pairing-reach'
 import type { MobileRelayMintFailure } from '../../shared/mobile-relay-mint-failure'
+import {
+  ACCOUNT_DEVICE_ANSWER_CHANNEL,
+  ACCOUNT_DEVICE_LIST_PENDING_CHANNEL,
+  ACCOUNT_DEVICE_PAIR_REQUEST_CHANNEL,
+  ACCOUNT_DEVICE_PAIR_REQUEST_CLOSED_CHANNEL,
+  type AccountPairRequestAnswer,
+  type AccountPairRequestPrompt
+} from '../../shared/account-device-pairing'
 import type { PreloadApi } from '../api-types'
 
 export const mobileApi = {
@@ -92,5 +100,25 @@ export const mobileApi = {
     const listener = () => callback()
     ipcRenderer.on('mobile:unpairedDeviceAuthFailure', listener)
     return () => ipcRenderer.removeListener('mobile:unpairedDeviceAuthFailure', listener)
-  }
+  },
+
+  onAccountPairRequest: (callback: (prompt: AccountPairRequestPrompt) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, prompt: AccountPairRequestPrompt) =>
+      callback(prompt)
+    ipcRenderer.on(ACCOUNT_DEVICE_PAIR_REQUEST_CHANNEL, listener)
+    return () => ipcRenderer.removeListener(ACCOUNT_DEVICE_PAIR_REQUEST_CHANNEL, listener)
+  },
+
+  onAccountPairRequestClosed: (callback: (args: { requestId: string }) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, args: { requestId: string }) =>
+      callback(args)
+    ipcRenderer.on(ACCOUNT_DEVICE_PAIR_REQUEST_CLOSED_CHANNEL, listener)
+    return () => ipcRenderer.removeListener(ACCOUNT_DEVICE_PAIR_REQUEST_CLOSED_CHANNEL, listener)
+  },
+
+  answerAccountPairRequest: (answer: AccountPairRequestAnswer): Promise<boolean> =>
+    ipcRenderer.invoke(ACCOUNT_DEVICE_ANSWER_CHANNEL, answer),
+
+  listPendingAccountPairRequests: (): Promise<AccountPairRequestPrompt[]> =>
+    ipcRenderer.invoke(ACCOUNT_DEVICE_LIST_PENDING_CHANNEL)
 } satisfies PreloadApi['mobile']

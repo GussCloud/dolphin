@@ -17915,6 +17915,14 @@
         "cancel": "サインインをキャンセル",
         "systemBrowser": "システムのブラウザーで開く",
         "inAppWindow": "Dolphin のウィンドウでサインイン"
+      },
+      "accountDevicePair": {
+        "title": "スマートフォンの接続を許可しますか？",
+        "descriptionWithAccount": "{{value0}} でサインインしているスマートフォンが、Dolphin アプリからこのコンピューターを表示・操作しようとしています。",
+        "description": "Dolphin アカウントでサインインしているスマートフォンが、Dolphin アプリからこのコンピューターを表示・操作しようとしています。",
+        "hint": "スマートフォンから接続を求めたばかりの場合のみ許可してください。あとで 設定 → モバイル から削除できます。",
+        "decline": "拒否",
+        "allow": "許可"
       }
     },
     "i18n": {
