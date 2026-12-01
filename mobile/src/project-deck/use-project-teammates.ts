@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getCachedWorktrees, setCachedWorktrees } from '../cache/worktree-cache'
 import { loadDefaultSessionView } from '../storage/session-view-preferences'
+import { loadHosts } from '../transport/host-store'
 import { useHostClient } from '../transport/host-client-hooks'
 import { worktreeCatalogRead } from '../worktree/worktree-catalog-operations'
 import { WORKTREE_PS_FULL_LIMIT } from '../worktree/worktree-catalog-snapshot-client'
@@ -16,6 +17,7 @@ export type ProjectTeammatesState = {
   loaded: boolean
   now: number
   defaultView: 'chat' | 'terminal'
+  hostName: string
 }
 
 /** One project's teammates on a host, read from the host's own catalog while the screen is focused. */
@@ -30,6 +32,19 @@ export function useProjectTeammates(
   const [now, setNow] = useState(() => Date.now())
   const [focused, setFocused] = useState(false)
   const [defaultView, setDefaultView] = useState<'chat' | 'terminal'>('terminal')
+
+  const [hostName, setHostName] = useState('')
+  useEffect(() => {
+    let stale = false
+    void loadHosts().then((hosts) => {
+      if (!stale) {
+        setHostName(hosts.find((host) => host.id === hostId)?.name ?? '')
+      }
+    })
+    return () => {
+      stale = true
+    }
+  }, [hostId])
 
   useEffect(() => {
     void loadDefaultSessionView().then((view) =>
@@ -82,7 +97,7 @@ export function useProjectTeammates(
         : null,
     [now, projectKey, worktrees]
   )
-  return { card, loaded: worktrees !== null, now, defaultView, client }
+  return { card, loaded: worktrees !== null, now, defaultView, hostName, client }
 }
 
 function cachedWorktreeRows(hostId: string): Worktree[] | null {

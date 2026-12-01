@@ -6,6 +6,7 @@ import { MobileRepoIcon } from '../components/MobileRepoIcon'
 import { projectDeckCatalog } from '../i18n/catalogs/project-deck'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { formatAgentTypeLabel } from '../../../src/shared/agent-type-label'
 import { agentStateLabel, formatTimeAgo } from '../worktree/agent-row-display'
 import { isAttentionState, type ProjectCard } from './project-deck-model'
 
@@ -20,10 +21,12 @@ export function ProjectDeckCard(props: {
   card: ProjectCard
   color: string
   repoIcon: MobileRenderableRepoIcon | null
+  hostName: string
   now: number
 }) {
   const t = useMobileTranslation(projectDeckCatalog)
   const { card } = props
+  const faces = card.agents.flatMap((agent) => [agent, ...agent.team]).slice(0, 5)
   return (
     <View style={styles.card}>
       <View style={styles.head}>
@@ -34,13 +37,18 @@ export function ProjectDeckCard(props: {
           <Text style={styles.name} numberOfLines={1}>
             {card.repo}
           </Text>
-          <Text style={styles.sub} numberOfLines={1}>
-            {t('workspaces', { count: card.worktrees.length })}
-          </Text>
+          {props.hostName ? (
+            <Text style={styles.sub} numberOfLines={1}>
+              {props.hostName}
+            </Text>
+          ) : null}
         </View>
+        <Text style={styles.countChip} numberOfLines={1}>
+          {t('workspaces', { count: card.worktrees.length })}
+        </Text>
       </View>
       <View style={styles.tally}>
-        <Stat value={card.needYou} label={t('needYou')} color={AGENT_COLORS.attention} />
+        <Stat value={card.needYou} label={t('statNeedYou')} color={AGENT_COLORS.attention} />
         <Stat value={card.running} label={t('running')} color={AGENT_COLORS.running} />
         <Stat value={card.finished} label={t('finished')} color={AGENT_COLORS.finished} />
       </View>
@@ -57,10 +65,10 @@ export function ProjectDeckCard(props: {
               <View style={styles.ind}>
                 <AgentStateDot state={mate.state} />
               </View>
-              {mate.agentType ? <MobileAgentIcon agentId={mate.agentType} size={13} /> : null}
               <View style={styles.rowMain}>
                 <Text style={styles.rowName} numberOfLines={1}>
                   {mate.name}
+                  {mate.agentType ? ` · ${formatAgentTypeLabel(mate.agentType)}` : ''}
                   {mate.team.length > 0 ? (
                     <Text style={styles.rowTeam}>
                       {' '}
@@ -83,6 +91,13 @@ export function ProjectDeckCard(props: {
         </View>
       )}
       <View style={styles.foot}>
+        <View style={styles.faces}>
+          {faces.map((row, index) => (
+            <View key={row.key} style={[styles.face, index > 0 && styles.faceStacked]}>
+              {row.agentType ? <MobileAgentIcon agentId={row.agentType} size={12} /> : null}
+            </View>
+          ))}
+        </View>
         <Text style={styles.ago}>
           {card.lastActivityAt > 0 ? formatTimeAgo(card.lastActivityAt, props.now) : ''}
         </Text>
@@ -122,6 +137,15 @@ const styles = StyleSheet.create({
   title: { flex: 1, minWidth: 0 },
   name: { color: colors.textPrimary, fontSize: 18, fontWeight: '700' },
   sub: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
+  countChip: {
+    color: colors.textSecondary,
+    fontSize: 11,
+    backgroundColor: colors.bgRaised,
+    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    fontVariant: ['tabular-nums']
+  },
   tally: { flexDirection: 'row', gap: spacing.sm },
   stat: {
     flex: 1,
@@ -173,10 +197,21 @@ const styles = StyleSheet.create({
   foot: {
     marginTop: 'auto',
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between'
+    alignItems: 'center'
   },
-  ago: { color: colors.textMuted, fontSize: 12 },
+  faces: { flexDirection: 'row' },
+  face: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    backgroundColor: colors.bgRaised,
+    borderWidth: 2,
+    borderColor: colors.bgPanel,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  faceStacked: { marginLeft: -6 },
+  ago: { color: colors.textMuted, fontSize: 12, marginLeft: spacing.sm, marginRight: 'auto' },
   open: {
     minHeight: 36,
     borderRadius: radii.button + 3,

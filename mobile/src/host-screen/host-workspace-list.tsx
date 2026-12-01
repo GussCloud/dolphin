@@ -123,6 +123,12 @@ export function HostWorkspaceList({ controller }: { controller: HostScreenContro
       {sections.length > 0 && !embedded && !isWideLayout && !state.showSearch ? (
         <HostProjectDeck
           worktrees={deckWorktrees}
+          unfilteredWorktrees={displayWorktrees}
+          hostName={state.hostName}
+          hideSleeping={state.filters.hideSleeping}
+          repoFilterCount={state.filters.filterRepoIds.size}
+          onToggleHideSleeping={settings.toggleHideSleeping}
+          onOpenRepoFilter={() => state.setShowFilterModal(true)}
           now={now}
           bottomInset={insets.bottom}
           refreshing={catalog.refreshing}

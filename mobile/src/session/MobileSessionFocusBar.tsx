@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router'
 import { MessageSquare, SquareTerminal } from 'lucide-react-native'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { MobileAgentIcon } from '../components/MobileAgentIcon'
+import { AgentStateDot } from '../components/AgentStateDot'
 import { projectDeckCatalog } from '../i18n/catalogs/project-deck'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useRouteHandoff } from '../navigation/route-handoff'
@@ -13,10 +13,9 @@ import {
   resolveMobileSessionFocusTabs
 } from './mobile-session-focus-team'
 import type { MobileSessionTab } from './mobile-session-route-types'
-import {
-  getMobileSessionTabTitle,
-  resolveMobileTerminalTabAgentId
-} from './mobile-terminal-tab-agent'
+import { getMobileSessionTabTitle } from './mobile-terminal-tab-agent'
+import { notificationPaneTab } from './notification-pane-tab'
+import { agentDotState, type AgentDotState } from '../worktree/agent-row-display'
 
 export type MobileSessionFocusProps = {
   visibleTabs: MobileSessionTab[]
@@ -50,6 +49,10 @@ export function MobileSessionFocusBar(props: MobileSessionFocusProps & { team: s
       props.toggleTabChatView(active.id)
     }
   }
+  const lead = notificationPaneTab(props.visibleTabs, props.team[0] ?? '')
+  // Why: the dots decay stale states like the sidebar; tabs change with each status update.
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => setNow(Date.now()), [props.visibleTabs])
   return (
     <View style={styles.bar} testID="session-focus-bar">
       <View style={styles.head}>
@@ -57,74 +60,87 @@ export function MobileSessionFocusBar(props: MobileSessionFocusProps & { team: s
           {t('focusedView')}
         </Text>
         <Pressable
-          style={({ pressed }) => [styles.allTabs, pressed && styles.pressed]}
           onPress={() => router.setParams({ focus: '', team: '' })}
           accessibilityRole="button"
+          hitSlop={8}
           testID="session-focus-all-tabs"
         >
           <Text style={styles.allTabsText}>{t('allTabs')}</Text>
         </Pressable>
       </View>
-      <View style={styles.row}>
-        {tabs.length > 1 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.pills}
-            contentContainerStyle={styles.pillsContent}
-            keyboardShouldPersistTaps="handled"
-          >
-            {tabs.map((tab) => {
-              const selected = tab.id === props.activeSessionTabId
-              const agentId =
-                tab.type === 'agent-session'
-                  ? tab.agent
-                  : tab.type === 'terminal'
-                    ? resolveMobileTerminalTabAgentId(tab)
-                    : null
-              return (
-                <Pressable
-                  key={tab.id}
-                  style={[styles.pill, selected && styles.pillActive]}
-                  onPress={() => props.switchSessionTab(tab)}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected }}
-                  testID={`session-focus-pill-${tab.id}`}
+      {tabs.length > 1 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.pillsContent}
+          keyboardShouldPersistTaps="handled"
+          accessibilityRole="tablist"
+        >
+          {tabs.map((tab) => {
+            const selected = tab.id === props.activeSessionTabId
+            const state = tabAgentState(tab, now)
+            return (
+              <Pressable
+                key={tab.id}
+                style={({ pressed }) => [
+                  styles.pill,
+                  selected && styles.pillActive,
+                  pressed && styles.pressed
+                ]}
+                onPress={() => props.switchSessionTab(tab)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                testID={`session-focus-pill-${tab.id}`}
+              >
+                {state ? <AgentStateDot state={state} /> : null}
+                <Text
+                  style={[styles.pillText, selected && styles.pillTextActive]}
+                  numberOfLines={1}
                 >
-                  {agentId ? <MobileAgentIcon agentId={agentId} size={12} /> : null}
-                  <Text
-                    style={[styles.pillText, selected && styles.pillTextActive]}
-                    numberOfLines={1}
-                  >
-                    {getMobileSessionTabTitle(tab)}
-                  </Text>
-                </Pressable>
-              )
-            })}
-          </ScrollView>
-        ) : (
-          <View style={styles.pills} />
-        )}
-        {canChat ? (
-          <View style={styles.segment} accessibilityRole="tablist">
-            <Segment
-              selected={isChat}
-              label={t('chat')}
-              icon={MessageSquare}
-              onPress={() => setView(true)}
-              testID="session-focus-chat"
-            />
-            <Segment
-              selected={!isChat}
-              label={t('terminal')}
-              icon={SquareTerminal}
-              onPress={() => setView(false)}
-              testID="session-focus-terminal"
-            />
-          </View>
-        ) : null}
-      </View>
+                  {getMobileSessionTabTitle(tab)}
+                </Text>
+                {tab === lead ? <Text style={styles.leadTag}>{t('lead')}</Text> : null}
+              </Pressable>
+            )
+          })}
+        </ScrollView>
+      ) : null}
+      {canChat ? (
+        <View style={styles.segment} accessibilityRole="tablist">
+          <Segment
+            selected={isChat}
+            label={t('chat')}
+            icon={MessageSquare}
+            onPress={() => setView(true)}
+            testID="session-focus-chat"
+          />
+          <Segment
+            selected={!isChat}
+            label={t('terminal')}
+            icon={SquareTerminal}
+            onPress={() => setView(false)}
+            testID="session-focus-terminal"
+          />
+        </View>
+      ) : null}
     </View>
+  )
+}
+
+/** The pill's state dot: the same reading of a pane's agent status the sidebar uses. */
+function tabAgentState(tab: MobileSessionTab, now: number): AgentDotState | null {
+  const status = tab.type === 'terminal' ? tab.agentStatus : null
+  if (!status) {
+    return null
+  }
+  return agentDotState(
+    {
+      state: status.state,
+      workingMode: status.workingMode,
+      interrupted: status.interrupted === true,
+      updatedAt: status.updatedAt
+    },
+    now
   )
 }
 
@@ -144,7 +160,7 @@ function Segment(props: {
       accessibilityState={{ selected: props.selected }}
       testID={props.testID}
     >
-      <Icon size={12} color={props.selected ? colors.textPrimary : colors.textMuted} />
+      <Icon size={14} color={props.selected ? colors.textPrimary : colors.textMuted} />
       <Text style={[styles.segmentText, props.selected && styles.segmentTextActive]}>
         {props.label}
       </Text>
@@ -153,52 +169,52 @@ function Segment(props: {
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
-    gap: 6,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle
+  bar: { paddingBottom: spacing.sm, gap: spacing.sm },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xl
   },
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  headLabel: { flex: 1, color: colors.textMuted, fontSize: 11, fontWeight: '600' },
-  allTabs: { paddingHorizontal: spacing.sm, minHeight: 28, justifyContent: 'center' },
-  allTabsText: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
-  pressed: { opacity: 0.6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  pills: { flex: 1 },
-  pillsContent: { gap: 6 },
+  headLabel: { flexShrink: 1, color: colors.textMuted, fontSize: 11 },
+  allTabsText: { color: colors.textSecondary, fontSize: 11, textDecorationLine: 'underline' },
+  pressed: { transform: [{ scale: 0.96 }] },
+  pillsContent: { gap: 6, paddingHorizontal: spacing.lg },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    minHeight: 30,
+    gap: 6,
     paddingHorizontal: 10,
-    borderRadius: 15,
+    paddingVertical: 6,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    maxWidth: 160
+    borderColor: colors.borderSubtle
   },
   pillActive: { backgroundColor: colors.bgRaised, borderColor: colors.textMuted },
-  pillText: { color: colors.textSecondary, fontSize: 12, flexShrink: 1 },
-  pillTextActive: { color: colors.textPrimary, fontWeight: '600' },
+  pillText: { color: colors.textSecondary, fontSize: 12, maxWidth: 140 },
+  pillTextActive: { color: colors.textPrimary },
+  leadTag: { color: colors.textMuted, fontSize: 10 },
   segment: {
     flexDirection: 'row',
-    padding: 2,
-    borderRadius: 9,
+    gap: 2,
+    marginHorizontal: spacing.lg,
+    padding: 3,
+    borderRadius: 10,
     backgroundColor: colors.bgPanel,
     borderWidth: 1,
     borderColor: colors.borderSubtle
   },
   segmentItem: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    minHeight: 28,
-    paddingHorizontal: 10,
+    justifyContent: 'center',
+    gap: 6,
+    height: 32,
     borderRadius: 7
   },
   segmentItemActive: { backgroundColor: colors.bgRaised },
-  segmentText: { color: colors.textMuted, fontSize: 12 },
-  segmentTextActive: { color: colors.textPrimary, fontWeight: '600' }
+  segmentText: { color: colors.textMuted, fontSize: 13, fontWeight: '500' },
+  segmentTextActive: { color: colors.textPrimary }
 })

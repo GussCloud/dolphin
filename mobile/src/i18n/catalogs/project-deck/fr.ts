@@ -26,5 +26,19 @@ export const projectDeckFr: MobileLocaleMessages<typeof projectDeckEn> = {
   focusedView: 'Vue centrée sur cet agent',
   allTabs: 'Voir tous les onglets',
   chat: 'Chat',
-  terminal: 'Terminal'
+  terminal: 'Terminal',
+  statNeedYou: 'Vous attendent',
+  summaryNeedYou: 'vous attendent',
+  summaryRunning: 'en cours',
+  summaryFinished: 'terminés',
+  agentsCount: { one: '{count} agent', other: '{count} agents' },
+  teammatesInTeam: { one: '{count} coéquipier en équipe', other: '{count} coéquipiers en équipe' },
+  filterHideSleeping: 'Masquer en veille',
+  filterReposAll: 'Dépôts : tous',
+  filterReposCount: { one: 'Dépôts : {count}', other: 'Dépôts : {count}' },
+  filterSameAsList: 'Mêmes filtres que la liste',
+  filterHiddenProjects: {
+    one: '{count} projet masqué par les filtres',
+    other: '{count} projets masqués par les filtres'
+  }
 }

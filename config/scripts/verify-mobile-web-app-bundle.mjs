@@ -85,9 +85,9 @@ export const MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP = [
   ['./h/[hostId]/review/[worktreeId].tsx', 56],
   ['./h/[hostId]/session/[worktreeId].tsx', 68],
   ['./h/[hostId]/source-control/[worktreeId].tsx', 73],
-  ['./h/[hostId]/tasks.tsx', 80],
-  ['./h/[hostId]/web.tsx', 81],
-  ['./h/_layout.tsx', 83]
+  ['./h/[hostId]/tasks.tsx', 81],
+  ['./h/[hostId]/web.tsx', 82],
+  ['./h/_layout.tsx', 84]
 ]
 
 const sweptScripts = MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP.map(([, scripts]) => scripts)

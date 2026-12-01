@@ -35,14 +35,14 @@ export function ProjectAgentBlock(
         >
           <Chevron size={14} color={colors.textMuted} />
           <Text style={styles.teamLabel}>{t('teamToggle', { count: agent.team.length })}</Text>
-          {teamNeedYou > 0 ? (
-            <Text style={styles.teamNeed}>{t('teamNeedYou', { count: teamNeedYou })}</Text>
-          ) : null}
           <View style={styles.teamDots}>
-            {agent.team.slice(0, 6).map((row) => (
+            {agent.team.map((row) => (
               <AgentStateDot key={row.key} state={row.state} />
             ))}
           </View>
+          {teamNeedYou > 0 ? (
+            <Text style={styles.teamNeed}>{t('teamNeedYou', { count: teamNeedYou })}</Text>
+          ) : null}
         </Pressable>
       ) : null}
       {props.expanded
@@ -93,11 +93,10 @@ function AgentRow(props: RowProps & { row: ProjectAgentRow; lead?: boolean; nest
           <Text style={[styles.state, attention && styles.stateAttention]}>
             {agentStateLabel(row.state)}
           </Text>
-          {props.nested ? null : (
-            <Text style={styles.branch} numberOfLines={1}>
-              {row.worktree.branch}
-            </Text>
-          )}
+          <Text style={styles.state}>·</Text>
+          <Text style={styles.branch} numberOfLines={1}>
+            {row.worktree.branch}
+          </Text>
           <View style={styles.opens}>
             <ViewIcon size={11} color={colors.textMuted} />
             <Text style={styles.opensText}>
@@ -180,6 +179,6 @@ const styles = StyleSheet.create({
     paddingRight: spacing.xl
   },
   teamLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
-  teamNeed: { color: colors.statusRed, fontSize: 12 },
-  teamDots: { marginLeft: 'auto', flexDirection: 'row', gap: 4 }
+  teamNeed: { marginLeft: 'auto', color: colors.statusRed, fontSize: 12 },
+  teamDots: { flexDirection: 'row', gap: 4 }
 })

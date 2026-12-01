@@ -5,15 +5,23 @@ import { FAB_SIZE } from '../components/NewWorkspaceFab'
 import { colors, spacing } from '../theme/mobile-theme'
 import { repoColor } from '../worktree/repo-color'
 import type { Worktree } from '../worktree/workspace-list-types'
-import { buildProjectCards, type ProjectCard } from './project-deck-model'
+import { buildProjectCards, projectKeyOf, type ProjectCard } from './project-deck-model'
 import { ProjectDeck } from './ProjectDeck'
 import { ProjectDeckCard } from './ProjectDeckCard'
+import { ProjectDeckFilters } from './ProjectDeckFilters'
 
 const CARD_HEIGHT = 440
 
 /** The phone's host screen: projects as a deck instead of the grouped workspace tree. */
 export function HostProjectDeck(props: {
+  /** Already filtered by the list's filters; `unfilteredWorktrees` only counts what they hide. */
   worktrees: Worktree[]
+  unfilteredWorktrees: Worktree[]
+  hostName: string
+  hideSleeping: boolean
+  repoFilterCount: number
+  onToggleHideSleeping: () => void
+  onOpenRepoFilter: () => void
   now: number
   bottomInset: number
   refreshing: boolean
@@ -26,6 +34,11 @@ export function HostProjectDeck(props: {
     () => buildProjectCards(props.worktrees, props.now),
     [props.worktrees, props.now]
   )
+  const hiddenProjectCount = useMemo(() => {
+    const shown = new Set(cards.map((card) => card.key))
+    const all = new Set(props.unfilteredWorktrees.filter((w) => !w.isArchived).map(projectKeyOf))
+    return [...all].filter((key) => !shown.has(key)).length
+  }, [cards, props.unfilteredWorktrees])
   return (
     <ScrollView
       contentContainerStyle={{ paddingBottom: FAB_SIZE + spacing.xl + props.bottomInset }}
@@ -39,6 +52,13 @@ export function HostProjectDeck(props: {
       }
       style={styles.scroll}
     >
+      <ProjectDeckFilters
+        hideSleeping={props.hideSleeping}
+        repoFilterCount={props.repoFilterCount}
+        hiddenProjectCount={hiddenProjectCount}
+        onToggleHideSleeping={props.onToggleHideSleeping}
+        onOpenRepoFilter={props.onOpenRepoFilter}
+      />
       <ProjectDeck
         items={cards}
         height={CARD_HEIGHT}
@@ -48,6 +68,7 @@ export function HostProjectDeck(props: {
             card={card}
             color={props.repoColors.get(card.repo) ?? repoColor(card.repo)}
             repoIcon={props.repoIcons.get(card.repo) ?? null}
+            hostName={props.hostName}
             now={props.now}
           />
         )}

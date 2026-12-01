@@ -7,7 +7,9 @@ import { worktreeActivate } from '../host-screen/host-screen-operations'
 import { projectDeckCatalog } from '../i18n/catalogs/project-deck'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { mobileSessionPath } from '../session/mobile-session-route'
+import { MobileRepoIcon } from '../components/MobileRepoIcon'
 import { colors, spacing } from '../theme/mobile-theme'
+import { repoColor } from '../worktree/repo-color'
 import { ProjectAgentBlock } from './ProjectAgentRows'
 import { agentTeamPaneKeys, type ProjectAgent, type ProjectAgentRow } from './project-deck-model'
 import { useProjectTeammates } from './use-project-teammates'
@@ -16,7 +18,7 @@ import { useProjectTeammates } from './use-project-teammates'
 export function ProjectTeammatesScreen(props: { hostId: string; projectKey: string }) {
   const t = useMobileTranslation(projectDeckCatalog)
   const router = useRouter()
-  const { card, loaded, now, defaultView, client } = useProjectTeammates(
+  const { card, loaded, now, defaultView, hostName, client } = useProjectTeammates(
     props.hostId,
     props.projectKey
   )
@@ -67,24 +69,42 @@ export function ProjectTeammatesScreen(props: { hostId: string; projectKey: stri
           <ChevronLeft size={20} color={colors.textSecondary} />
         </Pressable>
         <View style={styles.titleWrap}>
-          <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
-            {card?.repo ?? ''}
+          <Text style={styles.hostTitle} numberOfLines={1}>
+            {hostName}
           </Text>
-          {card ? (
-            <Text style={styles.subtitle} numberOfLines={1}>
-              {t('workspaces', { count: card.worktrees.length })}
-            </Text>
-          ) : null}
         </View>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         {!loaded ? <Text style={styles.empty}>{t('loading')}</Text> : null}
         {loaded && !card ? <Text style={styles.empty}>{t('projectGone')}</Text> : null}
         {card ? (
+          <View style={styles.head}>
+            <View style={styles.repoIcon}>
+              <MobileRepoIcon repoIcon={null} size={22} color={repoColor(card.repo)} />
+            </View>
+            <View style={styles.titleWrap}>
+              <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
+                {card.repo}
+              </Text>
+              <Text style={styles.subtitle} numberOfLines={1}>
+                {[
+                  t('agentsCount', { count: card.agents.length }),
+                  card.teammateCount > 0
+                    ? t('teammatesInTeam', { count: card.teammateCount })
+                    : null,
+                  t('workspaces', { count: card.worktrees.length })
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+        {card ? (
           <View style={styles.summary}>
-            <Chip color={colors.statusRed} value={card.needYou} label={t('needYou')} />
-            <Chip color={colors.agentWorking} value={card.running} label={t('running')} />
-            <Chip color={colors.agentDone} value={card.finished} label={t('finished')} />
+            <Chip color={colors.statusRed} value={card.needYou} label={t('summaryNeedYou')} />
+            <Chip color={colors.agentWorking} value={card.running} label={t('summaryRunning')} />
+            <Chip color={colors.agentDone} value={card.finished} label={t('summaryFinished')} />
           </View>
         ) : null}
         {card && card.agents.length === 0 ? (
@@ -93,12 +113,6 @@ export function ProjectTeammatesScreen(props: { hostId: string; projectKey: stri
         {card && card.agents.length > 0 ? (
           <Text style={styles.group}>
             {t('agentsLabel')} <Text style={styles.groupCount}>{card.agents.length}</Text>
-            {card.teammateCount > 0 ? (
-              <Text style={styles.groupCount}>
-                {' · '}
-                {t('teammatesCount', { count: card.teammateCount })}
-              </Text>
-            ) : null}
           </Text>
         ) : null}
         {card?.agents.map((agent) => (
@@ -138,8 +152,25 @@ const styles = StyleSheet.create({
   },
   back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   titleWrap: { flex: 1, minWidth: 0 },
-  title: { color: colors.textPrimary, fontSize: 18, fontWeight: '700' },
-  subtitle: { color: colors.textSecondary, fontSize: 12 },
+  hostTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md
+  },
+  repoIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 13,
+    backgroundColor: colors.bgRaised,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  title: { color: colors.textPrimary, fontSize: 20, fontWeight: '700' },
+  subtitle: { color: colors.textSecondary, fontSize: 12, marginTop: 1 },
   content: { paddingBottom: spacing.xl * 3 },
   empty: { color: colors.textMuted, fontSize: 13, padding: spacing.xl },
   summary: {

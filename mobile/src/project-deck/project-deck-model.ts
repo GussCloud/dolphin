@@ -104,6 +104,11 @@ function teamOf(root: RuntimeWorktreeAgentRow, children: Map<string, RuntimeWork
   return team
 }
 
+/** The card a workspace belongs to: its repository, or the folder itself for folder workspaces. */
+export function projectKeyOf(worktree: Worktree): string {
+  return worktree.repoId || `repo:${worktree.repo}`
+}
+
 /**
  * One card per repository (folder workspaces count as their own project), most recently active
  * first. Top-level panes are the project's agents; panes a lead spawned are its teammates and stay
@@ -115,7 +120,7 @@ export function buildProjectCards(worktrees: Worktree[], now: number): ProjectCa
     if (worktree.isArchived) {
       continue
     }
-    const key = worktree.repoId || `repo:${worktree.repo}`
+    const key = projectKeyOf(worktree)
     const card =
       byRepo.get(key) ??
       ({

@@ -25,5 +25,19 @@ export const projectDeckEn = {
   focusedView: 'Focused on this agent',
   allTabs: 'Show all tabs',
   chat: 'Chat',
-  terminal: 'Terminal'
+  terminal: 'Terminal',
+  statNeedYou: 'Need you',
+  summaryNeedYou: 'need you',
+  summaryRunning: 'running',
+  summaryFinished: 'finished',
+  agentsCount: { one: '{count} agent', other: '{count} agents' },
+  teammatesInTeam: { one: '{count} teammate in a team', other: '{count} teammates in teams' },
+  filterHideSleeping: 'Hide sleeping',
+  filterReposAll: 'Repositories: all',
+  filterReposCount: { one: 'Repositories: {count}', other: 'Repositories: {count}' },
+  filterSameAsList: 'Same filters as the list',
+  filterHiddenProjects: {
+    one: '{count} project hidden by filters',
+    other: '{count} projects hidden by filters'
+  }
 } as const satisfies MobileCatalogSource

@@ -26,5 +26,16 @@ export const projectDeckZh: MobileLocaleMessages<typeof projectDeckEn> = {
   focusedView: '专注于此智能体',
   allTabs: '显示所有标签页',
   chat: '聊天',
-  terminal: '终端'
+  terminal: '终端',
+  statNeedYou: '需要你',
+  summaryNeedYou: '需要你',
+  summaryRunning: '运行中',
+  summaryFinished: '已完成',
+  agentsCount: { one: '{count} 个代理', other: '{count} 个代理' },
+  teammatesInTeam: { one: '团队中 {count} 名队友', other: '团队中 {count} 名队友' },
+  filterHideSleeping: '隐藏休眠的',
+  filterReposAll: '仓库：全部',
+  filterReposCount: { one: '仓库：{count}', other: '仓库：{count}' },
+  filterSameAsList: '与列表相同的筛选',
+  filterHiddenProjects: { one: '{count} 个项目被筛选隐藏', other: '{count} 个项目被筛选隐藏' }
 }

@@ -18,7 +18,7 @@ vi.mock('lucide-react-native', () => ({
   MessageSquare: 'MessageSquare',
   SquareTerminal: 'SquareTerminal'
 }))
-vi.mock('../components/MobileAgentIcon', () => ({ MobileAgentIcon: 'MobileAgentIcon' }))
+vi.mock('../components/AgentStateDot', () => ({ AgentStateDot: 'AgentStateDot' }))
 vi.mock('expo-router', () => ({
   useLocalSearchParams: () => route.params,
   useRouter: () => ({ setParams: route.setParams })
@@ -139,5 +139,32 @@ describe('MobileSessionFocusBar', () => {
     const { find } = render()
     act(() => find('session-focus-all-tabs')[0]!.props.onPress())
     expect(route.setParams).toHaveBeenCalledWith({ focus: '', team: '' })
+  })
+
+  it('marks the lead and shows each teammate state', () => {
+    const now = Date.now()
+    const working = {
+      ...terminal('lead', 'tab-a', LEAD, 'lead'),
+      agentStatus: { state: 'working', updatedAt: now, stateStartedAt: now }
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the pill reads only state, workingMode, interrupted and updatedAt off agentStatus.
+    const visibleTabs = [working, tabs[1]!, tabs[2]!] as MobileSessionTab[]
+    const { find } = render({ visibleTabs })
+    const lead = find('session-focus-pill-lead')[0]!
+    const texts = lead.findAll((node) => String(node.type) === 'Text').map((n) => n.props.children)
+    expect(texts).toEqual(['lead', 'lead'])
+    expect(lead.findAll((node) => String(node.type) === 'AgentStateDot')[0]!.props.state).toBe(
+      'working'
+    )
+    const mate = find('session-focus-pill-mate')[0]!
+    expect(
+      mate.findAll((node) => String(node.type) === 'Text').map((n) => n.props.children)
+    ).toEqual(['reviewer'])
+  })
+
+  it('shows no pills for an agent without a team', () => {
+    const { find } = render({ team: [`tab-a:${LEAD}`] })
+    expect(find('session-focus-pill-lead')).toHaveLength(0)
+    expect(find('session-focus-chat')).toHaveLength(1)
   })
 })

@@ -25,6 +25,7 @@ vi.mock('lucide-react-native', () => ({
 }))
 vi.mock('../components/AgentStateDot', () => ({ AgentStateDot: 'AgentStateDot' }))
 vi.mock('../components/MobileAgentIcon', () => ({ MobileAgentIcon: 'MobileAgentIcon' }))
+vi.mock('../components/MobileRepoIcon', () => ({ MobileRepoIcon: 'MobileRepoIcon' }))
 vi.mock('../host-screen/host-screen-operations', () => ({
   worktreeActivate: { request: harness.activate }
 }))
@@ -101,6 +102,7 @@ vi.mock('./use-project-teammates', () => ({
     loaded: true,
     now: Date.now(),
     defaultView: 'chat',
+    hostName: 'MacBook Pro',
     client: { id: 'client' }
   })
 }))
@@ -126,6 +128,18 @@ const byTestId = (tree: ReactTestRenderer, id: string) =>
   tree.root.findAll((node) => node.props.testID === id && typeof node.type === 'string')
 
 describe('ProjectTeammatesScreen', () => {
+  it('heads the screen with the host, then the project and its agent and teammate counts', () => {
+    const tree = render()
+    const texts = tree.root
+      .findAll((node) => String(node.type) === 'Text')
+      .map((node) => [node.props.children].flat().join(''))
+    expect(texts.slice(0, 3)).toEqual([
+      'MacBook Pro',
+      'dolphin',
+      '2 agents · 2 teammates in teams · 1 workspace'
+    ])
+  })
+
   it('lists agents and keeps their teammates folded under the lead until asked', () => {
     const tree = render()
     expect(byTestId(tree, 'agent-tab-1:leaf-1')).toHaveLength(1)

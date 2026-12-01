@@ -26,5 +26,19 @@ export const projectDeckKo: MobileLocaleMessages<typeof projectDeckEn> = {
   focusedView: '이 에이전트만 보기',
   allTabs: '모든 탭 보기',
   chat: '채팅',
-  terminal: '터미널'
+  terminal: '터미널',
+  statNeedYou: '확인 필요',
+  summaryNeedYou: '확인 필요',
+  summaryRunning: '실행 중',
+  summaryFinished: '완료',
+  agentsCount: { one: '에이전트 {count}개', other: '에이전트 {count}개' },
+  teammatesInTeam: { one: '팀 내 팀원 {count}명', other: '팀 내 팀원 {count}명' },
+  filterHideSleeping: '절전 중 숨기기',
+  filterReposAll: '저장소: 전체',
+  filterReposCount: { one: '저장소: {count}', other: '저장소: {count}' },
+  filterSameAsList: '목록과 같은 필터',
+  filterHiddenProjects: {
+    one: '필터로 숨겨진 프로젝트 {count}개',
+    other: '필터로 숨겨진 프로젝트 {count}개'
+  }
 }

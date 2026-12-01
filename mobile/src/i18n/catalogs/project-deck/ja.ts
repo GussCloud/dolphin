@@ -29,5 +29,19 @@ export const projectDeckJa: MobileLocaleMessages<typeof projectDeckEn> = {
   focusedView: 'このエージェントに集中',
   allTabs: 'すべてのタブを表示',
   chat: 'チャット',
-  terminal: 'ターミナル'
+  terminal: 'ターミナル',
+  statNeedYou: '要対応',
+  summaryNeedYou: '要対応',
+  summaryRunning: '実行中',
+  summaryFinished: '完了',
+  agentsCount: { one: '{count} 個のエージェント', other: '{count} 個のエージェント' },
+  teammatesInTeam: { one: 'チーム内のメンバー {count} 人', other: 'チーム内のメンバー {count} 人' },
+  filterHideSleeping: 'スリープ中を隠す',
+  filterReposAll: 'リポジトリ: すべて',
+  filterReposCount: { one: 'リポジトリ: {count}', other: 'リポジトリ: {count}' },
+  filterSameAsList: 'リストと同じフィルター',
+  filterHiddenProjects: {
+    one: 'フィルターで {count} 件のプロジェクトを非表示',
+    other: 'フィルターで {count} 件のプロジェクトを非表示'
+  }
 }

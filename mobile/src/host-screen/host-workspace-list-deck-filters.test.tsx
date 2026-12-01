@@ -59,10 +59,9 @@ const rows = [
 ]
 
 /** The phone's host screen, where the deck replaces the grouped list. */
-function deckWorktrees(
-  filters: { hideSleeping: boolean; filterRepoIds: Set<string> },
-  search = ''
-) {
+const wiring = { toggleHideSleeping: vi.fn(), setShowFilterModal: vi.fn() }
+
+function renderDeck(filters: { hideSleeping: boolean; filterRepoIds: Set<string> }, search = '') {
   const controller = {
     actions: { openWorktreeSession: () => {}, openNewWorktreeModal: () => {} },
     activeWorktreeScroll: { sectionListRef: { current: null }, onScrollToIndexFailed: () => {} },
@@ -88,7 +87,7 @@ function deckWorktrees(
       uniqueRepoColors: new Map()
     },
     setDismissedNotice: () => {},
-    settings: { activeFilterCount: 1 },
+    settings: { activeFilterCount: 1, toggleHideSleeping: wiring.toggleHideSleeping },
     state: {
       actionError: '',
       setActionError: () => {},
@@ -97,7 +96,9 @@ function deckWorktrees(
       filters: { hideDefaultBranch: false, ...filters },
       groupMode: 'repo',
       repoIconsByName: new Map(),
+      hostName: 'MacBook Pro',
       search,
+      setShowFilterModal: wiring.setShowFilterModal,
       showSearch: false,
       worktreesLoaded: true
     }
@@ -111,8 +112,11 @@ function deckWorktrees(
       >[0])
     )
   })
-  const deck = rendered.tree!.root.find((node) => String(node.type) === 'HostProjectDeck')
-  const given: Worktree[] = deck.props.worktrees
+  return rendered.tree!.root.find((node) => String(node.type) === 'HostProjectDeck')
+}
+
+function deckWorktrees(filters: { hideSleeping: boolean; filterRepoIds: Set<string> }) {
+  const given: Worktree[] = renderDeck(filters).props.worktrees
   return given.map((w) => w.worktreeId)
 }
 
@@ -134,5 +138,17 @@ describe('the project deck on the host screen', () => {
       'home',
       'limits'
     ])
+  })
+
+  it('shows the list filters on the deck and edits the same ones', () => {
+    const deck = renderDeck({ hideSleeping: true, filterRepoIds: new Set(['repo-site']) })
+    expect(deck.props.hideSleeping).toBe(true)
+    expect(deck.props.repoFilterCount).toBe(1)
+    expect(deck.props.hostName).toBe('MacBook Pro')
+    expect(deck.props.unfilteredWorktrees).toHaveLength(4)
+    deck.props.onToggleHideSleeping()
+    deck.props.onOpenRepoFilter()
+    expect(wiring.toggleHideSleeping).toHaveBeenCalledTimes(1)
+    expect(wiring.setShowFilterModal).toHaveBeenCalledWith(true)
   })
 })
