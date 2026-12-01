@@ -15,6 +15,7 @@ import { worktreeActivate, worktreePinWrite, worktreeRemove } from './host-scree
 import type { HostScreenState } from './use-host-screen-state'
 import { hostScreenCatalog } from '../i18n/catalogs/host-screen'
 import { translate } from '../i18n/mobile-locale-state'
+import { mobileSessionPath } from '../session/mobile-session-route'
 
 export function useHostWorktreeActions(args: {
   client: RpcClient | null
@@ -201,9 +202,12 @@ export function useHostWorktreeActions(args: {
       // `?? ''` and not a cast: the hook takes `hostId` optional and every other member guards it,
       // so an absent one builds `/h//session/...` — a pathname the shell's segment rule refuses —
       // rather than the string "undefined", which it would accept as a host named undefined.
-      // Why paneKey: opening a teammate lands on that agent's tab, the way a notification does.
-      const pane = options.paneKey ? `&paneKey=${encodeURIComponent(options.paneKey)}` : ''
-      const target = `/h/${encodeURIComponent(hostId ?? '')}/session/${encodeURIComponent(item.worktreeId)}?name=${encodeURIComponent(item.displayName || item.repo)}${pane}`
+      const target = mobileSessionPath({
+        hostId: hostId ?? '',
+        worktreeId: item.worktreeId,
+        name: item.displayName || item.repo,
+        ...(options.paneKey ? { paneKey: options.paneKey } : {})
+      })
       navigateFromHostList(target)
     },
     [client, connState, hostId, navigateFromHostList]
