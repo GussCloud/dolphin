@@ -26,7 +26,8 @@ runs:
           | sha256sum --check
         mkdir -p "$source"
         tar -xzf "$archive" -C "$source" --strip-components=1
-        make -C "$source" -j"$(nproc)" \
+        # Git 2.25 names a struct `thread_local`, a keyword in C23, which newer GCC defaults to.
+        make -C "$source" -j"$(nproc)" CFLAGS='-g -O2 -Wall -std=gnu17' \
           NO_GETTEXT=YesPlease NO_TCLTK=YesPlease NO_PYTHON=YesPlease git
         # Object files are no longer needed after linking the cached binary.
         find "$source" -name '*.o' -delete
