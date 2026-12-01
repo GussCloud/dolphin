@@ -21,14 +21,21 @@ export function mobileSessionRouteTarget({
   }
 }
 
+/** Panes of one agent's team; the session opens focused on `paneKey` and switches only among them. */
+export const MOBILE_SESSION_TEAM_SEPARATOR = ','
+
 /** The session path for a push from inside the host stack, where the host route is already
  *  mounted; from outside it (home, notifications) use mobileSessionRouteTarget instead. */
 export function mobileSessionPath({
   hostId,
   worktreeId,
   name,
-  paneKey
-}: MobileSessionRouteParams): string {
+  paneKey,
+  focusTeam
+}: MobileSessionRouteParams & { focusTeam?: readonly string[] }): string {
   const pane = paneKey ? `&paneKey=${encodeURIComponent(paneKey)}` : ''
-  return `/h/${encodeURIComponent(hostId)}/session/${encodeURIComponent(worktreeId)}?name=${encodeURIComponent(name ?? '')}${pane}`
+  const focus = focusTeam
+    ? `&focus=1&team=${encodeURIComponent(focusTeam.join(MOBILE_SESSION_TEAM_SEPARATOR))}`
+    : ''
+  return `/h/${encodeURIComponent(hostId)}/session/${encodeURIComponent(worktreeId)}?name=${encodeURIComponent(name ?? '')}${pane}${focus}`
 }

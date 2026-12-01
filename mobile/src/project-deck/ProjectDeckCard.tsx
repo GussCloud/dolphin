@@ -15,7 +15,7 @@ const AGENT_COLORS = {
   finished: colors.agentDone
 } as const
 
-/** One project in the deck: who needs the user, who is running, and the first few teammates. */
+/** One project in the deck: who needs the user, who is running, and its first agents with their team size. */
 export function ProjectDeckCard(props: {
   card: ProjectCard
   color: string
@@ -44,12 +44,15 @@ export function ProjectDeckCard(props: {
         <Stat value={card.running} label={t('running')} color={AGENT_COLORS.running} />
         <Stat value={card.finished} label={t('finished')} color={AGENT_COLORS.finished} />
       </View>
-      <Text style={styles.label}>{t('teammates')}</Text>
-      {card.teammates.length === 0 ? (
+      <Text style={styles.label}>
+        {t('agentsLabel')} · {card.agents.length}
+        {card.teammateCount > 0 ? ` · ${t('teammatesCount', { count: card.teammateCount })}` : ''}
+      </Text>
+      {card.agents.length === 0 ? (
         <Text style={styles.empty}>{t('noTeammates')}</Text>
       ) : (
         <View style={styles.rows}>
-          {card.teammates.slice(0, 3).map((mate) => (
+          {card.agents.slice(0, 3).map((mate) => (
             <View key={mate.key} style={styles.row}>
               <View style={styles.ind}>
                 <AgentStateDot state={mate.state} />
@@ -58,6 +61,12 @@ export function ProjectDeckCard(props: {
               <View style={styles.rowMain}>
                 <Text style={styles.rowName} numberOfLines={1}>
                   {mate.name}
+                  {mate.team.length > 0 ? (
+                    <Text style={styles.rowTeam}>
+                      {' '}
+                      · {t('teamOf', { count: mate.team.length })}
+                    </Text>
+                  ) : null}
                 </Text>
                 <Text style={styles.rowMeta} numberOfLines={1}>
                   {mate.worktree.branch}
@@ -152,6 +161,7 @@ const styles = StyleSheet.create({
   ind: { width: 20, alignItems: 'center' },
   rowMain: { flex: 1, minWidth: 0 },
   rowName: { color: colors.textPrimary, fontSize: 14, fontWeight: '600' },
+  rowTeam: { color: colors.textMuted, fontSize: 12, fontWeight: '500' },
   rowMeta: {
     color: colors.textMuted,
     fontSize: 11,

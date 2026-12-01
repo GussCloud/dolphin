@@ -5,7 +5,6 @@ export const projectDeckPtBR: MobileLocaleMessages<typeof projectDeckEn> = {
   needYou: 'Precisam de você',
   running: 'Rodando',
   finished: 'Finalizados',
-  teammates: 'Teammates',
   workspaces: { one: '{count} workspace', other: '{count} workspaces' },
   open: 'Abrir',
   previous: 'Projeto anterior',
@@ -18,5 +17,14 @@ export const projectDeckPtBR: MobileLocaleMessages<typeof projectDeckEn> = {
   back: 'Voltar',
   loading: 'Carregando teammates…',
   projectGone: 'Este projeto não está mais neste desktop.',
-  lead: 'lead'
+  lead: 'líder',
+  agentsLabel: 'Agentes',
+  teammatesCount: { one: '{count} teammate', other: '{count} teammates' },
+  teamOf: { one: 'equipe de {count}', other: 'equipe de {count}' },
+  teamToggle: { one: 'Equipe · {count} teammate', other: 'Equipe · {count} teammates' },
+  teamNeedYou: { one: '{count} precisa de você', other: '{count} precisam de você' },
+  focusedView: 'Visão focada neste agente',
+  allTabs: 'Ver todas as abas',
+  chat: 'Chat',
+  terminal: 'Terminal'
 }

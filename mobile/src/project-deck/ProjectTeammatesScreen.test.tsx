@@ -17,7 +17,9 @@ vi.mock('react-native', () => ({
 }))
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }))
 vi.mock('lucide-react-native', () => ({
+  ChevronDown: 'ChevronDown',
   ChevronLeft: 'ChevronLeft',
+  ChevronRight: 'ChevronRight',
   MessageSquare: 'MessageSquare',
   SquareTerminal: 'SquareTerminal'
 }))
@@ -63,6 +65,19 @@ const worktree = {
   linkedPR: null
 }
 
+function row(paneKey: string, name: string, state: string) {
+  return {
+    key: `wt-1:${paneKey}`,
+    worktree,
+    paneKey,
+    agentType: 'claude',
+    name,
+    message: '',
+    state,
+    updatedAt: Date.now()
+  }
+}
+
 vi.mock('./use-project-teammates', () => ({
   useProjectTeammates: () => ({
     card: {
@@ -70,18 +85,14 @@ vi.mock('./use-project-teammates', () => ({
       repo: 'dolphin',
       repoId: 'repo-dolphin',
       worktrees: [worktree],
-      teammates: [
+      agents: [
         {
-          key: 'wt-1:tab-1:leaf-1',
-          worktree,
-          paneKey: 'tab-1:leaf-1',
-          agentType: 'claude',
-          name: 'lead',
-          message: 'Waiting for permission',
-          state: 'blocked',
-          updatedAt: Date.now()
-        }
+          ...row('tab-1:leaf-1', 'lead', 'working'),
+          team: [row('tab-1:leaf-2', 'reviewer', 'blocked'), row('tab-1:leaf-3', 'tests', 'done')]
+        },
+        { ...row('tab-2:leaf-1', 'solo', 'done'), team: [] }
       ],
+      teammateCount: 2,
       needYou: 1,
       running: 0,
       finished: 0,
@@ -104,13 +115,35 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
+function render(): ReactTestRenderer {
+  act(() => {
+    renderer = create(<ProjectTeammatesScreen hostId="host-1" projectKey="repo-dolphin" />)
+  })
+  return renderer!
+}
+
+const byTestId = (tree: ReactTestRenderer, id: string) =>
+  tree.root.findAll((node) => node.props.testID === id && typeof node.type === 'string')
+
 describe('ProjectTeammatesScreen', () => {
-  it('opens the tapped teammate session on its pane instead of going back to the deck', () => {
-    act(() => {
-      renderer = create(<ProjectTeammatesScreen hostId="host-1" projectKey="repo-dolphin" />)
-    })
-    const row = renderer!.root.find((node) => node.props.testID === 'teammate-tab-1:leaf-1')
-    act(() => row.props.onPress())
+  it('lists agents and keeps their teammates folded under the lead until asked', () => {
+    const tree = render()
+    expect(byTestId(tree, 'agent-tab-1:leaf-1')).toHaveLength(1)
+    expect(byTestId(tree, 'agent-tab-2:leaf-1')).toHaveLength(1)
+    expect(byTestId(tree, 'agent-tab-1:leaf-2')).toHaveLength(0)
+    expect(byTestId(tree, 'team-toggle-tab-2:leaf-1')).toHaveLength(0)
+
+    act(() => byTestId(tree, 'team-toggle-tab-1:leaf-1')[0]!.props.onPress())
+    expect(byTestId(tree, 'agent-tab-1:leaf-2')).toHaveLength(1)
+    expect(byTestId(tree, 'agent-tab-1:leaf-3')).toHaveLength(1)
+
+    act(() => byTestId(tree, 'team-toggle-tab-1:leaf-1')[0]!.props.onPress())
+    expect(byTestId(tree, 'agent-tab-1:leaf-2')).toHaveLength(0)
+  })
+
+  it('opens the tapped agent session focused on it and its team instead of going back to the deck', () => {
+    const tree = render()
+    act(() => byTestId(tree, 'agent-tab-1:leaf-1')[0]!.props.onPress())
 
     expect(harness.activate).toHaveBeenCalledWith(
       { id: 'client' },
@@ -120,7 +153,16 @@ describe('ProjectTeammatesScreen', () => {
     expect(harness.push).not.toHaveBeenCalledWith('/h/host-1')
     expect(harness.push).toHaveBeenCalledTimes(1)
     expect(harness.push).toHaveBeenCalledWith(
-      '/h/host-1/session/wt-1?name=Cards%20de%20projetos&paneKey=tab-1%3Aleaf-1'
+      '/h/host-1/session/wt-1?name=Cards%20de%20projetos&paneKey=tab-1%3Aleaf-1&focus=1&team=tab-1%3Aleaf-1%2Ctab-1%3Aleaf-2%2Ctab-1%3Aleaf-3'
+    )
+  })
+
+  it('opens a teammate focused on it, with its lead team to switch between', () => {
+    const tree = render()
+    act(() => byTestId(tree, 'team-toggle-tab-1:leaf-1')[0]!.props.onPress())
+    act(() => byTestId(tree, 'agent-tab-1:leaf-2')[0]!.props.onPress())
+    expect(harness.push).toHaveBeenCalledWith(
+      '/h/host-1/session/wt-1?name=Cards%20de%20projetos&paneKey=tab-1%3Aleaf-2&focus=1&team=tab-1%3Aleaf-1%2Ctab-1%3Aleaf-2%2Ctab-1%3Aleaf-3'
     )
   })
 })

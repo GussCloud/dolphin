@@ -5,7 +5,6 @@ export const projectDeckJa: MobileLocaleMessages<typeof projectDeckEn> = {
   needYou: '対応が必要',
   running: '実行中',
   finished: '完了',
-  teammates: 'チームメイト',
   workspaces: { one: '{count} 個のワークスペース', other: '{count} 個のワークスペース' },
   open: '開く',
   previous: '前のプロジェクト',
@@ -18,5 +17,17 @@ export const projectDeckJa: MobileLocaleMessages<typeof projectDeckEn> = {
   back: '戻る',
   loading: 'チームメイトを読み込み中…',
   projectGone: 'このプロジェクトはこのデスクトップにもうありません。',
-  lead: 'リード'
+  lead: 'リード',
+  agentsLabel: 'エージェント',
+  teammatesCount: { one: 'チームメイト {count} 人', other: 'チームメイト {count} 人' },
+  teamOf: { one: '{count} 人のチーム', other: '{count} 人のチーム' },
+  teamToggle: {
+    one: 'チーム · チームメイト {count} 人',
+    other: 'チーム · チームメイト {count} 人'
+  },
+  teamNeedYou: { one: '{count} 人が対応待ち', other: '{count} 人が対応待ち' },
+  focusedView: 'このエージェントに集中',
+  allTabs: 'すべてのタブを表示',
+  chat: 'チャット',
+  terminal: 'ターミナル'
 }

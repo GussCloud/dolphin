@@ -183,7 +183,8 @@ const HEAD_RUNTIME_STRING_SHA256 =
   '3ce44caca9768123528ad7cd8b822ac09a5a310f7de6964f7ad0d437e9979933'
 // Moved by both of the dock's fields: their refs, and the live one's submit handler, are the seam's now.
 const HEAD_HOST_JSX_SHA256 = '2de9785e8b96e03ab3f722145c5e2be029f16348104cf3b11dfafd6fa0596e77'
-const HEAD_LEAF_JSX_SHA256 = '89be36a0260325d4fe59f4a14f4a7c579eddc08db4706af73e39b4eb28b9681d'
+// +1 leaf: the focused-agent bar that replaces the tab strip when a session opens on one agent.
+const HEAD_LEAF_JSX_SHA256 = '4070f40d517fab1f26ebd97d871722df6579b742886b536021025a60b2ce9ee1'
 const HEAD_STYLE_REFERENCE_SHA256 =
   '295a3501c2c6d7bea7c8bbf38b3f3534f01344cd7e1b91bb8e07c040821d596a'
 const HEAD_IDENTITY_FIELD_SHA256 =
@@ -624,7 +625,7 @@ describe('mobile session route extraction parity', () => {
     const jsx = readJsxFacts(readDefinitions())
     expect(jsx.host).toHaveLength(124)
     expect(hash(jsx.host)).toBe(HEAD_HOST_JSX_SHA256)
-    expect(jsx.leaf).toHaveLength(61)
+    expect(jsx.leaf).toHaveLength(62)
     expect(hash(jsx.leaf)).toBe(HEAD_LEAF_JSX_SHA256)
     expect(jsx.styleReferences).toHaveLength(172)
     expect(hash(jsx.styleReferences)).toBe(HEAD_STYLE_REFERENCE_SHA256)
