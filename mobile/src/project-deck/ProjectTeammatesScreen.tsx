@@ -7,7 +7,7 @@ import { MobileAgentIcon } from '../components/MobileAgentIcon'
 import { worktreeActivate } from '../host-screen/host-screen-operations'
 import { projectDeckCatalog } from '../i18n/catalogs/project-deck'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { useOpenMobileSession } from '../session/use-open-mobile-session'
+import { mobileSessionPath } from '../session/mobile-session-route'
 import { colors, spacing, typography } from '../theme/mobile-theme'
 import { agentStateLabel, formatTimeAgo } from '../worktree/agent-row-display'
 import { isAttentionState, isRunningState, type ProjectTeammate } from './project-deck-model'
@@ -17,7 +17,6 @@ import { useProjectTeammates } from './use-project-teammates'
 export function ProjectTeammatesScreen(props: { hostId: string; projectKey: string }) {
   const t = useMobileTranslation(projectDeckCatalog)
   const router = useRouter()
-  const openSession = useOpenMobileSession()
   const { card, loaded, now, defaultView, client } = useProjectTeammates(
     props.hostId,
     props.projectKey
@@ -33,12 +32,16 @@ export function ProjectTeammatesScreen(props: { hostId: string; projectKey: stri
         })
         .catch(() => null)
     }
-    openSession({
-      hostId: props.hostId,
-      worktreeId: mate.worktree.worktreeId,
-      name: mate.worktree.displayName || mate.worktree.repo,
-      paneKey: mate.paneKey
-    })
+    // Why a plain push: this screen is already inside the host stack. useOpenMobileSession is for
+    // callers outside it — it pushes the host index first, which from here lands on the deck.
+    router.push(
+      mobileSessionPath({
+        hostId: props.hostId,
+        worktreeId: mate.worktree.worktreeId,
+        name: mate.worktree.displayName || mate.worktree.repo,
+        paneKey: mate.paneKey
+      })
+    )
   }
 
   const groups = card

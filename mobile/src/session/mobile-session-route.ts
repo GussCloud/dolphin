@@ -20,3 +20,15 @@ export function mobileSessionRouteTarget({
     params: { hostId, worktreeId, ...(name ? { name } : {}), ...(paneKey ? { paneKey } : {}) }
   }
 }
+
+/** The session path for a push from inside the host stack, where the host route is already
+ *  mounted; from outside it (home, notifications) use mobileSessionRouteTarget instead. */
+export function mobileSessionPath({
+  hostId,
+  worktreeId,
+  name,
+  paneKey
+}: MobileSessionRouteParams): string {
+  const pane = paneKey ? `&paneKey=${encodeURIComponent(paneKey)}` : ''
+  return `/h/${encodeURIComponent(hostId)}/session/${encodeURIComponent(worktreeId)}?name=${encodeURIComponent(name ?? '')}${pane}`
+}
