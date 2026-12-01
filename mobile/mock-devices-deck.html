@@ -1300,6 +1300,146 @@
     }
   }
 
+  /* ── Filtros do deck ── */
+  .deck-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px 0;
+  }
+  .fchip {
+    padding: 5px 10px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 12px;
+    transition: transform 160ms var(--ease-out);
+  }
+  .fchip:active {
+    transform: scale(0.96);
+  }
+  .fchip[aria-pressed='true'] {
+    background: var(--surface-bright);
+    color: var(--on-bright);
+    border-color: var(--surface-bright);
+  }
+  .fnote {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .deck-empty {
+    color: var(--text-muted);
+    font-size: 13px;
+    text-align: center;
+    padding-top: 120px;
+  }
+
+  /* ── Equipe recolhida sob o agente líder ── */
+  .team-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 20px 10px 66px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    position: relative;
+  }
+  .team-toggle .team-line {
+    position: absolute;
+    left: 37px;
+    top: -6px;
+    bottom: 50%;
+    width: 14px;
+    border-left: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    border-bottom-left-radius: 6px;
+  }
+  .team-toggle svg.i {
+    width: 12px;
+    height: 12px;
+    transition: transform 200ms var(--ease-out);
+  }
+  .team-toggle[aria-expanded='true'] svg.i {
+    transform: rotate(90deg);
+  }
+  .team-label {
+    font-weight: 600;
+  }
+  .team-dots {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .team-need {
+    margin-left: auto;
+    color: var(--agent-attention);
+    font-weight: 600;
+  }
+  .team-list {
+    margin-left: 44px;
+    border-left: 1px solid var(--border-subtle);
+  }
+  .mate.sub {
+    padding-left: 14px;
+  }
+  .mate.sub .ag {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  /* ── Sessão focada ── */
+  .focus-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .focus-all {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .team-switch {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: none;
+  }
+  .team-switch[hidden] {
+    display: none;
+  }
+  .tpill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: transform 160ms var(--ease-out);
+  }
+  .tpill:active {
+    transform: scale(0.96);
+  }
+  .tpill.on {
+    background: var(--bg-raised);
+    color: var(--text-primary);
+    border-color: var(--text-muted);
+  }
+  .tlead {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
   /* ── Sessão ── */
   .tabs {
     position: relative;
@@ -2236,6 +2376,15 @@
           <span class="sample">Dados de exemplo</span>
           <span class="counter" id="deck-counter" aria-live="polite">1 de 6</span>
         </div>
+        <div class="deck-filters" id="deck-filters" role="group" aria-label="Filtros ativos">
+          <button type="button" class="fchip" data-filter="sleeping" aria-pressed="false">
+            Ocultar dormindo
+          </button>
+          <button type="button" class="fchip" data-filter="repos" aria-pressed="false">
+            Repositórios: todos
+          </button>
+          <span class="fnote" id="deck-filter-note">Mesmos filtros da lista</span>
+        </div>
         <div
           class="deck"
           id="deck"
@@ -2288,6 +2437,11 @@
             <span data-icon="more"></span>
           </button>
         </div>
+        <div class="focus-bar">
+          <span class="focus-label">Visão focada neste agente</span>
+          <button type="button" class="focus-all" data-all-tabs>Ver todas as abas</button>
+        </div>
+        <div class="team-switch" id="s-team" role="tablist" aria-label="Equipe" hidden></div>
         <div class="tabs" id="s-tabs" role="tablist">
           <button class="tab" type="button" role="tab" data-tab="chat">
             <span data-icon="chat"></span>Chat
@@ -2295,13 +2449,9 @@
           <button class="tab" type="button" role="tab" data-tab="terminal">
             <span data-icon="terminal"></span>Terminal
           </button>
-          <button class="tab add" type="button" aria-label="Nova aba">
-            <span data-icon="plus"></span>
-          </button>
           <div class="active-layer" aria-hidden="true">
             <span class="tab"><span data-icon="chat"></span>Chat</span>
             <span class="tab"><span data-icon="terminal"></span>Terminal</span>
-            <span class="tab add"></span>
           </div>
         </div>
         <div class="pane" data-pane="chat">
@@ -2671,7 +2821,7 @@
         where: 'MacBook Pro · mesma rede',
         workspaces: 5,
         ago: 'Atualizado agora',
-        team: 'Equipe de agentes · lead + 6 teammates',
+        team: '4 agentes · equipe do lead com 3 teammates',
         mates: [
           {
             id: 'lead',
@@ -2703,6 +2853,7 @@
           },
           {
             id: 'ui-cards',
+            parent: 'lead',
             agent: 'claude',
             state: 'working',
             branch: 'feat/devices-card-view',
@@ -2712,6 +2863,7 @@
           },
           {
             id: 'tests',
+            parent: 'lead',
             agent: 'codex',
             state: 'monitoring',
             branch: 'feat/devices-card-view',
@@ -2721,6 +2873,7 @@
           },
           {
             id: 'reviewer',
+            parent: 'lead',
             agent: 'claude',
             state: 'done',
             branch: 'fix/relay-reconnect',
@@ -3087,7 +3240,22 @@
     const pips = document.getElementById('deck-pips')
     let els = []
     let order = PROJECTS.map((_, i) => i)
-    const N = PROJECTS.length
+    let N = PROJECTS.length
+    // Same filters as the workspace list: a project with no workspace left after them leaves the deck.
+    const deckFilters = { hideSleeping: false, repos: null }
+    const PICKED_REPOS = ['dolphin', 'api-gateway', 'infra-terraform']
+    const isSleeping = (p) =>
+      !p.mates.some(
+        (m) => ATTENTION.has(m.state) || m.state === 'working' || m.state === 'monitoring'
+      )
+    function visibleProjects() {
+      return PROJECTS.filter(
+        (p) =>
+          (!deckFilters.hideSleeping || !isSleeping(p)) &&
+          (!deckFilters.repos || deckFilters.repos.includes(p.id))
+      )
+    }
+    let VIS = PROJECTS
     const VISIBLE = 3
     const STEP_Y = 14
     const STEP_S = 0.05
@@ -3098,12 +3266,14 @@
 
     function cardHTML(p) {
       const t = tally(p.mates)
-      const rows = sorted(p.mates)
+      const roots = p.mates.filter((m) => !m.parent)
+      const teamSize = (r) => p.mates.filter((m) => m.parent === r.id).length
+      const rows = sorted(roots)
         .slice(0, 3)
         .map(
           (m) => `<div class="mini">
             <div class="ind">${astate(m.state)}</div>
-            <div class="mmain"><div class="mname">${esc(m.id)} · ${AGENT[m.agent][1]}</div><div class="mmeta">${esc(m.branch)}</div></div>
+            <div class="mmain"><div class="mname">${esc(m.id)} · ${AGENT[m.agent][1]}${teamSize(m) ? ` · equipe de ${teamSize(m)}` : ''}</div><div class="mmeta">${esc(m.branch)}</div></div>
             <span class="mstate${ATTENTION.has(m.state) ? ' attn' : ''}">${STATE_LABEL[m.state]}</span>
           </div>`
         )
@@ -3123,7 +3293,7 @@
           <div class="stat"><b>${t.run}</b><span><span class="dot" style="background:var(--agent-working)"></span>Rodando</span></div>
           <div class="stat"><b>${t.fin}</b><span><span class="dot" style="background:var(--agent-done)"></span>Finalizados</span></div>
         </div>
-        <div class="rows-label">Teammates · ${p.mates.length}</div>
+        <div class="rows-label">Agentes · ${roots.length}${p.mates.length > roots.length ? ` · ${p.mates.length - roots.length} teammates` : ''}</div>
         <div class="mini-rows">${rows}</div>
         <div class="card-foot">
           <span class="avatars">${faces}</span>
@@ -3134,7 +3304,15 @@
     }
     function buildDeck() {
       deck.innerHTML = ''
-      els = PROJECTS.map((p, i) => {
+      VIS = visibleProjects()
+      N = VIS.length
+      order = VIS.map((_, i) => i)
+      g.mode = 'rest'
+      g.x = 0
+      if (N === 0) {
+        deck.innerHTML = '<p class="deck-empty">Nenhum projeto com os filtros ativos.</p>'
+      }
+      els = VIS.map((p, i) => {
         const el = document.createElement('article')
         el.className = 'card'
         el.dataset.project = p.id
@@ -3144,7 +3322,7 @@
         deck.appendChild(el)
         return el
       })
-      pips.innerHTML = PROJECTS.map(() => '<span class="pip"></span>').join('')
+      pips.innerHTML = VIS.map(() => '<span class="pip"></span>').join('')
       render()
       updateIndex()
     }
@@ -3178,7 +3356,7 @@
       })
     }
     function updateIndex() {
-      counter.textContent = `${order[0] + 1} de ${N}`
+      counter.textContent = N ? `${order[0] + 1} de ${N}` : '0 de 0'
       ;[...pips.children].forEach((pip, i) => pip.classList.toggle('on', i === order[0]))
     }
     // Semi-implicit Euler spring; retargetable mid-flight because it keeps its velocity.
@@ -3343,6 +3521,26 @@
       render()
     }).observe(deck)
 
+    document.getElementById('deck-filters').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-filter]')
+      if (!chip) return
+      if (chip.dataset.filter === 'sleeping') deckFilters.hideSleeping = !deckFilters.hideSleeping
+      else deckFilters.repos = deckFilters.repos ? null : PICKED_REPOS
+      syncDeckFilters()
+      buildDeck()
+    })
+    function syncDeckFilters() {
+      const chips = document.querySelectorAll('#deck-filters [data-filter]')
+      chips[0].setAttribute('aria-pressed', String(deckFilters.hideSleeping))
+      chips[1].setAttribute('aria-pressed', String(Boolean(deckFilters.repos)))
+      chips[1].textContent = deckFilters.repos
+        ? `Repositórios: ${deckFilters.repos.length}`
+        : 'Repositórios: todos'
+      const hidden = PROJECTS.length - visibleProjects().length
+      document.getElementById('deck-filter-note').textContent = hidden
+        ? `${hidden} ${hidden === 1 ? 'projeto oculto' : 'projetos ocultos'} pelos filtros`
+        : 'Mesmos filtros da lista'
+    }
     renderers.projetos = (params) => {
       if (params.host) {
         document.getElementById('deck-host').textContent = params.host
@@ -3355,12 +3553,12 @@
     /* ─────────────── Teammates ─────────────── */
     let currentProject = 'dolphin'
     const openProject = (id) => push('equipe', { project: id })
-    function mateRow(p, m) {
+    function mateRow(p, m, opts = {}) {
       const need = ATTENTION.has(m.state)
-      return `<button class="mate${need ? ' need' : ''}" type="button" data-open-mate="${p.id}:${m.id}">
+      return `<button class="mate${need ? ' need' : ''}${opts.sub ? ' sub' : ''}" type="button" data-open-mate="${p.id}:${m.id}">
         ${agChip(m.agent, m.state)}
         <span class="mm">
-          <span class="mtop"><strong>${esc(m.id)}</strong>${m.role ? '<span class="badge">lead</span>' : ''}<span class="time">${esc(m.time)}</span></span>
+          <span class="mtop"><strong>${esc(m.id)}</strong>${opts.lead ? '<span class="badge">líder</span>' : ''}<span class="time">${esc(m.time)}</span></span>
           <span class="msg">${esc(m.msg)}</span>
           <span class="mfoot">
             <span class="st${need ? ' attn' : ''}">${STATE_LABEL[m.state]}</span>·<code>${esc(m.branch)}</code>
@@ -3369,48 +3567,65 @@
         </span>
       </button>`
     }
+    const teamOf = (p, root) => p.mates.filter((m) => m.parent === root.id)
+    const rank = (m) => RANK[m.state]
+    const openTeams = new Set()
+    function teamBlock(p, root) {
+      const team = sorted(teamOf(p, root))
+      if (!team.length) return ''
+      const need = team.filter((m) => ATTENTION.has(m.state)).length
+      const open = openTeams.has(`${p.id}:${root.id}`)
+      return `<button class="team-toggle" type="button" data-team-toggle="${p.id}:${root.id}" aria-expanded="${open}">
+          <span class="team-line"></span>
+          ${icon('chev')}
+          <span class="team-label">Equipe · ${team.length} teammates</span>
+          <span class="team-dots">${team.map((m) => astate(m.state)).join('')}</span>
+          ${need ? `<span class="team-need">${need} ${need === 1 ? 'precisa' : 'precisam'} de você</span>` : ''}
+        </button>
+        <div class="team-list"${open ? '' : ' hidden'}>${team.map((m) => mateRow(p, m, { sub: true })).join('')}</div>`
+    }
     renderers.equipe = (params, { entering }) => {
       currentProject = params.project || currentProject
       const p = PROJECTS.find((x) => x.id === currentProject)
       const t = tally(p.mates)
       document.getElementById('team-host').textContent = p.where
-      const groups = [
-        ['Precisam de você', p.mates.filter((m) => ATTENTION.has(m.state))],
-        ['Rodando', p.mates.filter((m) => m.state === 'working' || m.state === 'monitoring')],
-        ['Finalizados', p.mates.filter((m) => m.state === 'done' || m.state === 'idle')]
-      ].filter(([, list]) => list.length)
-      const body = groups
-        .map(
-          ([title, list]) =>
-            `<div class="group-title">${title}<span class="n">${list.length}</span></div>` +
-            sorted(list)
-              .map((m) => mateRow(p, m))
-              .join('')
-        )
-        .join('')
+      const roots = p.mates.filter((m) => !m.parent)
+      // A lead whose teammate needs you ranks with that teammate, so nothing waiting is buried.
+      const score = (r) => Math.min(rank(r), ...teamOf(p, r).map(rank))
+      const ordered = [...roots].sort((a, b) => score(a) - score(b))
+      const teammates = p.mates.length - roots.length
       const scroll = document.getElementById('team-scroll')
       scroll.innerHTML = `
         <div class="team-head">
           <div class="repo-icon" style="color:${p.color}">${icon(p.folder ? 'folder' : 'repo')}</div>
-          <div><h2>${esc(p.id)}</h2><p>${esc(p.team || `${p.mates.length} teammates · ${p.workspaces} workspaces`)}</p></div>
+          <div><h2>${esc(p.id)}</h2><p>${roots.length} ${roots.length === 1 ? 'agente' : 'agentes'}${teammates ? ` · ${teammates} teammates em equipe` : ''} · ${p.workspaces} workspaces</p></div>
         </div>
         <div class="summary">
           <span class="chip"><span class="dot" style="background:var(--agent-attention)"></span><b>${t.need}</b> precisam de você</span>
           <span class="chip"><span class="dot" style="background:var(--agent-working)"></span><b>${t.run}</b> rodando</span>
           <span class="chip"><span class="dot" style="background:var(--agent-done)"></span><b>${t.fin}</b> finalizados</span>
         </div>
-        ${body}
+        <div class="group-title">Agentes<span class="n">${roots.length}</span></div>
+        ${ordered.map((r) => mateRow(p, r, { lead: teamOf(p, r).length > 0 }) + teamBlock(p, r)).join('')}
         <div style="height:96px"></div>`
       if (entering) {
         scroll.scrollTop = 0
-        // Non-uniform cascade that starts as the push settles, capped so long lists never feel slow.
         const delays = [0, 40, 70, 95, 115, 130, 140]
-        scroll.querySelectorAll('.mate').forEach((el, k) => {
+        scroll.querySelectorAll(':scope > .mate').forEach((el, k) => {
           el.classList.add('enter-item')
           el.style.animationDelay = `${120 + (delays[k] ?? 140)}ms`
         })
       }
     }
+    document.addEventListener('click', (e) => {
+      const toggle = e.target.closest('[data-team-toggle]')
+      if (!toggle) return
+      const key = toggle.dataset.teamToggle
+      const open = !openTeams.has(key)
+      open ? openTeams.add(key) : openTeams.delete(key)
+      toggle.setAttribute('aria-expanded', String(open))
+      toggle.nextElementSibling.hidden = !open
+    })
 
     /* ─────────────── Sessão ─────────────── */
     let session = null
@@ -3548,8 +3763,22 @@
       syncChrome()
     }
 
+    function paintTeamSwitch() {
+      const { p, m } = session
+      const lead = m.parent ? p.mates.find((x) => x.id === m.parent) : m
+      const team = lead ? [lead, ...p.mates.filter((x) => x.parent === lead.id)] : [m]
+      const bar = document.getElementById('s-team')
+      bar.hidden = team.length < 2
+      bar.innerHTML = team
+        .map(
+          (x) =>
+            `<button type="button" class="tpill${x.id === m.id ? ' on' : ''}" role="tab" aria-selected="${x.id === m.id}" data-switch-mate="${p.id}:${x.id}">${astate(x.state)}${esc(x.id)}${x === lead ? '<span class="tlead">líder</span>' : ''}</button>`
+        )
+        .join('')
+    }
     function paintSession() {
       const { p, m } = session
+      paintTeamSwitch()
       document.getElementById('s-title').textContent = `${m.id} · ${p.id}`
       document.getElementById('s-sub').innerHTML =
         `${astate(m.state)}<span>${AGENT[m.agent][1]} · ${STATE_LABEL[m.state]}</span>`
@@ -3574,6 +3803,20 @@
       cs.scrollTop = cs.scrollHeight
     }
 
+    document.addEventListener('click', (e) => {
+      const pill = e.target.closest('[data-switch-mate]')
+      if (pill) {
+        // Switching teammates stays on this screen: one agent at a time, never every pane as a tab.
+        const { project, mate } = findMate(pill.dataset.switchMate)
+        session = { p: project, m: mate, tab: mate.view }
+        paintSession()
+        setTab(session.tab, false)
+        return
+      }
+      if (e.target.closest('[data-all-tabs]')) {
+        toast('Abre a visão clássica do workspace, com todas as abas')
+      }
+    })
     renderers.sessao = (params) => {
       const { project, mate } = findMate(params.key)
       session = { p: project, m: mate, tab: params.tab || mate.view }
@@ -3838,7 +4081,7 @@
       ['sem-dispositivos', 'Sem dispositivos', [['inicio']]],
       ['inicio', 'Início', [['inicio']]],
       ['projetos', 'Projetos', [['inicio'], ['projetos', HOST]]],
-      ['equipe', 'Teammates', [['inicio'], ['projetos', HOST], TEAM]],
+      ['equipe', 'Agentes', [['inicio'], ['projetos', HOST], TEAM]],
       [
         'chat',
         'Chat',
@@ -3868,11 +4111,11 @@
       inicio:
         'Com a conta logada nos dois lados, os computadores aparecem sozinhos, com estado ao vivo e o caminho da conexão. Toque num dispositivo para ver os projetos.',
       projetos:
-        'A árvore vira um baralho: um card por projeto, com quem precisa de você, quem está rodando e quem terminou. Arraste o card do topo ou toque nele para abrir.',
+        'Os cards respeitam os mesmos filtros da lista (dormindo, branch padrão, repositórios, busca). Toque em “Ocultar dormindo” ou “Repositórios” para ver o deck encolher.',
       equipe:
-        'Ao abrir um projeto aparecem os teammates nos estados que existem hoje. Toque num deles para cair no chat ou no terminal.',
+        'Agentes e teammates separados: a lista mostra os agentes do projeto; a equipe de um líder fica recolhida embaixo dele e abre ali mesmo, sem virar abas. Se um teammate precisa de você, o líder sobe na lista e avisa.',
       sessao:
-        'A sessão abre na visão padrão do agente (Chat UI ou terminal). Dá para responder permissões e perguntas sem sair do celular.',
+        'Visão focada: só o agente tocado, em Chat ou Terminal, sem a barra de abas do workspace. Numa equipe, os teammates aparecem como pílulas para trocar sem sair da tela. “Ver todas as abas” leva à visão clássica.',
       tarefas: 'Tarefas do GitHub e do Linear dos repositórios conectados.',
       notificacoes:
         'Alertas dos agentes, com quem precisa de você primeiro. Tocar leva direto à sessão.',
