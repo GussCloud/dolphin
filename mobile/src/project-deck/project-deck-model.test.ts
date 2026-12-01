@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { RuntimeWorktreeAgentRow } from '../../../src/shared/runtime-types'
 import type { Worktree } from '../worktree/workspace-list-types'
 import {
+  agentTeamPaneKeys,
   buildProjectCards,
   reconcileDeckOrder,
   rotateDeckBack,
@@ -57,7 +58,7 @@ function worktree(
 }
 
 describe('buildProjectCards', () => {
-  it('makes one card per repository with teammates ordered by who needs the user', () => {
+  it('makes one card per repository and keeps teammates under the agent that spawned them', () => {
     const cards = buildProjectCards(
       [
         worktree('cards', 'dolphin', [
@@ -65,8 +66,9 @@ describe('buildProjectCards', () => {
           agent('t1:b', { state: 'working' })
         ]),
         worktree('relay', 'dolphin', [
-          agent('t2:a', { state: 'blocked' }),
-          agent('t2:sub', { parentPaneKey: 't2:a' })
+          agent('t2:lead', { state: 'working', updatedAt: NOW - 3_000 }),
+          agent('t2:mate', { parentPaneKey: 't2:lead', state: 'blocked' }),
+          agent('t2:grand', { parentPaneKey: 't2:mate', state: 'done' })
         ]),
         worktree('main', 'site', [], NOW - 3_600_000)
       ],
@@ -75,13 +77,16 @@ describe('buildProjectCards', () => {
     expect(cards.map((card) => card.repo)).toEqual(['dolphin', 'site'])
     const dolphin = cards[0]!
     expect(dolphin.worktrees).toHaveLength(2)
-    expect(dolphin.teammates.map((t) => [t.paneKey, t.state])).toEqual([
-      ['t2:a', 'blocked'],
-      ['t1:b', 'working'],
-      ['t1:a', 'done']
+    // Three agents; the lead whose teammate is blocked ranks first although it is itself working.
+    expect(dolphin.agents.map((a) => [a.paneKey, a.state, a.team.map((m) => m.paneKey)])).toEqual([
+      ['t2:lead', 'working', ['t2:mate', 't2:grand']],
+      ['t1:b', 'working', []],
+      ['t1:a', 'done', []]
     ])
-    expect([dolphin.needYou, dolphin.running, dolphin.finished]).toEqual([1, 1, 1])
-    expect(cards[1]!.teammates).toEqual([])
+    expect(dolphin.teammateCount).toBe(2)
+    expect([dolphin.needYou, dolphin.running, dolphin.finished]).toEqual([1, 2, 2])
+    expect(agentTeamPaneKeys(dolphin.agents[0]!)).toEqual(['t2:lead', 't2:mate', 't2:grand'])
+    expect(cards[1]!.agents).toEqual([])
   })
 
   it('decays a stale working agent to idle, matching the sidebar', () => {
@@ -93,8 +98,21 @@ describe('buildProjectCards', () => {
       ],
       NOW
     )
-    expect(card!.teammates[0]!.state).toBe('idle')
+    expect(card!.agents[0]!.state).toBe('idle')
     expect(card!.running).toBe(0)
+  })
+
+  it('keeps every agent visible when spawn metadata loops', () => {
+    const [card] = buildProjectCards(
+      [
+        worktree('loop', 'dolphin', [
+          agent('t:a', { parentPaneKey: 't:b' }),
+          agent('t:b', { parentPaneKey: 't:a' })
+        ])
+      ],
+      NOW
+    )
+    expect(card!.agents.map((a) => a.paneKey).sort()).toEqual(['t:a', 't:b'])
   })
 
   it('skips archived workspaces', () => {

@@ -5,10 +5,11 @@ import {
   agentRowIdentity,
   type AgentDotState
 } from '../worktree/agent-row-display'
+import { buildAgentRowLineageTree } from '../worktree/agent-row-lineage'
 import type { Worktree } from '../worktree/workspace-list-types'
 
-/** One agent pane in a project's workspaces, as the teammates list shows it. */
-export type ProjectTeammate = {
+/** One agent pane in a project's workspaces. */
+export type ProjectAgentRow = {
   key: string
   worktree: Worktree
   paneKey: string
@@ -19,12 +20,16 @@ export type ProjectTeammate = {
   updatedAt: number
 }
 
+/** A top-level agent and the teammates it spawned (panes whose `parentPaneKey` leads to it). */
+export type ProjectAgent = ProjectAgentRow & { team: ProjectAgentRow[] }
+
 export type ProjectCard = {
   key: string
   repo: string
   repoId: string
   worktrees: Worktree[]
-  teammates: ProjectTeammate[]
+  agents: ProjectAgent[]
+  teammateCount: number
   needYou: number
   running: number
   finished: number
@@ -52,17 +57,16 @@ export function isRunningState(state: AgentDotState): boolean {
   return RUNNING.has(state)
 }
 
-function teammateFor(
+function agentRowFor(
   worktree: Worktree,
   row: RuntimeWorktreeAgentRow,
   now: number
-): ProjectTeammate {
-  const agentType = agentRowIdentity(row)
+): ProjectAgentRow {
   return {
     key: `${worktree.worktreeId}:${row.paneKey}`,
     worktree,
     paneKey: row.paneKey,
-    agentType,
+    agentType: agentRowIdentity(row),
     name:
       row.displayName?.trim() || row.taskTitle?.trim() || worktree.displayName || worktree.branch,
     message: agentDisplayLabel(row, now),
@@ -71,15 +75,44 @@ function teammateFor(
   }
 }
 
-export function sortTeammates(teammates: ProjectTeammate[]): ProjectTeammate[] {
-  return [...teammates].sort(
-    (a, b) => STATE_RANK[a.state] - STATE_RANK[b.state] || b.updatedAt - a.updatedAt
-  )
+const byAttentionThenRecent = (a: ProjectAgentRow, b: ProjectAgentRow): number =>
+  STATE_RANK[a.state] - STATE_RANK[b.state] || b.updatedAt - a.updatedAt
+
+export function sortAgentRows<T extends ProjectAgentRow>(rows: T[]): T[] {
+  return [...rows].sort(byAttentionThenRecent)
+}
+
+/** The most urgent state in an agent's team, itself included: a lead whose teammate waits ranks with it. */
+export function agentUrgency(agent: ProjectAgent): number {
+  return Math.min(STATE_RANK[agent.state], ...agent.team.map((row) => STATE_RANK[row.state]))
+}
+
+/** Every pane a root spawned, at any depth, in spawn order. Cycle-guarded by the lineage tree. */
+function teamOf(root: RuntimeWorktreeAgentRow, children: Map<string, RuntimeWorktreeAgentRow[]>) {
+  const team: RuntimeWorktreeAgentRow[] = []
+  const seen = new Set<string>([root.paneKey])
+  const walk = (paneKey: string): void => {
+    for (const child of children.get(paneKey) ?? []) {
+      if (!seen.has(child.paneKey)) {
+        seen.add(child.paneKey)
+        team.push(child)
+        walk(child.paneKey)
+      }
+    }
+  }
+  walk(root.paneKey)
+  return team
+}
+
+/** The card a workspace belongs to: its repository, or the folder itself for folder workspaces. */
+export function projectKeyOf(worktree: Worktree): string {
+  return worktree.repoId || `repo:${worktree.repo}`
 }
 
 /**
  * One card per repository (folder workspaces count as their own project), most recently active
- * first. Only top-level agents become teammates; subagents stay inside their parent's session.
+ * first. Top-level panes are the project's agents; panes a lead spawned are its teammates and stay
+ * under it. In-process subagents are neither: they live inside their parent's session.
  */
 export function buildProjectCards(worktrees: Worktree[], now: number): ProjectCard[] {
   const byRepo = new Map<string, ProjectCard>()
@@ -87,7 +120,7 @@ export function buildProjectCards(worktrees: Worktree[], now: number): ProjectCa
     if (worktree.isArchived) {
       continue
     }
-    const key = worktree.repoId || `repo:${worktree.repo}`
+    const key = projectKeyOf(worktree)
     const card =
       byRepo.get(key) ??
       ({
@@ -95,7 +128,8 @@ export function buildProjectCards(worktrees: Worktree[], now: number): ProjectCa
         repo: worktree.repo,
         repoId: worktree.repoId,
         worktrees: [],
-        teammates: [],
+        agents: [],
+        teammateCount: 0,
         needYou: 0,
         running: 0,
         finished: 0,
@@ -104,23 +138,36 @@ export function buildProjectCards(worktrees: Worktree[], now: number): ProjectCa
     byRepo.set(key, card)
     card.worktrees.push(worktree)
     card.lastActivityAt = Math.max(card.lastActivityAt, worktree.lastActivityAt ?? 0)
-    for (const row of worktree.agents ?? []) {
-      if (row.parentPaneKey) {
-        continue
+    const { rootRows, childrenByParentPaneKey } = buildAgentRowLineageTree(worktree.agents ?? [])
+    for (const root of rootRows) {
+      const team = sortAgentRows(
+        teamOf(root, childrenByParentPaneKey).map((row) => agentRowFor(worktree, row, now))
+      )
+      const agent: ProjectAgent = { ...agentRowFor(worktree, root, now), team }
+      card.agents.push(agent)
+      card.teammateCount += team.length
+      for (const row of [agent, ...team]) {
+        card.lastActivityAt = Math.max(card.lastActivityAt, row.updatedAt)
+        if (isAttentionState(row.state)) {
+          card.needYou += 1
+        } else if (isRunningState(row.state)) {
+          card.running += 1
+        } else {
+          card.finished += 1
+        }
       }
-      const teammate = teammateFor(worktree, row, now)
-      card.teammates.push(teammate)
-      card.lastActivityAt = Math.max(card.lastActivityAt, teammate.updatedAt)
     }
   }
   const cards = [...byRepo.values()]
   for (const card of cards) {
-    card.teammates = sortTeammates(card.teammates)
-    card.needYou = card.teammates.filter((t) => isAttentionState(t.state)).length
-    card.running = card.teammates.filter((t) => isRunningState(t.state)).length
-    card.finished = card.teammates.length - card.needYou - card.running
+    card.agents.sort((a, b) => agentUrgency(a) - agentUrgency(b) || b.updatedAt - a.updatedAt)
   }
   return cards.sort((a, b) => b.lastActivityAt - a.lastActivityAt || a.repo.localeCompare(b.repo))
+}
+
+/** The panes a focused session can switch between: the lead first, then its teammates. */
+export function agentTeamPaneKeys(agent: ProjectAgent): string[] {
+  return [agent.paneKey, ...agent.team.map((row) => row.paneKey)]
 }
 
 /** Swipe right: the top card goes to the back of the deck. */

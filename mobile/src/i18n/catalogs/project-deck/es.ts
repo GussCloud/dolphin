@@ -5,7 +5,6 @@ export const projectDeckEs: MobileLocaleMessages<typeof projectDeckEn> = {
   needYou: 'Te necesitan',
   running: 'En curso',
   finished: 'Terminados',
-  teammates: 'Compañeros',
   workspaces: { one: '{count} espacio de trabajo', other: '{count} espacios de trabajo' },
   open: 'Abrir',
   previous: 'Proyecto anterior',
@@ -18,5 +17,28 @@ export const projectDeckEs: MobileLocaleMessages<typeof projectDeckEn> = {
   back: 'Atrás',
   loading: 'Cargando compañeros…',
   projectGone: 'Este proyecto ya no está en este equipo.',
-  lead: 'líder'
+  lead: 'líder',
+  agentsLabel: 'Agentes',
+  teammatesCount: { one: '{count} compañero', other: '{count} compañeros' },
+  teamOf: { one: 'equipo de {count}', other: 'equipo de {count}' },
+  teamToggle: { one: 'Equipo · {count} compañero', other: 'Equipo · {count} compañeros' },
+  teamNeedYou: { one: '{count} te necesita', other: '{count} te necesitan' },
+  focusedView: 'Vista centrada en este agente',
+  allTabs: 'Ver todas las pestañas',
+  chat: 'Chat',
+  terminal: 'Terminal',
+  statNeedYou: 'Te necesitan',
+  summaryNeedYou: 'te necesitan',
+  summaryRunning: 'en curso',
+  summaryFinished: 'finalizados',
+  agentsCount: { one: '{count} agente', other: '{count} agentes' },
+  teammatesInTeam: { one: '{count} compañero en equipo', other: '{count} compañeros en equipo' },
+  filterHideSleeping: 'Ocultar suspendidos',
+  filterReposAll: 'Repositorios: todos',
+  filterReposCount: { one: 'Repositorios: {count}', other: 'Repositorios: {count}' },
+  filterSameAsList: 'Mismos filtros que la lista',
+  filterHiddenProjects: {
+    one: '{count} proyecto oculto por los filtros',
+    other: '{count} proyectos ocultos por los filtros'
+  }
 }

@@ -20,6 +20,7 @@ import {
 } from './mobile-terminal-tab-agent'
 import { colors } from '../theme/mobile-theme'
 import { QuickCommandsTabButton } from './QuickCommandsTabButton'
+import { MobileSessionFocusBar, useMobileSessionFocusTeam } from './MobileSessionFocusBar'
 import { styles } from './mobile-session-styles'
 import type { MobileSessionController } from './use-mobile-session-controller'
 import { sessionCatalog } from '../i18n/catalogs/session'
@@ -58,9 +59,12 @@ export function MobileSessionHeader({ controller }: { controller: MobileSessionC
     showConnectionRetry,
     terminalSummary,
     handlePanelTap,
-    showHeaderMoreButton
+    showHeaderMoreButton,
+    nativeChatController,
+    nativeChatTranscriptIsLocalReadable
   } = controller
   const t = useMobileTranslation(sessionCatalog)
+  const focusTeam = useMobileSessionFocusTeam()
   return (
     <SafeAreaView style={styles.sessionChrome} edges={['top']}>
       <View style={styles.sessionTopBar}>
@@ -121,7 +125,18 @@ export function MobileSessionHeader({ controller }: { controller: MobileSessionC
         ) : null}
       </View>
 
-      {visibleTabs.length > 0 && (
+      {focusTeam ? (
+        <MobileSessionFocusBar
+          team={focusTeam}
+          visibleTabs={visibleTabs}
+          activeSessionTabId={activeSessionTabId}
+          switchSessionTab={switchSessionTab}
+          isTabChatView={nativeChatController.isTabChatView}
+          toggleTabChatView={nativeChatController.toggleTabChatView}
+          nativeChatTranscriptIsLocalReadable={nativeChatTranscriptIsLocalReadable}
+        />
+      ) : null}
+      {!focusTeam && visibleTabs.length > 0 && (
         <View style={styles.tabBar}>
           {/* Why: tab taps must register on first press with the keyboard open instead of being eaten by dismissal (#5106). */}
           <ScrollView

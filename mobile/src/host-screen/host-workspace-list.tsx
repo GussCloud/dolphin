@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Pressable, RefreshControl, SectionList, Text, View } from 'react-native'
 import { ChevronDown, ChevronRight, Pin } from 'lucide-react-native'
 import { AuthFailedBanner } from '../components/AuthFailedBanner'
@@ -10,7 +11,7 @@ import { WorktreeListRow } from '../components/WorktreeListRow'
 import { colors, spacing } from '../theme/mobile-theme'
 import { getWorktreeRowIdentity } from '../worktree/worktree-host-row-identity'
 import { HostWorkspaceListStates } from '../worktree/host-workspace-list-states'
-import { getWorktreeStatus } from '../worktree/workspace-list-sections'
+import { filterWorktrees, getWorktreeStatus } from '../worktree/workspace-list-sections'
 import { repoColor } from '../worktree/repo-color'
 import { hostScreenStyles as styles } from './host-screen-styles'
 import { HostProjectDeck } from '../project-deck/HostProjectDeck'
@@ -46,6 +47,11 @@ export function HostWorkspaceList({ controller }: { controller: HostScreenContro
   } = controller
   const { rawSections, sections, uniqueRepoColors } = sectionsResult
   const t = useMobileTranslation(hostScreenCatalog)
+  // Why the list's own filter: a card must not show a workspace the list hides.
+  const deckWorktrees = useMemo(
+    () => filterWorktrees(displayWorktrees, state.filters, state.search),
+    [displayWorktrees, state.filters, state.search]
+  )
 
   return (
     <>
@@ -116,7 +122,13 @@ export function HostWorkspaceList({ controller }: { controller: HostScreenContro
       {/* Phones browse projects as a deck; search, tablets and the sidebar keep the grouped list. */}
       {sections.length > 0 && !embedded && !isWideLayout && !state.showSearch ? (
         <HostProjectDeck
-          worktrees={displayWorktrees}
+          worktrees={deckWorktrees}
+          unfilteredWorktrees={displayWorktrees}
+          hostName={state.hostName}
+          hideSleeping={state.filters.hideSleeping}
+          repoFilterCount={state.filters.filterRepoIds.size}
+          onToggleHideSleeping={settings.toggleHideSleeping}
+          onOpenRepoFilter={() => state.setShowFilterModal(true)}
           now={now}
           bottomInset={insets.bottom}
           refreshing={catalog.refreshing}

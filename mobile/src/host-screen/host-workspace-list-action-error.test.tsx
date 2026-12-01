@@ -69,6 +69,7 @@ function listWith(fields: { actionError: string; setActionError: (value: string)
       setActionError: fields.setActionError,
       catalogError: null,
       collapsedGroups: new Set(),
+      filters: { filterRepoIds: new Set(), hideSleeping: false, hideDefaultBranch: false },
       groupMode: 'none',
       repoIconsByName: new Map(),
       search: '',

@@ -1,32 +1,44 @@
 import { useRouter } from 'expo-router'
-import { ChevronLeft, MessageSquare, SquareTerminal } from 'lucide-react-native'
+import { ChevronLeft } from 'lucide-react-native'
+import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { AgentStateDot } from '../components/AgentStateDot'
-import { MobileAgentIcon } from '../components/MobileAgentIcon'
 import { worktreeActivate } from '../host-screen/host-screen-operations'
 import { projectDeckCatalog } from '../i18n/catalogs/project-deck'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { mobileSessionPath } from '../session/mobile-session-route'
-import { colors, spacing, typography } from '../theme/mobile-theme'
-import { agentStateLabel, formatTimeAgo } from '../worktree/agent-row-display'
-import { isAttentionState, isRunningState, type ProjectTeammate } from './project-deck-model'
+import { MobileRepoIcon } from '../components/MobileRepoIcon'
+import { colors, spacing } from '../theme/mobile-theme'
+import { repoColor } from '../worktree/repo-color'
+import { ProjectAgentBlock } from './ProjectAgentRows'
+import { agentTeamPaneKeys, type ProjectAgent, type ProjectAgentRow } from './project-deck-model'
 import { useProjectTeammates } from './use-project-teammates'
 
-/** A project's agents in the states the sidebar shows; tapping one opens its session on that agent. */
+/** A project's agents, each with its team folded under it; tapping one opens a session focused on it. */
 export function ProjectTeammatesScreen(props: { hostId: string; projectKey: string }) {
   const t = useMobileTranslation(projectDeckCatalog)
   const router = useRouter()
-  const { card, loaded, now, defaultView, client } = useProjectTeammates(
+  const { card, loaded, now, defaultView, hostName, client } = useProjectTeammates(
     props.hostId,
     props.projectKey
   )
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
 
-  function open(mate: ProjectTeammate): void {
+  function toggleTeam(agent: ProjectAgent): void {
+    setExpanded((current) => {
+      const next = new Set(current)
+      if (!next.delete(agent.key)) {
+        next.add(agent.key)
+      }
+      return next
+    })
+  }
+
+  function open(row: ProjectAgentRow, lead: ProjectAgent): void {
     if (client) {
       void worktreeActivate
         .request(client, {
-          worktree: `id:${mate.worktree.worktreeId}`,
+          worktree: `id:${row.worktree.worktreeId}`,
           notifyClients: false,
           navigation: 'caller'
         })
@@ -37,23 +49,13 @@ export function ProjectTeammatesScreen(props: { hostId: string; projectKey: stri
     router.push(
       mobileSessionPath({
         hostId: props.hostId,
-        worktreeId: mate.worktree.worktreeId,
-        name: mate.worktree.displayName || mate.worktree.repo,
-        paneKey: mate.paneKey
+        worktreeId: row.worktree.worktreeId,
+        name: row.worktree.displayName || row.worktree.repo,
+        paneKey: row.paneKey,
+        focusTeam: agentTeamPaneKeys(lead)
       })
     )
   }
-
-  const groups = card
-    ? ([
-        ['needYou', card.teammates.filter((m) => isAttentionState(m.state))],
-        ['running', card.teammates.filter((m) => isRunningState(m.state))],
-        [
-          'finished',
-          card.teammates.filter((m) => !isAttentionState(m.state) && !isRunningState(m.state))
-        ]
-      ] as const)
-    : []
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -67,105 +69,65 @@ export function ProjectTeammatesScreen(props: { hostId: string; projectKey: stri
           <ChevronLeft size={20} color={colors.textSecondary} />
         </Pressable>
         <View style={styles.titleWrap}>
-          <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
-            {card?.repo ?? ''}
+          <Text style={styles.hostTitle} numberOfLines={1}>
+            {hostName}
           </Text>
-          {card ? (
-            <Text style={styles.subtitle} numberOfLines={1}>
-              {t('workspaces', { count: card.worktrees.length })}
-            </Text>
-          ) : null}
         </View>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         {!loaded ? <Text style={styles.empty}>{t('loading')}</Text> : null}
         {loaded && !card ? <Text style={styles.empty}>{t('projectGone')}</Text> : null}
         {card ? (
-          <View style={styles.summary}>
-            <Chip color={colors.statusRed} value={card.needYou} label={t('needYou')} />
-            <Chip color={colors.agentWorking} value={card.running} label={t('running')} />
-            <Chip color={colors.agentDone} value={card.finished} label={t('finished')} />
+          <View style={styles.head}>
+            <View style={styles.repoIcon}>
+              <MobileRepoIcon repoIcon={null} size={22} color={repoColor(card.repo)} />
+            </View>
+            <View style={styles.titleWrap}>
+              <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
+                {card.repo}
+              </Text>
+              <Text style={styles.subtitle} numberOfLines={1}>
+                {[
+                  t('agentsCount', { count: card.agents.length }),
+                  card.teammateCount > 0
+                    ? t('teammatesInTeam', { count: card.teammateCount })
+                    : null,
+                  t('workspaces', { count: card.worktrees.length })
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            </View>
           </View>
         ) : null}
-        {card && card.teammates.length === 0 ? (
+        {card ? (
+          <View style={styles.summary}>
+            <Chip color={colors.statusRed} value={card.needYou} label={t('summaryNeedYou')} />
+            <Chip color={colors.agentWorking} value={card.running} label={t('summaryRunning')} />
+            <Chip color={colors.agentDone} value={card.finished} label={t('summaryFinished')} />
+          </View>
+        ) : null}
+        {card && card.agents.length === 0 ? (
           <Text style={styles.empty}>{t('noTeammates')}</Text>
         ) : null}
-        {groups.map(([key, mates]) =>
-          mates.length === 0 ? null : (
-            <View key={key}>
-              <Text style={styles.group}>
-                {t(key)} <Text style={styles.groupCount}>{mates.length}</Text>
-              </Text>
-              {mates.map((mate) => (
-                <TeammateRow
-                  key={mate.key}
-                  mate={mate}
-                  now={now}
-                  view={defaultView}
-                  viewLabel={defaultView === 'chat' ? t('opensChat') : t('opensTerminal')}
-                  onPress={() => open(mate)}
-                />
-              ))}
-            </View>
-          )
-        )}
+        {card && card.agents.length > 0 ? (
+          <Text style={styles.group}>
+            {t('agentsLabel')} <Text style={styles.groupCount}>{card.agents.length}</Text>
+          </Text>
+        ) : null}
+        {card?.agents.map((agent) => (
+          <ProjectAgentBlock
+            key={agent.key}
+            agent={agent}
+            now={now}
+            view={defaultView}
+            expanded={expanded.has(agent.key)}
+            onToggleTeam={() => toggleTeam(agent)}
+            onOpen={(row) => open(row, agent)}
+          />
+        ))}
       </ScrollView>
     </SafeAreaView>
-  )
-}
-
-function TeammateRow(props: {
-  mate: ProjectTeammate
-  now: number
-  view: 'chat' | 'terminal'
-  viewLabel: string
-  onPress: () => void
-}) {
-  const { mate } = props
-  const attention = isAttentionState(mate.state)
-  const ViewIcon = props.view === 'chat' ? MessageSquare : SquareTerminal
-  return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.row,
-        attention && styles.rowAttention,
-        pressed && styles.rowPressed
-      ]}
-      onPress={props.onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${mate.name}, ${agentStateLabel(mate.state)}`}
-      testID={`teammate-${mate.paneKey}`}
-    >
-      <View style={styles.agent}>
-        {mate.agentType ? <MobileAgentIcon agentId={mate.agentType} size={18} /> : null}
-        <View style={styles.agentState}>
-          <AgentStateDot state={mate.state} />
-        </View>
-      </View>
-      <View style={styles.main}>
-        <View style={styles.rowTop}>
-          <Text style={styles.name} numberOfLines={1}>
-            {mate.name}
-          </Text>
-          <Text style={styles.time}>{formatTimeAgo(mate.updatedAt, props.now)}</Text>
-        </View>
-        <Text style={styles.message} numberOfLines={2}>
-          {mate.message}
-        </Text>
-        <View style={styles.rowFoot}>
-          <Text style={[styles.state, attention && styles.stateAttention]}>
-            {agentStateLabel(mate.state)}
-          </Text>
-          <Text style={styles.branch} numberOfLines={1}>
-            {mate.worktree.branch}
-          </Text>
-          <View style={styles.opens}>
-            <ViewIcon size={11} color={colors.textMuted} />
-            <Text style={styles.opensText}>{props.viewLabel}</Text>
-          </View>
-        </View>
-      </View>
-    </Pressable>
   )
 }
 
@@ -190,8 +152,25 @@ const styles = StyleSheet.create({
   },
   back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   titleWrap: { flex: 1, minWidth: 0 },
-  title: { color: colors.textPrimary, fontSize: 18, fontWeight: '700' },
-  subtitle: { color: colors.textSecondary, fontSize: 12 },
+  hostTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md
+  },
+  repoIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 13,
+    backgroundColor: colors.bgRaised,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  title: { color: colors.textPrimary, fontSize: 20, fontWeight: '700' },
+  subtitle: { color: colors.textSecondary, fontSize: 12, marginTop: 1 },
   content: { paddingBottom: spacing.xl * 3 },
   empty: { color: colors.textMuted, fontSize: 13, padding: spacing.xl },
   summary: {
@@ -230,51 +209,5 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 6
   },
-  groupCount: { fontWeight: '500' },
-  row: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    paddingVertical: spacing.md,
-    paddingLeft: 18,
-    paddingRight: spacing.xl,
-    borderLeftWidth: 2,
-    borderLeftColor: 'transparent'
-  },
-  rowAttention: { borderLeftColor: colors.statusRed },
-  rowPressed: { backgroundColor: colors.bgPanel },
-  agent: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: colors.bgRaised,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  agentState: {
-    position: 'absolute',
-    right: -3,
-    bottom: -3,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: colors.bgBase,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  main: { flex: 1, minWidth: 0 },
-  rowTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  name: { color: colors.textPrimary, fontSize: 14, fontWeight: '600', flexShrink: 1 },
-  time: { marginLeft: 'auto', color: colors.textMuted, fontSize: 11 },
-  message: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, marginTop: 3 },
-  rowFoot: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, minWidth: 0 },
-  state: { color: colors.textSecondary, fontSize: 11, fontWeight: '600' },
-  stateAttention: { color: colors.statusRed },
-  branch: {
-    color: colors.textMuted,
-    fontSize: 11,
-    fontFamily: typography.monoFamily,
-    flexShrink: 1
-  },
-  opens: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4 },
-  opensText: { color: colors.textMuted, fontSize: 11 }
+  groupCount: { fontWeight: '500' }
 })
