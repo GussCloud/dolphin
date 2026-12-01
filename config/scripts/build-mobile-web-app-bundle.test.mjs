@@ -620,11 +620,11 @@ describe('the Phase C budget', () => {
     // the sweep, where `4r + 16` granted four, so re-measuring a tree whose routes share more
     // moves it out.
     // The i18n catalogs' re-measure (69 to 77 at the swept tree) moved it in from 32, and the
-    // project route's (77 to 84, worst route 9 to 12) moved it in from 31 to 28.
+    // project route's (77 to 83, worst route 9 to 12) moved it in from 31 to 28.
     expect(await readMobileWebBundleMaxAssets()).toBe(MOBILE_WEB_BUNDLE_MAX_ASSETS)
-    expect(assertAssetCeilingFitsShell(27, 42, MOBILE_WEB_BUNDLE_MAX_ASSETS)).toBe(251)
+    expect(assertAssetCeilingFitsShell(27, 42, MOBILE_WEB_BUNDLE_MAX_ASSETS)).toBe(250)
     expect(() => assertAssetCeilingFitsShell(28, 42, MOBILE_WEB_BUNDLE_MAX_ASSETS)).toThrow(
-      /263 .*256/
+      /262 .*256/
     )
   })
 })
