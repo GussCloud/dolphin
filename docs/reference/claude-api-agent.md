@@ -65,8 +65,13 @@ chat runs through the same `query()` transport as plan Claude chats, and Dolphin
 the child's env lacks it, so a Dolphin started from inside a Claude Code shell passes its inherited
 value on.
 
-With structured chat off the launch stays the PTY TUI, as before: the host serves no structured
-session without that setting. An explicit `claude-api` command override, a WSL project runtime, a
+**It needs Settings > Experimental > Chat UI > "Use updated structured native chat" on.** That is
+the only switch: "open agent tabs in chat" and the Chat UI default view do not matter for
+`claude-api`. Why it is required: the host refuses every `agentSession.*` call while it is off
+(`supportsStructuredAgentSessions`), and the renderer does not sync structured tabs then. The
+switch only shows while Chat UI is on with the chat default view, so a user who prefers terminal
+tabs turns it on there and can then set the default view back to terminal; `claude-api` keeps
+opening as a chat. With it off the launch stays the PTY TUI, as before. An explicit `claude-api` command override, a WSL project runtime, a
 floating workspace, SSH and paired hosts keep the PTY path too (`claudeApiOpensAsStructuredChat`,
 `src/shared/structured-native-chat-launch-route.ts`), where the PTY rules above refuse SSH and WSL.
 Launches from the `dolphin` CLI and orchestration dispatch still start the PTY.
@@ -97,8 +102,11 @@ Launches from the `dolphin` CLI and orchestration dispatch still start the PTY.
   tabs pass no view toggle (`tab-bar-item-surface.tsx`) and the shortcut acts on terminal tabs only.
 - **Agent Teams.** `claude-api-agent-teams` stays on the PTY: Agent Teams needs the TUI, so an org
   that refuses interactive requests cannot run API Agent Teams.
-- **Status.** Structured chats publish status as `claude`, so the sidebar shows Claude, not
-  Claude (API), for these chats.
+- **Status.** The status summary clients receive still says `claude`. The host's status row gets
+  `displayAgentType: 'claude-api'` from the record (`StructuredAgentSessionStatusPresentation`,
+  passed to the sink beside the summary), so the sidebar, `worktree ps` and mobile rows show
+  Claude (API), as they do for API panes. The chat tab's own label comes from the host's tab
+  snapshot and still says Claude; changing it would change what the host publishes to clients.
 
 ## Profile preparation
 
