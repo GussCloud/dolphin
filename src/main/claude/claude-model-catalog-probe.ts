@@ -3,6 +3,7 @@ import { commandBackslashMode } from '../text-generation/commit-message-text-gen
 import { spawnSourceControlAgent } from '../text-generation/source-control-agent-launch'
 import { claudeConfigDirEnvPatch } from './claude-config-dir-pin'
 import {
+  resolveClaudeApiStructuredInvocation,
   resolveClaudeStructuredInvocation,
   type ClaudeStructuredLaunchResolverDeps
 } from './claude-structured-launch-resolution'
@@ -13,7 +14,12 @@ import type {
 
 export type ClaudeModelCatalogProbeDeps = Pick<
   ClaudeStructuredLaunchResolverDeps,
-  'resolveCommand' | 'resolveEnv' | 'resolveInheritedEnv' | 'resolveAuthPolicy'
+  | 'resolveCommand'
+  | 'resolveEnv'
+  | 'resolveInheritedEnv'
+  | 'resolveAuthPolicy'
+  | 'prepareClaudeApiLaunchEnv'
+  | 'resolveClaudeApiEnv'
 > & {
   authSwitchSettleTimeoutMs?: number
   /** Test seams; production runs the one-shot listing child. */
@@ -30,13 +36,16 @@ export type ClaudeModelCatalogProbeDeps = Pick<
 export function createClaudeModelCatalogProbe(
   deps: ClaudeModelCatalogProbeDeps
 ): AgentModelCatalogProbe {
-  return async (accountHomePath: string): Promise<AgentModelCatalogSuccess> => {
-    // Same pin rule as the session spawn: naming the CLI's default dir would move
-    // it off the default Keychain item and list under another identity.
-    const { command, env } = await resolveClaudeStructuredInvocation(deps, (base) => ({
-      ...base,
-      ...claudeConfigDirEnvPatch(accountHomePath, { env: base })
-    }))
+  return async (accountHomePath, record): Promise<AgentModelCatalogSuccess> => {
+    // A `claude-api` chat lists under its own account's key and profile, never the plan's login.
+    // Otherwise the session spawn's pin rule: naming the CLI's default dir would move it off the
+    // default Keychain item and list under another identity.
+    const { command, env } = record?.claudeApiAccountId
+      ? await resolveClaudeApiStructuredInvocation(deps, record)
+      : await resolveClaudeStructuredInvocation(deps, (base) => ({
+          ...base,
+          ...claudeConfigDirEnvPatch(accountHomePath, { env: base })
+        }))
     const result = await (deps.discover ?? discoverModelsLocal)({
       agentId: 'claude',
       env,

@@ -213,6 +213,25 @@ describe('Claude structured session publishes before the CLI answers initialize'
     })
   })
 
+  it('starts an API-key session, which reports a key and no OAuth token', async () => {
+    // Captured from Claude Code 2.1.334 (SDK 0.3.251 initializationResult()).
+    const claude = fakeClaude({
+      initAccount: {
+        tokenSource: 'none',
+        apiKeySource: 'ANTHROPIC_API_KEY',
+        apiProvider: 'firstParty'
+      }
+    })
+    const { adapter, events } = startingAdapter(claude)
+    await adapter.acquire(ACQUIRE)
+    await adapter.drainStartup('session-1')
+    await adapter.drainObservedExits()
+
+    expect(events.some((event) => event.type === 'started')).toBe(true)
+    expect(events.some((event) => event.type === 'ended')).toBe(false)
+    await adapter.closeAll()
+  })
+
   it('ends an unauthenticated start with sign-in guidance', async () => {
     const claude = fakeClaude({ initAccount: { apiProvider: 'firstParty', tokenSource: 'none' } })
     const { adapter, events } = startingAdapter(claude)

@@ -44,6 +44,7 @@ export function structuredAgentSessionCreateFingerprint(input: {
   agent: 'claude' | 'codex'
   resumeFrom?: { providerSessionId: string }
   tabId?: string
+  ownCredentials?: 'claude-api'
 }): string {
   return structuredAgentSessionPayloadFingerprint({
     method: 'agentSession.create',
@@ -56,7 +57,9 @@ export function structuredAgentSessionCreateFingerprint(input: {
       resumeFrom: input.resumeFrom,
       // The host digests the same field; a retry naming another tab still replays with the
       // recorded one, since the host owns the id.
-      tabId: input.tabId
+      tabId: input.tabId,
+      // Which credential bills the chat is identity: a retry must never replay it as a plan chat.
+      ownCredentials: input.ownCredentials
     }
   })
 }

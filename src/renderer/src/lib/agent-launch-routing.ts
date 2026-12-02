@@ -1,6 +1,7 @@
 import type { GlobalSettings } from '../../../shared/global-settings-types'
 import type { ProjectExecutionRuntimeResolution } from '../../../shared/project-execution-runtime'
 import {
+  claudeApiOpensAsStructuredChat,
   prefersStructuredNativeChatByDefault,
   resolveStructuredNativeChatSupport
 } from '../../../shared/structured-native-chat-launch-route'
@@ -39,6 +40,12 @@ export type AgentLaunchRoutingInput = {
 }
 
 export function resolveAgentLaunchRoute(input: AgentLaunchRoutingInput): AgentLaunchRoute {
+  if (
+    input.agent === 'claude-api' &&
+    claudeApiOpensAsStructuredChat(input.settings, structuredSupportInput(input))
+  ) {
+    return 'structured-native-chat'
+  }
   // Why: structured eligibility is decided before the view-mode decider. That decider applies the
   // terminal mirror gate (a TUI cannot clear more than forty lines of prefilled draft), which has
   // no meaning for a session that seeds the composer store directly. Its other gates are already
@@ -66,15 +73,22 @@ export function resolveAgentLaunchRoute(input: AgentLaunchRoutingInput): AgentLa
 export function structuredAgentLaunchSupported(
   input: Omit<AgentLaunchRoutingInput, 'launchText'>
 ): boolean {
+  if (input.agent === 'claude-api') {
+    return claudeApiOpensAsStructuredChat(input.settings, structuredSupportInput(input))
+  }
   return (
     input.settings?.experimentalStructuredNativeChat === true &&
-    resolveStructuredNativeChatSupport({
-      agent: input.agent,
-      executionHostId: input.executionHostId,
-      hostCapabilities: input.hostCapabilities,
-      workspaceKind: input.workspaceKind,
-      projectRuntime: input.projectRuntime,
-      requiresTuiLaunchCommand: input.requiresTuiLaunchCommand
-    }).supported
+    resolveStructuredNativeChatSupport({ ...structuredSupportInput(input), agent: input.agent })
+      .supported
   )
+}
+
+function structuredSupportInput(input: Omit<AgentLaunchRoutingInput, 'launchText'>) {
+  return {
+    executionHostId: input.executionHostId,
+    hostCapabilities: input.hostCapabilities,
+    workspaceKind: input.workspaceKind,
+    projectRuntime: input.projectRuntime,
+    requiresTuiLaunchCommand: input.requiresTuiLaunchCommand
+  }
 }

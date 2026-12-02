@@ -18,7 +18,12 @@ import { claudeAuthDiagnostic } from './claude-structured-init-proof'
 import { createClaudeJournalTranslator } from './claude-structured-journal-translation'
 import { readClaudeStructuredSessionOptions } from './claude-structured-session-options'
 import type { ClaudeSession } from './claude-structured-session-state'
-import { CLAUDE_STRUCTURED_BASE_OPTIONS } from './claude-structured-launch-resolution'
+import { CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS } from '../../shared/claude-api-provider'
+import {
+  CLAUDE_STRUCTURED_BASE_OPTIONS,
+  createClaudeStructuredLaunchResolver
+} from './claude-structured-launch-resolution'
+import { agentSessionRecordFixture } from '../../shared/agent-session-record.test-fixture'
 
 // These drive the real SDK against the scripted fake CLI, so every assertion is
 // about the environment, argv and frames a real child actually saw.
@@ -154,6 +159,102 @@ describe('Claude stream-json connection', () => {
     })
 
     expect(captured?.systemPrompt).toEqual({ type: 'preset', preset: 'claude_code' })
+  })
+
+  it("lets the SDK name itself only where the launch drops Dolphin's inherited entrypoint", async () => {
+    // A Dolphin started from a Claude Code shell inherits the interactive CLI's stamp.
+    vi.stubEnv('CLAUDE_CODE_ENTRYPOINT', 'cli')
+    const apiScenario = scriptScenario([HOLD_OPEN])
+    await open({
+      ...launchFor(apiScenario),
+      withoutInheritedEnvKeys: ['CLAUDE_CODE_ENTRYPOINT']
+    })
+    expect(childEnv().CLAUDE_CODE_ENTRYPOINT).toBe('sdk-ts')
+
+    const plainScenario = scriptScenario([HOLD_OPEN])
+    await open(launchFor(plainScenario))
+    expect(childEnv().CLAUDE_CODE_ENTRYPOINT).toBe('cli')
+  })
+
+  it("keeps Dolphin's own endpoint routing away from an API chat's key, not a plain chat's", async () => {
+    // Dolphin started from a DeepSeek pane, say: this routing would send the Anthropic key there.
+    vi.stubEnv('ANTHROPIC_BASE_URL', 'https://api.deepseek.invalid/anthropic')
+    vi.stubEnv('CLAUDE_CODE_USE_BEDROCK', '1')
+    vi.stubEnv('Anthropic_Model', 'deepseek-chat')
+    const apiScenario = scriptScenario([HOLD_OPEN])
+    await open({
+      ...launchFor(apiScenario, {
+        ANTHROPIC_API_KEY: 'sk-ant-account-key',
+        CLAUDE_CONFIG_DIR: '/profiles/api1/config'
+      }),
+      withoutInheritedEnvKeys: CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS
+    })
+    const api = childEnv()
+    expect(api.ANTHROPIC_BASE_URL).toBeUndefined()
+    expect(api.CLAUDE_CODE_USE_BEDROCK).toBeUndefined()
+    if (process.platform === 'win32') {
+      expect(api.Anthropic_Model).toBeUndefined()
+    }
+    expect(api.ANTHROPIC_API_KEY).toBe('sk-ant-account-key')
+    expect(api.CLAUDE_CONFIG_DIR).toBe('/profiles/api1/config')
+
+    const plainScenario = scriptScenario([HOLD_OPEN])
+    await open(launchFor(plainScenario))
+    expect(childEnv().ANTHROPIC_BASE_URL).toBe('https://api.deepseek.invalid/anthropic')
+    expect(childEnv().CLAUDE_CODE_USE_BEDROCK).toBe('1')
+  })
+
+  it('composes the resolved API launch with the transport into an env routed only to the account', async () => {
+    vi.stubEnv('ANTHROPIC_BASE_URL', 'https://api.deepseek.invalid/anthropic')
+    vi.stubEnv('CLAUDE_CODE_USE_VERTEX', '1')
+    vi.stubEnv('ANTHROPIC_AUTH_TOKEN', 'plan-token')
+    vi.stubEnv('CLAUDE_CODE_ENTRYPOINT', 'cli')
+    const scenario = scriptScenario([HOLD_OPEN])
+    const inherited = {
+      ...scenario.env,
+      ANTHROPIC_BASE_URL: 'https://api.deepseek.invalid/anthropic'
+    }
+    const record = { ...agentSessionRecordFixture(), claudeApiAccountId: 'api1' }
+    const launch = await createClaudeStructuredLaunchResolver({
+      store: { getRecord: () => record },
+      resolveWorkspacePath: async () => scenario.cwd,
+      resolveCommand: () => FAKE_CLI,
+      resolveInheritedEnv: async () => ({ ...inherited }),
+      resolveAuthPolicy: () => ({ stripAuthEnv: false }),
+      hasTranscript: async () => false,
+      prepareClaudeApiLaunchEnv: async () => ({
+        CLAUDE_CONFIG_DIR: record.accountHome.path,
+        ANTHROPIC_API_KEY: 'sk-ant-account-key',
+        DOLPHIN_CLAUDE_PROVIDER: 'anthropic-api',
+        DOLPHIN_CLAUDE_API_ACCOUNT: 'api1'
+      })
+    })({
+      identity: {
+        sessionId: record.sessionId,
+        workspaceId: record.location.workspaceId,
+        hostId: 'local',
+        agent: 'claude',
+        providerHandle: { kind: 'claude', sessionId: 'provider-session-alpha-1', leafUuid: null }
+      }
+    })
+    await open({
+      pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
+      options: launch.options,
+      cwd: launch.cwd,
+      ...(launch.env ? { env: launch.env } : {}),
+      ...(launch.withoutInheritedEnvKeys
+        ? { withoutInheritedEnvKeys: launch.withoutInheritedEnvKeys }
+        : {})
+    })
+    const env = childEnv()
+    expect(env).toMatchObject({
+      ANTHROPIC_API_KEY: 'sk-ant-account-key',
+      CLAUDE_CONFIG_DIR: record.accountHome.path,
+      CLAUDE_CODE_ENTRYPOINT: 'sdk-ts'
+    })
+    expect(env.ANTHROPIC_BASE_URL).toBeUndefined()
+    expect(env.CLAUDE_CODE_USE_VERTEX).toBeUndefined()
+    expect(env.ANTHROPIC_AUTH_TOKEN).toBeUndefined()
   })
 
   it('hands the child a derived environment, the resolved CLI path, and keeps the pid', async () => {
@@ -737,6 +838,18 @@ describe('the managed-auth live gate', () => {
 
     await until(() => (hasLiveClaudePtys() ? null : true), 'the auth gate to drain')
     expect(hasLiveClaudePtys()).toBe(false)
+  }, 30_000)
+
+  it("never holds the managed login's gate for an API-key child", async () => {
+    await until(() => (hasLiveClaudePtys() ? null : true), 'a drained auth gate')
+    const scenario = scriptScenario([
+      { emit: { type: 'system', subtype: 'init', session_id: SESSION_ID, uuid: 'init-1' } },
+      { wait: HOLD_OPEN }
+    ])
+    const connection = await open({ ...launchFor(scenario), ownCredentials: true })
+
+    expect(hasLiveClaudePtys()).toBe(false)
+    await connection.close()
   }, 30_000)
 
   it('releases when the child dies on its own rather than through close()', async () => {

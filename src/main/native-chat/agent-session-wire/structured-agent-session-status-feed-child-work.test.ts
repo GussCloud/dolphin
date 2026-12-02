@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AgentChildWorkEvidence } from '../../../shared/agent-status-child-work-evidence'
 import { makeStructuredAgentStatusSubject } from '../../../shared/agent-status-subject'
+import type { AgentSessionRecord } from '../../../shared/agent-session-record'
+import { agentSessionRecordFixture } from '../../../shared/agent-session-record.test-fixture'
 import { createTrackedJournalOpener } from '../agent-session-journal/journal-store-test-open'
 import {
   StructuredAgentSessionStatusFeed,
@@ -25,7 +27,10 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
-async function feedWith(sink: StructuredAgentSessionStatusSink) {
+async function feedWith(
+  sink: StructuredAgentSessionStatusSink,
+  record: AgentSessionRecord | null = null
+) {
   const journal = await journals.open({
     identity: {
       sessionId: SESSION,
@@ -39,7 +44,7 @@ async function feedWith(sink: StructuredAgentSessionStatusSink) {
   const session = indexedStatusFeedSession({ journal })
   return new StructuredAgentSessionStatusFeed({
     sessions: new Map([[SESSION, session]]),
-    getRecord: () => null,
+    getRecord: () => record,
     now: () => 1_000,
     statusSink: () => sink
   })
@@ -82,5 +87,26 @@ describe('structured status feed child work', () => {
     expect(() => feed.publishChildWork(SESSION, EVIDENCE)).not.toThrow()
     expect(warn).toHaveBeenCalledOnce()
     warn.mockRestore()
+  })
+})
+
+describe('structured status feed display identity', () => {
+  it("presents a chat billed to an API account as claude-api, from the host's record only", async () => {
+    const apiSink = { publish: vi.fn(), forget: vi.fn() }
+    const apiFeed = await feedWith(apiSink, {
+      ...agentSessionRecordFixture(),
+      claudeApiAccountId: 'api1'
+    })
+    apiFeed.publish(SESSION)
+    expect(apiSink.publish.mock.calls[0]?.[2]).toEqual({ displayAgentType: 'claude-api' })
+    // The summary itself stays what remote clients already decode.
+    expect(apiSink.publish.mock.calls[0]?.[0]).not.toHaveProperty('displayAgentType')
+
+    await journals.closeAll()
+    await rm(join(root, SESSION), { recursive: true, force: true })
+    const planSink = { publish: vi.fn(), forget: vi.fn() }
+    const planFeed = await feedWith(planSink, agentSessionRecordFixture())
+    planFeed.publish(SESSION)
+    expect(planSink.publish.mock.calls[0]).toHaveLength(2)
   })
 })

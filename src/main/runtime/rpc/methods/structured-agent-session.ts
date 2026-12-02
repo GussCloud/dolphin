@@ -132,7 +132,13 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
       if (!supportsStructuredSessions(ctx)) {
         throw new Error('structured_agent_session_unsupported')
       }
-      return ctx.runtime.getStructuredAgentSessionCreateSupport(params.worktree, params.agent)
+      return params.ownCredentials
+        ? ctx.runtime.getStructuredAgentSessionCreateSupport(
+            params.worktree,
+            params.agent,
+            params.ownCredentials
+          )
+        : ctx.runtime.getStructuredAgentSessionCreateSupport(params.worktree, params.agent)
     }
   }),
   defineMethod({
@@ -165,7 +171,8 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
             agent: params.agent as 'claude' | 'codex',
             caller: callerFor(ctx),
             ...(params.resumeFrom ? { resumeFrom: params.resumeFrom } : {}),
-            ...(params.tabId ? { tabId: params.tabId } : {})
+            ...(params.tabId ? { tabId: params.tabId } : {}),
+            ...(params.ownCredentials ? { ownCredentials: params.ownCredentials } : {})
           })
         }
         const { host, attachParams } = await resolveClientSuppliedAttach(params, ctx)

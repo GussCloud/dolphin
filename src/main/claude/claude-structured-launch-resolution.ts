@@ -5,6 +5,7 @@ import type {
   PermissionMode
 } from '@anthropic-ai/claude-agent-sdk'
 import type { AgentSessionJournalIdentity } from '../../shared/agent-session-journal-types'
+import type { AgentSessionRecord } from '../../shared/agent-session-record'
 import { agentSessionProviderHandleChainHead } from '../../shared/agent-session-provider-handle'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host'
 import { withCliRuntimeOnPath } from '../../shared/node-cli-command-resolution'
@@ -26,6 +27,12 @@ import {
   type ClaudeManagedAccountGateSettings
 } from '../native-chat/claude-structured-managed-account-support'
 import { resolveClaudeCommand } from '../codex-cli/command'
+import { CLAUDE_API_ACCOUNTS_UNAVAILABLE_MESSAGE } from '../claude-api/claude-api-launch'
+import {
+  CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS,
+  withoutClaudeApiConflictingEnv
+} from '../../shared/claude-api-provider'
+import { deletePlatformEnvKeys } from '../../shared/platform-env-key-deletion'
 import { resolveSessionFilePath } from '../native-chat/session-file-resolver'
 import { withoutInheritedClaudeConfigDir } from './claude-config-dir-pin'
 import type { AgentSessionRecordStore } from '../runtime/agent-session-record-store'
@@ -102,10 +109,16 @@ export type ClaudeStructuredLaunch = {
   /** Lineage: the record's chain already heads this provider session, so the child continues it
    *  even when no transcript exists to `--resume`. Never derived from the launch mode. */
   continuesChain: boolean
+  /** Keys the transport must not inherit from Dolphin's own env (it still keeps `env`'s). */
+  withoutInheritedEnvKeys?: readonly string[]
+  /** An API-key child: it never holds the managed login's OAuth-refresh gate. */
+  ownCredentials?: true
 }
 
 export type ClaudeStructuredLaunchResolverDeps = {
-  store: AgentSessionRecordStore
+  /** How long an in-flight account switch may hold a launch before it is refused. */
+  authSwitchSettleTimeoutMs?: number
+  store: Pick<AgentSessionRecordStore, 'getRecord'>
   resolveWorkspacePath: (workspaceId: string) => Promise<string>
   resolveCommand?: () => string
   resolveEnv?: () =>
@@ -123,8 +136,6 @@ export type ClaudeStructuredLaunchResolverDeps = {
   resolveAuthPolicy: () => Promise<ClaudeStructuredAuthPolicy> | ClaudeStructuredAuthPolicy
   /** The user's Agent Permissions setting, re-read per acquisition. Absent means prompting. */
   resolvePermissionMode?: () => Promise<PermissionMode> | PermissionMode
-  /** How long an in-flight account switch may hold a launch before it is refused. */
-  authSwitchSettleTimeoutMs?: number
   /** Account state for the managed-account gate; null when it cannot be read, which refuses. */
   readManagedAccountGate?: () => ClaudeManagedAccountGateSettings | null
   /**
@@ -132,6 +143,14 @@ export type ClaudeStructuredLaunchResolverDeps = {
    * pinned credential is the only auth this launch may use. Throws when that account is gone.
    */
   preparePinnedAccountHome?: (configDir: string) => Promise<boolean>
+  /**
+   * The account env (`CLAUDE_CONFIG_DIR`, `ANTHROPIC_API_KEY`, provider marker) of a chat whose
+   * record names a `claudeApiAccountId`, read fresh per acquisition. Throws when the account cannot
+   * bill; absent refuses every such chat.
+   */
+  prepareClaudeApiLaunchEnv?: (record: AgentSessionRecord) => Promise<Record<string, string>>
+  /** The user's env overlay for the `claude-api` agent; replaces `resolveEnv` for those chats. */
+  resolveClaudeApiEnv?: ClaudeStructuredLaunchResolverDeps['resolveEnv']
   /** Whether Claude wrote a transcript for this id; defaults to the transcript resolver. */
   hasTranscript?: (input: {
     providerSessionId: string
@@ -218,6 +237,59 @@ export async function assertClaudeAuthSwitchSettled(
   }
 }
 
+type ClaudeApiInvocationDeps = Pick<
+  ClaudeStructuredLaunchResolverDeps,
+  | 'resolveCommand'
+  | 'resolveInheritedEnv'
+  | 'authSwitchSettleTimeoutMs'
+  | 'prepareClaudeApiLaunchEnv'
+  | 'resolveClaudeApiEnv'
+>
+
+/**
+ * The binary and env of a `claude-api` chat's child, shared by its launch and its model listing so
+ * both bill the record's account: ambient auth and `CLAUDE_API_CONFLICTING_ENV_KEYS` are stripped,
+ * the user's `claude-api` overlay applies, and the account env lands last. Throws the pre-spawn
+ * error when the account cannot bill, so nothing starts.
+ */
+export async function resolveClaudeApiStructuredInvocation(
+  deps: ClaudeApiInvocationDeps,
+  record: AgentSessionRecord,
+  decorateEnv: (env: Record<string, string>) => Record<string, string> = (env) => env
+): Promise<ClaudeStructuredInvocation> {
+  // Why refuse rather than continue: without the account env the child would run on whatever
+  // login the profile or the environment offers, which bills someone other than this chat's account.
+  if (!deps.prepareClaudeApiLaunchEnv) {
+    throw new AgentSessionPreSpawnError(CLAUDE_API_ACCOUNTS_UNAVAILABLE_MESSAGE)
+  }
+  let accountEnv: Record<string, string>
+  try {
+    accountEnv = await deps.prepareClaudeApiLaunchEnv(record)
+  } catch (error) {
+    throw new AgentSessionPreSpawnError(error)
+  }
+  return resolveClaudeStructuredInvocation(
+    {
+      ...(deps.resolveCommand ? { resolveCommand: deps.resolveCommand } : {}),
+      resolveInheritedEnv: async () => {
+        const inherited = deps.resolveInheritedEnv
+          ? await deps.resolveInheritedEnv()
+          : cloneDefinedEnv(process.env)
+        const next = { ...inherited }
+        deletePlatformEnvKeys(next, CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS)
+        return next
+      },
+      ...(deps.authSwitchSettleTimeoutMs !== undefined
+        ? { authSwitchSettleTimeoutMs: deps.authSwitchSettleTimeoutMs }
+        : {}),
+      ...(deps.resolveClaudeApiEnv ? { resolveEnv: deps.resolveClaudeApiEnv } : {}),
+      // Like a pinned account: the key is the only credential this child may use.
+      resolveAuthPolicy: () => ({ stripAuthEnv: true })
+    },
+    (base) => ({ ...decorateEnv(withoutClaudeApiConflictingEnv(base)), ...accountEnv })
+  )
+}
+
 export function claudeSessionIdForDolphinSession(sessionId: string): string {
   const bytes = createHash('sha256').update(`dolphin-claude:${sessionId}`).digest().subarray(0, 16)
   bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40
@@ -249,10 +321,13 @@ export function createClaudeStructuredLaunchResolver(
     if (record.accountHome.variable !== 'CLAUDE_CONFIG_DIR') {
       throw new Error(`claude sessions pin CLAUDE_CONFIG_DIR, not ${record.accountHome.variable}`)
     }
+    const claudeApi = record.claudeApiAccountId !== undefined
     // Every acquisition, not just the first: the account state can change under a live session, and
     // a reacquire after an unexpected exit would otherwise spawn under whatever it has become.
-    // Codex has no gate here — it resolves its account on a different path.
+    // Codex has no gate here — it resolves its account on a different path. An API chat never runs
+    // on the ambient login this gate protects; its own account is checked below instead.
     if (
+      !claudeApi &&
       deps.readManagedAccountGate &&
       !structuredClaudeMatchesActiveManagedAccount(deps.readManagedAccountGate())
     ) {
@@ -287,11 +362,12 @@ export function createClaudeStructuredLaunchResolver(
     const permission = claudeStructuredPermissionOptions(
       (await deps.resolvePermissionMode?.()) ?? 'default'
     )
-    const pinnedHome = (await deps.preparePinnedAccountHome?.(record.accountHome.path)) === true
+    const pinnedHome =
+      !claudeApi && (await deps.preparePinnedAccountHome?.(record.accountHome.path)) === true
     const invocationDeps = pinnedHome
       ? { ...deps, resolveAuthPolicy: () => ({ stripAuthEnv: true }) }
       : deps
-    const { command, env } = await resolveClaudeStructuredInvocation(invocationDeps, (base) =>
+    const decorateEnv = (base: Record<string, string>): Record<string, string> =>
       // Only a dispatched structured worker gets the orchestration identity and the Dolphin CLI on
       // PATH; an ordinary chat session's env passes through untouched.
       structuredWorkerChildIdentityEnv(record.sessionId, {
@@ -299,7 +375,9 @@ export function createClaudeStructuredLaunchResolver(
         // The turn translator relies on Claude's authoritative idle frame when no result arrives.
         [CLAUDE_SESSION_STATE_EVENTS_ENV]: '1'
       })
-    )
+    const { command, env } = claudeApi
+      ? await resolveClaudeApiStructuredInvocation(deps, record, decorateEnv)
+      : await resolveClaudeStructuredInvocation(invocationDeps, decorateEnv)
     return {
       pathToClaudeCodeExecutable: command,
       options: {
@@ -316,7 +394,10 @@ export function createClaudeStructuredLaunchResolver(
       resumeLeafUuid:
         resumesTranscript && head?.handle.provider === 'claude' ? head.handle.leafUuid : null,
       resumesTranscript,
-      continuesChain
+      continuesChain,
+      ...(claudeApi
+        ? { withoutInheritedEnvKeys: CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS, ownCredentials: true }
+        : {})
     }
   }
 }

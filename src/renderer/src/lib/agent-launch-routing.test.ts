@@ -182,3 +182,52 @@ describe('explicit structured chat requests', () => {
     }
   )
 })
+
+describe('claude-api launch route', () => {
+  // The user keeps agent tabs in the terminal: an API chat still opens structured, because the
+  // interactive CLI's requests are the ones some API organizations refuse.
+  const terminalByDefault = { ...settings, openAgentTabsInChatByDefault: false }
+
+  it('opens claude-api as a structured chat regardless of the chat-by-default preference', () => {
+    expect(route({ agent: 'claude-api', settings: terminalByDefault })).toBe(
+      'structured-native-chat'
+    )
+    expect(
+      route({
+        agent: 'claude-api',
+        settings: { ...terminalByDefault, experimentalNativeChat: false }
+      })
+    ).toBe('structured-native-chat')
+    expect(
+      structuredAgentLaunchSupported({ ...routeInput('claude-api'), settings: terminalByDefault })
+    ).toBe(true)
+  })
+
+  it('keeps claude-api-agent-teams on the terminal: teams need the TUI', () => {
+    expect(route({ agent: 'claude-api-agent-teams', settings: terminalByDefault })).toBe(
+      'terminal-tui'
+    )
+    expect(route({ agent: 'claude-api-agent-teams' })).toBe('terminal-tui')
+  })
+
+  it('leaves claude-api on the terminal where structured chat cannot run', () => {
+    expect(
+      route({
+        agent: 'claude-api',
+        settings: { ...settings, experimentalStructuredNativeChat: false }
+      })
+    ).toBe('terminal-tui')
+    expect(route({ agent: 'claude-api', executionHostId: 'ssh:box' })).toBe('terminal-tui')
+    expect(route({ agent: 'claude-api', requiresTuiLaunchCommand: true })).toBe('terminal-tui')
+  })
+})
+
+function routeInput(agent: Parameters<typeof resolveAgentLaunchRoute>[0]['agent']) {
+  return {
+    agent,
+    settings,
+    executionHostId: 'local',
+    hostCapabilities: [STRUCTURED_AGENT_SESSION_RUNTIME_CAPABILITY],
+    workspaceKind: 'git-worktree' as const
+  }
+}

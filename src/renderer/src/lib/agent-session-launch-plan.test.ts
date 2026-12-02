@@ -132,6 +132,31 @@ describe('planAgentSessionLaunch', () => {
     expect(mocks.beginStructuredAgentLaunchSettlement).not.toHaveBeenCalled()
   })
 
+  it('opens claude-api as a Claude chat billed to its own credentials', async () => {
+    const plan = planAgentSessionLaunch(store, {
+      agent: 'claude-api',
+      workspace: { kind: 'git-worktree', worktreeId: 'wt-1' }
+    })
+
+    await plan.launch(hooks)
+    expect(mocks.beginStructuredAgentLaunchSettlement).toHaveBeenCalledWith(
+      'wt-1',
+      'claude',
+      { ownCredentials: 'claude-api' },
+      hooks
+    )
+  })
+
+  it('never opens claude-api-agent-teams as a structured chat', async () => {
+    const plan = planAgentSessionLaunch(store, {
+      agent: 'claude-api-agent-teams',
+      workspace: { kind: 'git-worktree', worktreeId: 'wt-1' }
+    })
+
+    await expect(plan.launch(hooks)).resolves.toBeNull()
+    expect(mocks.beginStructuredAgentLaunchSettlement).not.toHaveBeenCalled()
+  })
+
   it('launches into the workspace created after planning when the target names one', async () => {
     const plan = planAgentSessionLaunch(store, {
       agent: 'codex',

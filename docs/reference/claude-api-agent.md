@@ -53,6 +53,72 @@ A plain `claude --resume <id>` whose transcript lives in an API account's profil
 a `claude-api` spawn on that account before the gate runs (`routeClaudeApiResumeEnv`): the CLI finds
 the session only there, and resuming it on the plan would fail and bill the wrong login.
 
+## Structured chat (Agent SDK)
+
+When **structured chat** is on (`experimentalStructuredNativeChat`), a local `claude-api` launch
+opens a structured chat instead of the PTY TUI, whatever "open agent tabs in chat" says. Why: some
+organizations' API credits (for example the monthly credits bundled with a Max plan) refuse the
+interactive CLI's requests (billing marker `cc_entrypoint=cli`, "Your credit balance is too low")
+and accept Agent SDK ones (`cc_entrypoint=sdk-ts`), measured with real requests on 2026-12-02. The
+chat runs through the same `query()` transport as plan Claude chats, and Dolphin never sets
+`CLAUDE_CODE_ENTRYPOINT`: the SDK names itself. The SDK only fills that variable when the child's
+env lacks it, and a Dolphin started from inside a Claude Code shell inherits `cli`, so an API chat
+drops the inherited value. The same list (`CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS`: that variable
+plus `CLAUDE_API_CONFLICTING_ENV_KEYS`) keeps Dolphin's own endpoint routing (a Dolphin started
+from a DeepSeek pane carries `ANTHROPIC_BASE_URL`, model and cloud switches) away from the key. It
+is removed from the launch's inherited env and, through `withoutInheritedEnvKeys`, from the
+transport's copy of Dolphin's own env, which the child env is rebuilt from; case-insensitively on
+Windows on both sides. A value the user puts in the `claude-api` env overlay still applies, and plain Claude chats
+keep whatever they inherit.
+
+**It needs Settings > Experimental > Chat UI > "Use updated structured native chat" on.** That is
+the only switch: "open agent tabs in chat" and the Chat UI default view do not matter for
+`claude-api`. Why it is required: the host refuses every `agentSession.*` call while it is off
+(`supportsStructuredAgentSessions`), and the renderer does not sync structured tabs then. The
+switch only shows while Chat UI is on with the chat default view, so a user who prefers terminal
+tabs turns it on there and can then set the default view back to terminal; `claude-api` keeps
+opening as a chat. With it off the launch stays the PTY TUI, as before. An explicit `claude-api` command override, a WSL project runtime, a
+floating workspace, SSH and paired hosts keep the PTY path too (`claudeApiOpensAsStructuredChat`,
+`src/shared/structured-native-chat-launch-route.ts`), where the PTY rules above refuse SSH and WSL.
+Launches from the `dolphin` CLI and orchestration dispatch still start the PTY.
+
+- **Wire.** The session stays a `claude` session (provider, tab, status and journal all say
+  `claude`); the create intent adds `ownCredentials: 'claude-api'`. `agentSession.create` and
+  `agentSession.createSupport` params are strict, so a host that predates the field refuses the
+  create instead of starting a plan chat. The renderer keeps the field in the launch's identity and
+  its reload record, so a retry can never replay as a plan chat or join one.
+- **Account.** At create the host resolves the account with the PTY order minus the pane step (the
+  profile holding an adopted transcript, the workspace pin, the default, the single account) and
+  reads the key, so a missing account or key refuses before anything is created
+  (`resolveClaudeApiStructuredCreateAccount`). The record pins `accountHome` to the account's
+  profile and stores the non-secret `claudeApiAccountId`; adopting a transcript that lives outside
+  that profile is refused. A `/clear` replacement keeps both.
+- **Every acquisition** (first start, restart, resume) reads that account's key fresh through
+  `prepareClaudeApiLaunch` with the record's account as the pane account
+  (`prepareClaudeApiStructuredLaunchEnvForRecord`). A removed account, a missing key or a profile
+  the account no longer owns throws the pre-spawn error, so nothing starts. The child env strips
+  ambient auth and `CLAUDE_API_CONFLICTING_ENV_KEYS`, applies the user's `claude-api` env overlay
+  (never the plan's), and lays the account env last (`resolveClaudeApiStructuredInvocation`).
+- **Sign-in check.** An API-key session's `initialize` result reports
+  `{ tokenSource: 'none', apiKeySource: 'ANTHROPIC_API_KEY', apiProvider: 'firstParty' }`
+  (Claude Code 2.1.334, SDK 0.3.251), so `claudeInitializationAuthError` refuses only when there is
+  neither an OAuth token nor an API key. An API child also never holds the managed login's
+  OAuth-refresh gate (`ownCredentials` on the launch), as API-key PTYs never do.
+- **Gates.** The managed-account gate that refuses plain structured Claude under an API (or
+  WSL-only) host account still applies to plain chats; an API chat skips it at create support and
+  at every acquisition, because it never runs on the ambient login.
+- **Models.** A model listing for an API chat runs under the same invocation, so it lists under the
+  account's key and profile. A picker read with no session yet still lists under the plan's home.
+- **No terminal view.** A structured chat tab never offers "Switch to terminal view": agent-session
+  tabs pass no view toggle (`tab-bar-item-surface.tsx`) and the shortcut acts on terminal tabs only.
+- **Agent Teams.** `claude-api-agent-teams` stays on the PTY: Agent Teams needs the TUI, so an org
+  that refuses interactive requests cannot run API Agent Teams.
+- **Status.** The status summary clients receive still says `claude`. The host's status row gets
+  `displayAgentType: 'claude-api'` from the record (`StructuredAgentSessionStatusPresentation`,
+  passed to the sink beside the summary), so the sidebar, `worktree ps` and mobile rows show
+  Claude (API), as they do for API panes. The chat tab's own label comes from the host's tab
+  snapshot and still says Claude; changing it would change what the host publishes to clients.
+
 ## Profile preparation
 
 At each launch, best effort (a failure degrades status or the first prompt, never billing):

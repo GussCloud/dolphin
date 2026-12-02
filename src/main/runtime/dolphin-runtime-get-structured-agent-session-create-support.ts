@@ -21,15 +21,23 @@ import { hasPersistedStructuredAgentSessionStore as hasPersistedStructuredAgentS
 import { getProfileUserDataPath } from '../dolphin-profiles/profile-storage-paths'
 import { parseWslUncPath } from '../../shared/wsl-paths'
 import { parseWorkspaceKey } from '../../shared/workspace-scope'
+import type { StructuredAgentSessionOwnCredentials } from '../../shared/structured-agent-session-create'
+import {
+  assertClaudeApiAdoptionInAccountProfile,
+  resolveClaudeApiStructuredCreateAccount,
+  type ClaudeApiStructuredAccount
+} from '../claude-api/claude-api-structured-session'
 
 export class DolphinRuntimeWithGetStructuredAgentSessionCreateSupport extends DolphinRuntimeWithGetWorktreePs {
   async getStructuredAgentSessionCreateSupport(
     worktreeSelector: string,
-    agent: 'claude' | 'codex'
+    agent: 'claude' | 'codex',
+    ownCredentials?: StructuredAgentSessionOwnCredentials
   ): Promise<{ supported: boolean; reason?: 'agent' | 'remote' | 'wsl' }> {
     const location = await this.resolveStructuredAgentSessionLocation(worktreeSelector)
     return resolveStructuredAgentSessionCreateSupport({
       agent,
+      ...(ownCredentials ? { ownCredentials } : {}),
       location,
       adapterSupportsCreate:
         agent === 'claude'
@@ -82,7 +90,23 @@ export class DolphinRuntimeWithGetStructuredAgentSessionCreateSupport extends Do
     agent: 'claude' | 'codex'
     callerKey?: string
     resumeFrom?: { providerSessionId: string }
+    ownCredentials?: StructuredAgentSessionOwnCredentials
   }): Promise<AgentSessionAttachParams> {
+    if (input.agent === 'claude' && input.ownCredentials === 'claude-api') {
+      // The API account's profile is the chat's home for its whole life; the record keeps the
+      // account id so every acquisition reads that account's key and nothing else.
+      return this.resolveStructuredAgentSessionIntent(input, ({ workspacePath, location }) =>
+        resolveClaudeApiStructuredCreateAccount({
+          location,
+          workspacePath,
+          settings: this.requireStore().getSettings(),
+          ...(input.resumeFrom ? { resumeSessionId: input.resumeFrom.providerSessionId } : {})
+        })
+      )
+    }
+    if (input.ownCredentials) {
+      throw new Error('structured_agent_session_unsupported')
+    }
     if (input.agent === 'claude') {
       return this.resolveStructuredAgentSessionIntent(
         input,
@@ -155,6 +179,7 @@ export class DolphinRuntimeWithGetStructuredAgentSessionCreateSupport extends Do
       agent: 'claude' | 'codex'
       callerKey?: string
       resumeFrom?: { providerSessionId: string }
+      ownCredentials?: StructuredAgentSessionOwnCredentials
     },
     resolveAccountHomePath: (context: {
       workspacePath: string
@@ -165,9 +190,13 @@ export class DolphinRuntimeWithGetStructuredAgentSessionCreateSupport extends Do
         workspaceId: string
         workspaceKind: 'folder' | 'git-worktree'
       }
-    }) => string | Promise<string>
+    }) => string | ClaudeApiStructuredAccount | Promise<string | ClaudeApiStructuredAccount>
   ): Promise<AgentSessionAttachParams> {
-    const support = await this.getStructuredAgentSessionCreateSupport(input.worktree, input.agent)
+    const support = await this.getStructuredAgentSessionCreateSupport(
+      input.worktree,
+      input.agent,
+      input.ownCredentials
+    )
     if (!support.supported) {
       throw new Error('structured_agent_session_unsupported')
     }
@@ -189,11 +218,15 @@ export class DolphinRuntimeWithGetStructuredAgentSessionCreateSupport extends Do
     if (committedReplay) {
       return committedReplay
     }
-    const selectedAccountHomePath = await resolveAccountHomePath({
+    const selectedAccountHome = await resolveAccountHomePath({
       workspacePath,
       launchEnv,
       location
     })
+    const claudeApiAccount = typeof selectedAccountHome === 'string' ? null : selectedAccountHome
+    const selectedAccountHomePath = claudeApiAccount
+      ? claudeApiAccount.configDir
+      : selectedAccountHome
     // Adopting pins the account home to wherever the conversation actually lives, which is not
     // necessarily the one a fresh create would pick: Codex resolves its rollout under
     // `accountHome.path`, and Claude reads its transcript under `<home>/projects`. Resuming under
@@ -208,6 +241,9 @@ export class DolphinRuntimeWithGetStructuredAgentSessionCreateSupport extends Do
           selectedAccountHomePath
         })
       : null
+    if (claudeApiAccount && adoption) {
+      assertClaudeApiAdoptionInAccountProfile(adoption.accountHomePath, claudeApiAccount)
+    }
     return {
       envelope: {
         sessionId: input.envelope.sessionId,
@@ -222,6 +258,7 @@ export class DolphinRuntimeWithGetStructuredAgentSessionCreateSupport extends Do
         variable: input.agent === 'claude' ? 'CLAUDE_CONFIG_DIR' : 'CODEX_HOME',
         path: adoption ? adoption.accountHomePath : selectedAccountHomePath
       },
+      ...(claudeApiAccount ? { claudeApiAccountId: claudeApiAccount.accountId } : {}),
       ...(options ? { options } : {}),
       ...(input.resumeFrom && adoption
         ? {

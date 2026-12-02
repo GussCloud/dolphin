@@ -54,6 +54,9 @@ export function resolveCommittedStructuredAgentSessionAdoptionIntent(input: {
     provider: input.agent,
     agent: input.agent,
     accountHome: replay.record.accountHome,
+    ...(replay.record.claudeApiAccountId
+      ? { claudeApiAccountId: replay.record.claudeApiAccountId }
+      : {}),
     ...(input.options ? { options: input.options } : {}),
     adopt: { providerHandle: replay.providerHandle },
     runtimeKind: 'native'

@@ -1,3 +1,4 @@
+import type { AgentSessionRecord } from '../../../shared/agent-session-record'
 import type {
   AgentSessionFastModeSupport,
   AgentSessionModelOption
@@ -36,7 +37,12 @@ export type AgentModelCatalogSuccess = {
   origin: 'live-session' | 'probe'
 }
 
-export type AgentModelCatalogProbe = (accountHomePath: string) => Promise<AgentModelCatalogSuccess>
+/** `record` is the session the read names, when it has one: its account may differ from the home's
+ *  default login (a `claude-api` chat lists under its API account). */
+export type AgentModelCatalogProbe = (
+  accountHomePath: string,
+  record?: AgentSessionRecord
+) => Promise<AgentModelCatalogSuccess>
 
 type CatalogFailure = { detail: string; failedAt: number }
 

@@ -52,6 +52,8 @@ export type AgentSessionReserveRequest = {
   location: AgentSessionExecutionLocation
   provider: AgentSessionHandleProvider
   accountHome: AgentSessionAccountHome
+  /** Present only for a `claude-api` chat; part of the session identity like the account home. */
+  claudeApiAccountId?: string
   /** Arguments pinned on first reservation so owner replacement repeats the same launch. */
   launchArgs?: AgentSessionLaunchArgs
   /** Current launch input validated here but never written to the durable record. */
@@ -182,7 +184,10 @@ export function applyAgentSessionReservation(
     !agentSessionExecutionLocationsEqual(existing.location, request.location) ||
     existing.provider !== request.provider ||
     existing.accountHome.variable !== request.accountHome.variable ||
-    existing.accountHome.path !== request.accountHome.path
+    existing.accountHome.path !== request.accountHome.path ||
+    // An attach that names no API account keeps the one the record pinned; naming another is a fork.
+    (request.claudeApiAccountId !== undefined &&
+      existing.claudeApiAccountId !== request.claudeApiAccountId)
   ) {
     // Why: location, provider, and account are the session identity; changing one is a fork.
     throw new Error('agent_session_conflict')
@@ -279,6 +284,7 @@ function createAgentSessionRecord(
     // record's current fence — so an adopted link must be minted at that same fence.
     providerHandleChain: request.adoptedHandleLink ? [request.adoptedHandleLink] : [],
     accountHome: request.accountHome,
+    ...(request.claudeApiAccountId ? { claudeApiAccountId: request.claudeApiAccountId } : {}),
     ...(request.options ? { options: { ...request.options } } : {}),
     ...(request.launchArgs ? { launchArgs: [...request.launchArgs] } : {}),
     createdAt: request.now,

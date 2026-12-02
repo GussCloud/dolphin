@@ -1,3 +1,4 @@
+import { structuredLaunchIdentity } from './structured-agent-session-launch-identity'
 import { restoreStructuredAgentSessionLaunchIntent } from './launch-structured-agent-session'
 import {
   createStructuredLaunchCallerGroup,
@@ -6,7 +7,6 @@ import {
 import {
   getPersistedStructuredAgentLaunchRecord,
   setStructuredLaunchState,
-  structuredLaunchIdentity,
   type StructuredLaunchState
 } from './structured-agent-session-launch-registry'
 
@@ -25,11 +25,17 @@ export function restorePersistedStructuredLaunchState(
     clientOperationId: record.clientOperationId,
     payloadFingerprint: record.payloadFingerprint,
     expectedRuntimeFence: record.expectedRuntimeFence,
-    ...(record.resumeFrom ? { resumeFrom: record.resumeFrom } : {})
+    ...(record.resumeFrom ? { resumeFrom: record.resumeFrom } : {}),
+    ...(record.ownCredentials ? { ownCredentials: record.ownCredentials } : {})
   })
   const callers: StructuredLaunchCallerGroup = createStructuredLaunchCallerGroup()
   const state: StructuredLaunchState = {
-    identity: structuredLaunchIdentity(worktreeId, record.agent, record.resumeFrom),
+    identity: structuredLaunchIdentity(
+      worktreeId,
+      record.agent,
+      record.resumeFrom,
+      record.ownCredentials
+    ),
     intent,
     promptDelivery: 'draft',
     promise: Promise.resolve({ sessionId: record.sessionId, fence: 0 }),

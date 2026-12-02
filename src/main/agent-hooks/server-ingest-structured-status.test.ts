@@ -429,3 +429,29 @@ describe('the main agent fact on a structured row', () => {
     )
   })
 })
+
+describe('structured status display identity', () => {
+  function displayAgentTypeOf(server: AgentHookServer): unknown {
+    return server.getStatusSnapshot()[0]?.displayAgentType
+  }
+
+  it('shows a Claude chat billed to an API account as claude-api', () => {
+    const server = new AgentHookServer()
+    server.ingestStructuredStatus(summary({ agent: 'claude' }), SUBJECT, {
+      displayAgentType: 'claude-api'
+    })
+    expect(server.getStatusSnapshot()[0]).toMatchObject({
+      agentType: 'claude',
+      displayAgentType: 'claude-api'
+    })
+  })
+
+  it('stamps nothing without the host presentation, or on a non-Claude row', () => {
+    const plain = new AgentHookServer()
+    plain.ingestStructuredStatus(summary({ agent: 'claude' }), SUBJECT)
+    expect(displayAgentTypeOf(plain)).toBeUndefined()
+    const codex = new AgentHookServer()
+    codex.ingestStructuredStatus(summary(), SUBJECT, { displayAgentType: 'claude-api' })
+    expect(displayAgentTypeOf(codex)).toBeUndefined()
+  })
+})

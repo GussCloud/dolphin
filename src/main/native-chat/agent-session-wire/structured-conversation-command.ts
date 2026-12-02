@@ -5,6 +5,7 @@ import type {
   AgentSessionConversationCommand,
   AgentSessionConversationCommandResult
 } from '../../../shared/agent-session-conversation-command'
+import type { AgentSessionRecord } from '../../../shared/agent-session-record'
 import type {
   AgentSessionMutationEnvelope,
   AgentSessionMutationResult
@@ -29,6 +30,50 @@ export type ConversationReplacement = {
   sessionId: string
   workspaceId: string
   agent: 'claude' | 'codex'
+}
+
+/** The attach that creates a cleared chat's replacement: same place, account and options. */
+export function conversationClearAttachParams(
+  record: Pick<
+    AgentSessionRecord,
+    'location' | 'accountHome' | 'claudeApiAccountId' | 'provider' | 'launchArgs' | 'options'
+  >,
+  ids: {
+    sourceSessionId: string
+    replacementSessionId: string
+    callerKey: string
+    clientOperationId: string
+  }
+): AgentSessionAttachParams {
+  const attach: AgentSessionAttachParams = {
+    envelope: {
+      sessionId: ids.replacementSessionId,
+      clientOperationId: `${parseAgentSessionOperationTimestamp(ids.clientOperationId)}-${createHash(
+        'sha256'
+      )
+        .update(JSON.stringify([ids.sourceSessionId, ids.callerKey, ids.clientOperationId]))
+        .digest('hex')
+        .slice(0, 32)}`,
+      expectedRuntimeFence: null,
+      payloadFingerprint: ''
+    },
+    location: record.location,
+    accountHome: record.accountHome,
+    // The cleared chat continues on the same bill; dropping this would start it on the plan.
+    ...(record.claudeApiAccountId ? { claudeApiAccountId: record.claudeApiAccountId } : {}),
+    provider: record.provider,
+    agent: record.provider,
+    runtimeKind: 'native',
+    launchArgs: record.launchArgs,
+    // The options the user chose, which any restart of this chat would replay too.
+    options: record.options
+  }
+  attach.envelope.payloadFingerprint = computeAgentSessionPayloadFingerprint({
+    method: 'agentSession.attach',
+    sessionId: ids.replacementSessionId,
+    fields: attachFingerprintFields(attach)
+  })
+  return attach
 }
 
 export function runStructuredConversationCommand(
@@ -115,31 +160,11 @@ export function runStructuredConversationCommand(
           await store.setConversationCommand(sessionId, ctx.fence, prepared)
           let error: string | undefined
           if (command === 'clear' && replacementSessionId) {
-            const attach: AgentSessionAttachParams = {
-              envelope: {
-                sessionId: replacementSessionId,
-                clientOperationId: `${parseAgentSessionOperationTimestamp(clientOperationId)}-${createHash(
-                  'sha256'
-                )
-                  .update(JSON.stringify([sessionId, caller.callerKey, clientOperationId]))
-                  .digest('hex')
-                  .slice(0, 32)}`,
-                expectedRuntimeFence: null,
-                payloadFingerprint: ''
-              },
-              location: record.location,
-              accountHome: record.accountHome,
-              provider: record.provider,
-              agent: record.provider,
-              runtimeKind: 'native',
-              launchArgs: record.launchArgs,
-              // The options the user chose, which any restart of this chat would replay too.
-              options: record.options
-            }
-            attach.envelope.payloadFingerprint = computeAgentSessionPayloadFingerprint({
-              method: 'agentSession.attach',
-              sessionId: replacementSessionId,
-              fields: attachFingerprintFields(attach)
+            const attach = conversationClearAttachParams(record, {
+              sourceSessionId: sessionId,
+              replacementSessionId,
+              callerKey: caller.callerKey,
+              clientOperationId
             })
             const acquired = await host.attach(caller, attach)
             if (!acquired.ok) {

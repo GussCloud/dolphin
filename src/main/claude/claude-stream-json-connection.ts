@@ -7,6 +7,7 @@ import {
   markClaudeStructuredChildSpawned
 } from '../claude-accounts/live-pty-gate'
 import { buildClaudeChildProcessEnv } from './claude-child-process-environment'
+import { deletePlatformEnvKeys } from '../../shared/platform-env-key-deletion'
 import { withoutInheritedClaudeConfigDir } from './claude-config-dir-pin'
 import {
   ClaudeControlRequestError,
@@ -49,6 +50,11 @@ export type ClaudeStreamJsonLaunch = {
   options: ClaudeStructuredSdkOptions
   cwd: string
   env?: Record<string, string>
+  /** Keys dropped from Dolphin's own env before `env` is laid over it. */
+  withoutInheritedEnvKeys?: readonly string[]
+  /** The child bills its own key, never the managed login, so it must not hold that login's
+   *  OAuth-refresh gate; an API-key PTY does not either. */
+  ownCredentials?: true
 }
 
 export type ClaudeStreamJsonConnectionHandlers = {
@@ -106,6 +112,14 @@ function exitError(stderrTail: string, status: ExitStatus | null, cause?: Error)
   return cause ? new Error(message, { cause }) : new Error(message)
 }
 
+function withoutInheritedEnvKeys(
+  env: Record<string, string>,
+  keys: readonly string[] | undefined
+): Record<string, string> {
+  deletePlatformEnvKeys(env, keys)
+  return env
+}
+
 export async function openClaudeStreamJsonConnection(
   launch: ClaudeStreamJsonLaunch,
   handlers: ClaudeStreamJsonConnectionHandlers = {},
@@ -125,7 +139,10 @@ export async function openClaudeStreamJsonConnection(
       // Dolphin's own CLAUDE_CONFIG_DIR is dropped for the same reason the launch drops the
       // shell's: the record's pin in `launch.env` must be the only home the child sees.
       env: buildClaudeChildProcessEnv(launch.env, {
-        inheritedEnv: withoutInheritedClaudeConfigDir(process.env),
+        inheritedEnv: withoutInheritedEnvKeys(
+          withoutInheritedClaudeConfigDir(process.env),
+          launch.withoutInheritedEnvKeys
+        ),
         scrubConfiguredChildSessionStamps: true
       }),
       pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
@@ -285,7 +302,9 @@ export async function openClaudeStreamJsonConnection(
   // 'close' are attached makes that unreachable — any later throw still leaves a
   // listener that releases. Nothing between spawn and here can yield, so the child
   // cannot end before the gate is entered.
-  markClaudeStructuredChildSpawned(authGateKey)
+  if (!launch.ownCredentials) {
+    markClaudeStructuredChildSpawned(authGateKey)
+  }
 
   const send: ClaudeStreamJsonConnection['send'] = (message, beforeDispatch) => {
     if (closing || exited || terminalError || child.stdin.destroyed || !child.stdin.writable) {

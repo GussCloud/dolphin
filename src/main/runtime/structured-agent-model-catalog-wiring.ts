@@ -52,6 +52,8 @@ export async function modelCatalogHostDeps(input: {
     | 'resolveClaudeCommand'
     | 'resolveClaudeLaunchEnv'
     | 'resolveClaudeAuthPolicy'
+    | 'prepareClaudeApiLaunchEnv'
+    | 'resolveClaudeApiLaunchEnv'
   >
   envResolvers: {
     resolveCodexEnvironment: NonNullable<CodexStructuredLaunchResolverDeps['resolveEnvironment']>
@@ -79,7 +81,13 @@ export async function modelCatalogHostDeps(input: {
         resolveInheritedEnv: input.envResolvers.resolveClaudeInheritedEnv,
         resolveAuthPolicy: deps.resolveClaudeAuthPolicy,
         ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
-        ...(deps.resolveClaudeLaunchEnv ? { resolveEnv: deps.resolveClaudeLaunchEnv } : {})
+        ...(deps.resolveClaudeLaunchEnv ? { resolveEnv: deps.resolveClaudeLaunchEnv } : {}),
+        ...(deps.prepareClaudeApiLaunchEnv
+          ? { prepareClaudeApiLaunchEnv: deps.prepareClaudeApiLaunchEnv }
+          : {}),
+        ...(deps.resolveClaudeApiLaunchEnv
+          ? { resolveClaudeApiEnv: deps.resolveClaudeApiLaunchEnv }
+          : {})
       })
     }
   })

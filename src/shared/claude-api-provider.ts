@@ -1,4 +1,5 @@
 import { DEEPSEEK_PROVIDER_ENV_KEY } from './deepseek-claude-provider'
+import { deletePlatformEnvKeys } from './platform-env-key-deletion'
 import type { TuiAgent } from './tui-agent'
 
 /** The Claude Code CLI billed to a per-account Anthropic API key, inside that account's profile. */
@@ -51,6 +52,27 @@ export const CLAUDE_API_CONFLICTING_ENV_KEYS: readonly string[] = [
   'ANTHROPIC_SMALL_FAST_MODEL',
   'CLAUDE_CODE_SUBAGENT_MODEL'
 ]
+
+/**
+ * Dolphin's own env an API chat's child must not inherit: the routing that would send the key to
+ * another endpoint or cloud (`CLAUDE_API_CONFLICTING_ENV_KEYS`), and `CLAUDE_CODE_ENTRYPOINT`,
+ * which a Dolphin started from a Claude Code shell inherits as `cli` and some API organizations
+ * refuse; dropped, the SDK applies its own identity. Dolphin never sets either.
+ */
+export const CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS: readonly string[] = [
+  ...CLAUDE_API_CONFLICTING_ENV_KEYS,
+  'CLAUDE_CODE_ENTRYPOINT'
+]
+
+/** A copy of `env` without `CLAUDE_API_CONFLICTING_ENV_KEYS` (case-insensitive on Windows). */
+export function withoutClaudeApiConflictingEnv(
+  env: Record<string, string>,
+  platform: NodeJS.Platform = process.platform
+): Record<string, string> {
+  const next = { ...env }
+  deletePlatformEnvKeys(next, CLAUDE_API_CONFLICTING_ENV_KEYS, platform)
+  return next
+}
 
 export function isClaudeApiProviderEnv(
   env: Record<string, string | undefined> | undefined

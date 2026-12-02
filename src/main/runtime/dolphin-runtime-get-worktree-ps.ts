@@ -24,6 +24,7 @@ import { nativeChatShellEnvironmentPolicy } from '../../shared/native-chat-shell
 import { claudeStructuredPermissionModeForSettings } from '../claude/claude-structured-permission-mode'
 import { codexStructuredPermissionPolicyForSettings } from '../codex/codex-structured-permission-policy'
 import { claudeStructuredAuthPolicyForSettings } from '../claude-accounts/claude-structured-auth-policy'
+import { prepareClaudeApiStructuredLaunchEnvForRecord } from '../claude-api/claude-api-structured-session'
 
 export class DolphinRuntimeWithGetWorktreePs extends DolphinRuntimeWithStartTuiIdleVisibleReadProbe {
   async getWorktreePs(
@@ -164,6 +165,11 @@ export class DolphinRuntimeWithGetWorktreePs extends DolphinRuntimeWithStartTuiI
       ...(this.prepareClaudePinnedAccountHomeFn
         ? { prepareClaudePinnedAccountHome: this.prepareClaudePinnedAccountHomeFn }
         : {}),
+      // A `claude-api` chat: its pinned account's key and profile, re-read per acquisition.
+      prepareClaudeApiLaunchEnv: (record) =>
+        prepareClaudeApiStructuredLaunchEnvForRecord(record, this.requireStore().getSettings()),
+      resolveClaudeApiLaunchEnv: () =>
+        resolveTuiAgentLaunchEnv('claude-api', this.requireStore().getSettings().agentDefaultEnv),
       resolveAgentAccountHome: (agent) => this.resolveStructuredAgentAccountHome(agent),
       // Structured chat has no agent CLI hooks, so this projection is what the first-work
       // workspace rename listens to instead of `agentStatus:set`.

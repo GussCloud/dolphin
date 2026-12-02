@@ -3,7 +3,10 @@ import type { AgentSessionRecord } from '../../shared/agent-session-record'
 import type { AgentSessionBackgroundTaskState } from '../../shared/agent-session-wire'
 import { resolveClaudeCommand } from '../codex-cli/command'
 import type { ClaudeStructuredAuthPolicy } from '../claude-accounts/claude-structured-auth-policy'
-import { createClaudeStructuredLaunchResolver } from '../claude/claude-structured-launch-resolution'
+import {
+  createClaudeStructuredLaunchResolver,
+  type ClaudeStructuredLaunchResolverDeps
+} from '../claude/claude-structured-launch-resolution'
 import {
   ClaudeStructuredSessionAdapter,
   type ClaudeStructuredSessionAdapterDeps
@@ -32,6 +35,9 @@ export type StructuredClaudeRuntimeAdapterDeps = {
   resolveClaudePermissionMode?: () => Promise<PermissionMode> | PermissionMode
   readClaudeManagedAccountGate?: () => ClaudeManagedAccountGateSettings | null
   prepareClaudePinnedAccountHome?: (configDir: string) => Promise<boolean>
+  /** Account env of a `claude-api` chat; absent refuses those chats. */
+  prepareClaudeApiLaunchEnv?: ClaudeStructuredLaunchResolverDeps['prepareClaudeApiLaunchEnv']
+  resolveClaudeApiLaunchEnv?: () => Promise<Record<string, string>> | Record<string, string>
   openClaudeConnection?: ClaudeStructuredSessionAdapterDeps['openConnection']
   readProcessStartTime?: ClaudeStructuredSessionAdapterDeps['readProcessStartTime']
   modelCatalog?: ClaudeStructuredSessionAdapterDeps['modelCatalog']
@@ -92,6 +98,12 @@ export function createStructuredClaudeRuntimeAdapter(
         : {}),
       ...(deps.prepareClaudePinnedAccountHome
         ? { preparePinnedAccountHome: deps.prepareClaudePinnedAccountHome }
+        : {}),
+      ...(deps.prepareClaudeApiLaunchEnv
+        ? { prepareClaudeApiLaunchEnv: deps.prepareClaudeApiLaunchEnv }
+        : {}),
+      ...(deps.resolveClaudeApiLaunchEnv
+        ? { resolveClaudeApiEnv: deps.resolveClaudeApiLaunchEnv }
         : {})
     }),
     persistHandle: async ({ sessionId, providerSessionId, leafUuid, fence }) => {

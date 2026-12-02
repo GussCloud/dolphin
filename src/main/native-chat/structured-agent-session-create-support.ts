@@ -1,5 +1,6 @@
 import type { AgentSessionExecutionLocation } from '../../shared/agent-session-record'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host'
+import type { StructuredAgentSessionOwnCredentials } from '../../shared/structured-agent-session-create'
 import {
   readClaudeManagedAccountGateSettings,
   structuredClaudeMatchesActiveManagedAccount,
@@ -18,6 +19,8 @@ export type StructuredAgentSessionCreateSupport = {
  */
 export function resolveStructuredAgentSessionCreateSupport(input: {
   agent: 'claude' | 'codex'
+  /** A `claude-api` chat bills its own API account, never the ambient login the gate below guards. */
+  ownCredentials?: StructuredAgentSessionOwnCredentials
   location: AgentSessionExecutionLocation
   adapterSupportsCreate: boolean
   getSettings: () => ClaudeManagedAccountGateSettings
@@ -32,6 +35,11 @@ export function resolveStructuredAgentSessionCreateSupport(input: {
             ? 'wsl'
             : 'agent'
     }
+  }
+  if (input.ownCredentials) {
+    // The account, its key and its profile are checked when the chat is created, with the agent's
+    // own refusal messages; nothing about the plan's account bears on this chat.
+    return input.agent === 'claude' ? { supported: true } : { supported: false, reason: 'agent' }
   }
   // Claude only: Codex resolves its account on a different path, so its answer is untouched here.
   // `wsl` is the closest existing reason — the cause is a WSL-bound account rather than a WSL

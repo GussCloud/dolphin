@@ -1,4 +1,4 @@
-import { isAgentSessionHandleProvider } from '../../../shared/agent-session-provider-handle'
+import { structuredAgentSessionLane } from '../../../shared/structured-native-chat-launch-route'
 import type { StructuredAgentSessionResumeSource } from '../../../shared/structured-agent-session-create'
 import type { TuiAgent } from '../../../shared/tui-agent'
 import {
@@ -79,7 +79,9 @@ function beginStructuredPlanLaunch(
   hooks: StructuredAgentLaunchHooks,
   target?: AgentSessionLaunchTarget
 ): StructuredAgentLaunchHandle | null {
-  if (verdict.route !== 'structured-native-chat' || !isAgentSessionHandleProvider(verdict.agent)) {
+  const lane =
+    verdict.route === 'structured-native-chat' ? structuredAgentSessionLane(verdict.agent) : null
+  if (!lane) {
     return null
   }
   const worktreeId = target?.worktreeId ?? verdict.worktreeId
@@ -88,8 +90,11 @@ function beginStructuredPlanLaunch(
   }
   return beginStructuredAgentLaunchSettlement(
     worktreeId,
-    verdict.agent,
-    structuredLaunchOptions(verdict),
+    lane.agent,
+    {
+      ...structuredLaunchOptions(verdict),
+      ...(lane.ownCredentials ? { ownCredentials: lane.ownCredentials } : {})
+    },
     hooks
   )
 }

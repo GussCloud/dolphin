@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { AgentSessionHandleProvider } from '../../../shared/agent-session-provider-handle'
-import type { StructuredAgentSessionResumeSource } from '../../../shared/structured-agent-session-create'
+import { structuredLaunchIdentity } from './structured-agent-session-launch-identity'
 import type { StructuredLaunchRecoveryState } from './structured-agent-session-launch-recovery'
 import type { StructuredLaunchSelection } from './structured-agent-session-launch-options'
 import type {
@@ -64,18 +64,6 @@ export function subscribeStructuredAgentLaunchStatus(listener: () => void): () =
   return () => structuredLaunchListeners.delete(listener)
 }
 
-// Why keyed by agent: one worktree can hold a Claude and a Codex launch at once.
-// Why keyed by conversation: a resume must not coalesce onto an unrelated blank launch.
-export function structuredLaunchIdentity(
-  worktreeId: string,
-  agent: AgentSessionHandleProvider,
-  resumeFrom?: StructuredAgentSessionResumeSource
-): string {
-  return resumeFrom
-    ? `${agent}:${worktreeId}:resume:${resumeFrom.providerSessionId}`
-    : `${agent}:${worktreeId}`
-}
-
 export function getStructuredLaunchState(identity: string): StructuredLaunchState | undefined {
   return pendingStructuredLaunchesByIdentity.get(identity)
 }
@@ -110,7 +98,7 @@ function persistStructuredLaunchState(state: StructuredLaunchState): void {
     deleteStructuredAgentLaunchRecord(state.intent.sessionId)
     return
   }
-  const { envelope, resumeFrom } = state.intent.params
+  const { envelope, resumeFrom, ownCredentials } = state.intent.params
   const record: StructuredAgentLaunchPersistedRecord = {
     sessionId: state.intent.sessionId,
     agent: state.intent.agent,
@@ -118,7 +106,8 @@ function persistStructuredLaunchState(state: StructuredLaunchState): void {
     clientOperationId: envelope.clientOperationId,
     payloadFingerprint: envelope.payloadFingerprint,
     expectedRuntimeFence: envelope.expectedRuntimeFence,
-    ...(resumeFrom ? { resumeFrom } : {})
+    ...(resumeFrom ? { resumeFrom } : {}),
+    ...(ownCredentials ? { ownCredentials } : {})
   }
   writeStructuredAgentLaunchRecord(record)
 }

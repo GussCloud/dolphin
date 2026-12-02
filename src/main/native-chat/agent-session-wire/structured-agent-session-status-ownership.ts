@@ -4,16 +4,24 @@ import type {
 } from '../../../shared/agent-session-record'
 import type { AgentSessionStatusSummary } from '../../../shared/agent-session-wire'
 import type { AgentChildWorkEvidence } from '../../../shared/agent-status-child-work-evidence'
+import type { AgentStatusDisplayAgentType } from '../../../shared/agent-status-types'
 import {
   parseAgentStatusSubject,
   serializeAgentStatusSubject,
   type AgentStatusStructuredSessionSubject
 } from '../../../shared/agent-status-subject'
 
+/** Host-local presentation for the status row; never part of the summary clients receive. */
+export type StructuredAgentSessionStatusPresentation = {
+  /** `claude-api` for a chat billed to an API account (`record.claudeApiAccountId`). */
+  displayAgentType?: AgentStatusDisplayAgentType
+}
+
 export type StructuredAgentSessionStatusSink = {
   publish: (
     summary: AgentSessionStatusSummary,
-    subject: AgentStatusStructuredSessionSubject
+    subject: AgentStatusStructuredSessionSubject,
+    presentation?: StructuredAgentSessionStatusPresentation
   ) => void
   forget: (subject: AgentStatusStructuredSessionSubject) => void
   /** The session's child-work evidence, addressed by the subject its parent row landed under. */
@@ -45,7 +53,11 @@ export class StructuredAgentSessionStatusOwnership {
     )
   }
 
-  publish(summary: AgentSessionStatusSummary, location?: AgentSessionExecutionLocation): void {
+  publish(
+    summary: AgentSessionStatusSummary,
+    location?: AgentSessionExecutionLocation,
+    presentation?: StructuredAgentSessionStatusPresentation
+  ): void {
     const sink = this.sink()
     if (!sink || (!location && !this.subjects.has(summary.sessionId))) {
       return
@@ -69,7 +81,11 @@ export class StructuredAgentSessionStatusOwnership {
     }
     this.subjects.set(summary.sessionId, subject)
     this.landed.delete(summary.sessionId)
-    sink.publish(summary, subject)
+    if (presentation) {
+      sink.publish(summary, subject, presentation)
+    } else {
+      sink.publish(summary, subject)
+    }
     this.landed.add(summary.sessionId)
   }
 

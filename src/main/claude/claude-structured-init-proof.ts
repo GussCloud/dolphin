@@ -61,8 +61,12 @@ export function claudeInitializationAuthError(
   initialization: unknown
 ): AgentSessionAcquisitionRefusal | null {
   const account =
-    isRecord(initialization) && isRecord(initialization.account) ? initialization.account : null
-  return readClaudeFrameString(account ?? {}, 'tokenSource') === 'none'
+    isRecord(initialization) && isRecord(initialization.account) ? initialization.account : {}
+  const apiKeySource = readClaudeFrameString(account, 'apiKeySource')
+  // An API-key session reports no OAuth token (`tokenSource: 'none'`) beside the key's source;
+  // only neither credential is unsigned. Captured on Claude Code 2.1.334 / SDK 0.3.251.
+  return readClaudeFrameString(account, 'tokenSource') === 'none' &&
+    (apiKeySource === null || apiKeySource === 'none')
     ? new AgentSessionAcquisitionRefusal(
         'Claude is not signed in for the selected account. Sign in with the Claude CLI for this CLAUDE_CONFIG_DIR, then retry.'
       )
