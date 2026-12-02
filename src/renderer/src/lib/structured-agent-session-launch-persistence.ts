@@ -1,5 +1,8 @@
 import type { AgentSessionHandleProvider } from '../../../shared/agent-session-provider-handle'
-import type { StructuredAgentSessionResumeSource } from '../../../shared/structured-agent-session-create'
+import type {
+  StructuredAgentSessionOwnCredentials,
+  StructuredAgentSessionResumeSource
+} from '../../../shared/structured-agent-session-create'
 
 export type StructuredAgentLaunchPersistedLifecycle = 'pending' | 'visibility-unknown' | 'failed'
 
@@ -11,6 +14,7 @@ export type StructuredAgentLaunchPersistedRecord = {
   payloadFingerprint: string
   expectedRuntimeFence: number | null
   resumeFrom?: StructuredAgentSessionResumeSource
+  ownCredentials?: StructuredAgentSessionOwnCredentials
 }
 
 const LAUNCH_STORAGE_KEY = 'dolphin:structuredAgentLaunches:v1'
@@ -42,6 +46,7 @@ function validRecord(value: unknown): value is StructuredAgentLaunchPersistedRec
     expectedRuntimeFence
   } = value
   const resumeFrom = 'resumeFrom' in value ? value.resumeFrom : undefined
+  const ownCredentials = 'ownCredentials' in value ? value.ownCredentials : undefined
   return (
     typeof sessionId === 'string' &&
     sessionId.length > 0 &&
@@ -54,7 +59,8 @@ function validRecord(value: unknown): value is StructuredAgentLaunchPersistedRec
       (typeof resumeFrom === 'object' &&
         resumeFrom !== null &&
         'providerSessionId' in resumeFrom &&
-        typeof resumeFrom.providerSessionId === 'string'))
+        typeof resumeFrom.providerSessionId === 'string')) &&
+    (ownCredentials === undefined || (ownCredentials === 'claude-api' && agent === 'claude'))
   )
 }
 

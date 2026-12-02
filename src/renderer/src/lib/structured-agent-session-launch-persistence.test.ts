@@ -57,6 +57,26 @@ describe('structured agent launch persistence', () => {
     expect(readStructuredAgentLaunchRecord('claude_session')?.clientOperationId).toBe('operation-2')
   })
 
+  it('keeps which credentials bill a launch across a reload, and only for Claude', () => {
+    const base = {
+      lifecycle: 'pending',
+      clientOperationId: 'operation-3',
+      payloadFingerprint: 'fingerprint-3',
+      expectedRuntimeFence: null,
+      ownCredentials: 'claude-api'
+    }
+    localStorage.setItem(
+      'dolphin:structuredAgentLaunches:v1',
+      JSON.stringify([
+        { ...base, sessionId: 'claude_api_session', agent: 'claude' },
+        { ...base, sessionId: 'codex_api_session', agent: 'codex' }
+      ])
+    )
+
+    expect(readStructuredAgentLaunchRecord('claude_api_session')?.ownCredentials).toBe('claude-api')
+    expect(readStructuredAgentLaunchRecord('codex_api_session')).toBeUndefined()
+  })
+
   it('persists cancellation tombstones by session id and retires them', () => {
     markStructuredAgentLaunchCancelledPersisted('codex_session')
     expect(hasStructuredAgentLaunchCancellationTombstonePersisted('codex_session')).toBe(true)

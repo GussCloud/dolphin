@@ -7,6 +7,7 @@ import {
   createStructuredAgentSessionId,
   structuredAgentSessionCreateParams,
   type StructuredAgentSessionCreateParams,
+  type StructuredAgentSessionOwnCredentials,
   type StructuredAgentSessionResumeSource
 } from '../../../shared/structured-agent-session-create'
 import { resolveStructuredLaunchSeedOptions } from '../../../shared/native-chat-session-option-defaults'
@@ -104,17 +105,25 @@ export function isDefinitiveStructuredAgentSessionCreateError(error: unknown): b
 export function createStructuredAgentSessionLaunchIntent(
   worktreeId: string,
   agent: AgentSessionHandleProvider,
-  resumeFrom?: StructuredAgentSessionResumeSource
+  resumeFrom?: StructuredAgentSessionResumeSource,
+  ownCredentials?: StructuredAgentSessionOwnCredentials
 ): StructuredAgentSessionLaunchIntent {
   const sessionId = createStructuredAgentSessionId(agent, createBrowserUuid)
-  return buildStructuredAgentSessionLaunchIntent(worktreeId, agent, sessionId, resumeFrom)
+  return buildStructuredAgentSessionLaunchIntent(
+    worktreeId,
+    agent,
+    sessionId,
+    resumeFrom,
+    ownCredentials
+  )
 }
 
 function buildStructuredAgentSessionLaunchIntent(
   worktreeId: string,
   agent: AgentSessionHandleProvider,
   sessionId: string,
-  resumeFrom?: StructuredAgentSessionResumeSource
+  resumeFrom?: StructuredAgentSessionResumeSource,
+  ownCredentials?: StructuredAgentSessionOwnCredentials
 ): StructuredAgentSessionLaunchIntent {
   const state = useAppStore.getState()
   recordWebSessionFocusIntent(
@@ -133,6 +142,7 @@ function buildStructuredAgentSessionLaunchIntent(
       worktree: toRuntimeWorktreeSelector(worktreeId),
       agent,
       ...(resumeFrom ? { resumeFrom } : {}),
+      ...(ownCredentials ? { ownCredentials } : {}),
       randomUuid: createBrowserUuid
     }),
     ...launchSeedOptions(state, agent)
@@ -147,7 +157,8 @@ export function retryStructuredAgentSessionLaunchIntent(
     intent.worktreeId,
     intent.agent,
     intent.sessionId,
-    intent.params.resumeFrom
+    intent.params.resumeFrom,
+    intent.params.ownCredentials
   )
 }
 
@@ -160,6 +171,7 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
   payloadFingerprint: string
   expectedRuntimeFence: number | null
   resumeFrom?: StructuredAgentSessionResumeSource
+  ownCredentials?: StructuredAgentSessionOwnCredentials
 }): StructuredAgentSessionLaunchIntent {
   const state = useAppStore.getState()
   recordWebSessionFocusIntent(
@@ -182,7 +194,8 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
       },
       worktree: toRuntimeWorktreeSelector(args.worktreeId),
       agent: args.agent,
-      ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {})
+      ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {}),
+      ...(args.ownCredentials ? { ownCredentials: args.ownCredentials } : {})
     },
     ...launchSeedOptions(state, args.agent)
   }
@@ -233,7 +246,11 @@ async function hostSupportsCreate(intent: StructuredAgentSessionLaunchIntent): P
       const support = await callStructuredAgentSession<{ supported: boolean; reason?: string }>(
         { kind: 'local' },
         'agentSession.createSupport',
-        { worktree: intent.params.worktree, agent: intent.agent }
+        {
+          worktree: intent.params.worktree,
+          agent: intent.agent,
+          ...(intent.params.ownCredentials ? { ownCredentials: intent.params.ownCredentials } : {})
+        }
       )
       return support.supported === true
     } catch (error) {

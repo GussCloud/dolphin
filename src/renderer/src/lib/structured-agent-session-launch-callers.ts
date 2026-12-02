@@ -1,7 +1,10 @@
 import { settleStructuredAgentLaunchPrompt } from '@/lib/structured-agent-session-launch-prompt'
 import type { StructuredPromptDeliveryResult } from '@/lib/structured-agent-session-launch-prompt'
 import type { StructuredAgentSessionOutboxEntry } from '../../../shared/structured-agent-session-outbox'
-import type { StructuredAgentSessionResumeSource } from '../../../shared/structured-agent-session-create'
+import type {
+  StructuredAgentSessionOwnCredentials,
+  StructuredAgentSessionResumeSource
+} from '../../../shared/structured-agent-session-create'
 
 export type StructuredAgentLaunchOptions = {
   prompt?: string
@@ -10,6 +13,8 @@ export type StructuredAgentLaunchOptions = {
   /** Adopt an existing provider conversation instead of starting a fresh one. Part of the launch's
    *  identity, not a preference — see `launchIdentity`. */
   resumeFrom?: StructuredAgentSessionResumeSource
+  /** Whose credentials bill the chat. Identity, like `resumeFrom`: never coalesced with a plan chat. */
+  ownCredentials?: StructuredAgentSessionOwnCredentials
 }
 
 export type StructuredLaunchCaller = {

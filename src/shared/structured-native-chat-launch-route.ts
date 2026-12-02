@@ -8,9 +8,13 @@
  * drifts.
  */
 
-import { isAgentSessionHandleProvider } from './agent-session-provider-handle'
+import {
+  isAgentSessionHandleProvider,
+  type AgentSessionHandleProvider
+} from './agent-session-provider-handle'
 import type { GlobalSettings } from './global-settings-types'
 import type { ProjectExecutionRuntimeResolution } from './project-execution-runtime'
+import type { StructuredAgentSessionOwnCredentials } from './structured-agent-session-create'
 import { STRUCTURED_AGENT_SESSION_RUNTIME_CAPABILITY } from './protocol-version'
 import type { TuiAgent } from './tui-agent'
 import type { WorkspaceLaunchKind } from './workspace-launch-kind'
@@ -68,6 +72,39 @@ export function prefersStructuredNativeChatByDefault(
 ): boolean {
   return (
     agentTabsDefaultToNativeChat(settings) && settings?.experimentalStructuredNativeChat === true
+  )
+}
+
+/** The structured lane a TUI agent opens as, and whose credentials bill it; null when it has none. */
+export type StructuredAgentSessionLane = {
+  agent: AgentSessionHandleProvider
+  ownCredentials?: StructuredAgentSessionOwnCredentials
+}
+
+/**
+ * `claude-api` is a Claude chat billed to an API account. Its Agent Teams mode has no lane: teams
+ * need the TUI.
+ */
+export function structuredAgentSessionLane(agent: TuiAgent): StructuredAgentSessionLane | null {
+  if (agent === 'claude-api') {
+    return { agent: 'claude', ownCredentials: 'claude-api' }
+  }
+  return isAgentSessionHandleProvider(agent) ? { agent } : null
+}
+
+/**
+ * Whether a `claude-api` launch opens as a structured chat. Unlike the plan agents it ignores the
+ * "open agent tabs in chat" default: some API organizations refuse the interactive CLI's requests
+ * and accept only Agent SDK ones, so the chat is the launch that works. Structured chat itself must
+ * be on, because the host serves no structured session without it; off, the launch stays a PTY.
+ */
+export function claudeApiOpensAsStructuredChat(
+  settings: Partial<NativeChatDefaultSettings> | null | undefined,
+  support: Omit<StructuredNativeChatSupportInput, 'agent'>
+): boolean {
+  return (
+    settings?.experimentalStructuredNativeChat === true &&
+    resolveStructuredNativeChatSupport({ ...support, agent: 'claude' }).supported
   )
 }
 
