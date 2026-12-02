@@ -10,6 +10,10 @@ minimumReleaseAgeExclude:
 overrides:
   xcode>uuid: 11.1.1
   cross-spawn: 7.1.2
+  # GHSA-2g46-22mc-6gwp: node-forge 1.4.0 under @expo/cli and @expo/code-signing-certificates.
+  node-forge: 1.4.4
+  # GHSA-37g9-w4hg-h9qr: React Native's dev tooling still pins ws 7.
+  'ws@>=7.0.0 <7.5.14': 7.5.14
   query-string: 9.5.1
 
 patchedDependencies:
