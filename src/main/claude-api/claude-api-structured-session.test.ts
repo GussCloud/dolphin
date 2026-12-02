@@ -3,6 +3,7 @@ import type {
   AgentSessionExecutionLocation,
   AgentSessionRecord
 } from '../../shared/agent-session-record'
+import { CLAUDE_API_CONFLICTING_ENV_KEYS } from '../../shared/claude-api-provider'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host'
 import type { ClaudeManagedAccount } from '../../shared/managed-account-types'
 import type { AgentSessionJournalIdentity } from '../../shared/agent-session-journal-types'
@@ -195,7 +196,10 @@ describe('claude-api structured launch', () => {
         )
     })({ identity: IDENTITY })
     expect(api.env).not.toHaveProperty('CLAUDE_CODE_ENTRYPOINT')
-    expect(api.withoutInheritedEnvKeys).toEqual(['CLAUDE_CODE_ENTRYPOINT'])
+    expect(api.withoutInheritedEnvKeys).toEqual([
+      ...CLAUDE_API_CONFLICTING_ENV_KEYS,
+      'CLAUDE_CODE_ENTRYPOINT'
+    ])
 
     const { claudeApiAccountId: _account, ...plain } = apiRecord({
       accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: '/home/user/.claude' }

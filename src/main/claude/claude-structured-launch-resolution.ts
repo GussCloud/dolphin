@@ -28,7 +28,10 @@ import {
 } from '../native-chat/claude-structured-managed-account-support'
 import { resolveClaudeCommand } from '../codex-cli/command'
 import { CLAUDE_API_ACCOUNTS_UNAVAILABLE_MESSAGE } from '../claude-api/claude-api-launch'
-import { withoutClaudeApiConflictingEnv } from '../../shared/claude-api-provider'
+import {
+  CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS,
+  withoutClaudeApiConflictingEnv
+} from '../../shared/claude-api-provider'
 import { deletePlatformEnvKeys } from '../../shared/platform-env-key-deletion'
 import { resolveSessionFilePath } from '../native-chat/session-file-resolver'
 import { withoutInheritedClaudeConfigDir } from './claude-config-dir-pin'
@@ -109,13 +112,6 @@ export type ClaudeStructuredLaunch = {
   /** Keys the transport must not inherit from Dolphin's own env (it still keeps `env`'s). */
   withoutInheritedEnvKeys?: readonly string[]
 }
-
-/**
- * Inherited stamps an API chat's child must not carry. A Dolphin started from a Claude Code shell
- * inherits `CLAUDE_CODE_ENTRYPOINT=cli`, which some API organizations refuse; dropped, the SDK
- * applies its own identity, which is what this child is. Dolphin never sets a value.
- */
-export const CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS: readonly string[] = ['CLAUDE_CODE_ENTRYPOINT']
 
 export type ClaudeStructuredLaunchResolverDeps = {
   /** How long an in-flight account switch may hold a launch before it is refused. */
