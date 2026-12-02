@@ -52,6 +52,9 @@ export type ClaudeStreamJsonLaunch = {
   env?: Record<string, string>
   /** Keys dropped from Dolphin's own env before `env` is laid over it. */
   withoutInheritedEnvKeys?: readonly string[]
+  /** The child bills its own key, never the managed login, so it must not hold that login's
+   *  OAuth-refresh gate; an API-key PTY does not either. */
+  ownCredentials?: true
 }
 
 export type ClaudeStreamJsonConnectionHandlers = {
@@ -299,7 +302,9 @@ export async function openClaudeStreamJsonConnection(
   // 'close' are attached makes that unreachable — any later throw still leaves a
   // listener that releases. Nothing between spawn and here can yield, so the child
   // cannot end before the gate is entered.
-  markClaudeStructuredChildSpawned(authGateKey)
+  if (!launch.ownCredentials) {
+    markClaudeStructuredChildSpawned(authGateKey)
+  }
 
   const send: ClaudeStreamJsonConnection['send'] = (message, beforeDispatch) => {
     if (closing || exited || terminalError || child.stdin.destroyed || !child.stdin.writable) {

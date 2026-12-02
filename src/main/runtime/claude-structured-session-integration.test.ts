@@ -138,6 +138,8 @@ let shellEnv: NodeJS.ProcessEnv
 let shellEnvironmentPolicy: NativeChatShellEnvironmentPolicy
 /** What the host handed its status sink as child work. */
 let childWork: Parameters<NonNullable<StructuredAgentSessionStatusSink['publishChildWork']>>[]
+/** Set to create a `claude-api` chat: the API account the host resolves for it. */
+let claudeApiAccountId: string | undefined
 
 async function call(method: string, params: unknown): Promise<RpcResponse> {
   const replies: RpcResponse[] = []
@@ -218,6 +220,7 @@ beforeEach(async () => {
   claude = fakeClaude(PROVIDER_SESSION)
   cleanups = new Map()
   childWork = []
+  claudeApiAccountId = undefined
   const runtime = {
     getRuntimeId: () => 'runtime-1',
     getClientSettings: () => ({ experimentalStructuredNativeChat: true }),
@@ -225,7 +228,8 @@ beforeEach(async () => {
     resolveStructuredAgentSessionCreateIntent: async (input: { envelope: unknown }) => ({
       ...ensureParams(1),
       envelope: input.envelope,
-      providerHandle: undefined
+      providerHandle: undefined,
+      ...(claudeApiAccountId ? { claudeApiAccountId } : {})
     }),
     publishStructuredAgentSessionTab: vi.fn(),
     ensureStructuredAgentSessionHost: () =>
@@ -243,6 +247,12 @@ beforeEach(async () => {
         resolveShellEnvironmentPolicy: () => shellEnvironmentPolicy,
         resolveClaudeAuthPolicy: () => claudeAuthPolicy,
         openClaudeConnection: claude.openConnection,
+        prepareClaudeApiLaunchEnv: async () => ({
+          CLAUDE_CONFIG_DIR: recordAccountHomePath,
+          ANTHROPIC_API_KEY: 'sk-ant-account-key',
+          DOLPHIN_CLAUDE_PROVIDER: 'anthropic-api',
+          DOLPHIN_CLAUDE_API_ACCOUNT: 'api1'
+        }),
         statusSink: {
           publish: () => {},
           forget: () => {},
@@ -369,6 +379,24 @@ describe('a structured Claude session over agentSession.*', () => {
     expect(JSON.stringify(refused)).toContain('explicit Anthropic auth environment')
     // Refused before spawn: no provider child was ever opened.
     expect(claude.connections).toHaveLength(0)
+  })
+
+  it('starts an API-key chat whose initialization reports a key and no OAuth token', async () => {
+    claudeApiAccountId = 'api1'
+    // Captured from Claude Code 2.1.334 (SDK 0.3.251 initializationResult()) on an API-key session.
+    claude.setInitializeAccount({
+      tokenSource: 'none',
+      apiKeySource: 'ANTHROPIC_API_KEY',
+      apiProvider: 'firstParty'
+    })
+
+    await ok<{ fence: number }>('agentSession.create', createIntentParams())
+    await waitForStructuredAgentSessionRecovery()
+
+    expect(claude.live().launch.env).toMatchObject({ ANTHROPIC_API_KEY: 'sk-ant-account-key' })
+    const statuses = itemsOf(await subscribe()).filter((item) => item.body?.kind === 'status')
+    expect(JSON.stringify(statuses)).not.toMatch(/not signed in|stopped before it finished/)
+    expect(leaseOf(SESSION)).toMatchObject({ claimStatus: 'live' })
   })
 
   it('publishes, then ends the session with sign-in guidance when initialization has no credentials', async () => {

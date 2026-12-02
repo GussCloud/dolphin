@@ -214,6 +214,8 @@ describe('claude-api structured launch', () => {
     })({ identity: IDENTITY })
     expect(plan.env?.CLAUDE_CODE_ENTRYPOINT).toBe('cli')
     expect(plan).not.toHaveProperty('withoutInheritedEnvKeys')
+    expect(api.ownCredentials).toBe(true)
+    expect(plan).not.toHaveProperty('ownCredentials')
   })
 
   it('refuses before spawning when the account has no key', async () => {

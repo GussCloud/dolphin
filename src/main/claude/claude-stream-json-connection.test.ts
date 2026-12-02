@@ -840,6 +840,18 @@ describe('the managed-auth live gate', () => {
     expect(hasLiveClaudePtys()).toBe(false)
   }, 30_000)
 
+  it("never holds the managed login's gate for an API-key child", async () => {
+    await until(() => (hasLiveClaudePtys() ? null : true), 'a drained auth gate')
+    const scenario = scriptScenario([
+      { emit: { type: 'system', subtype: 'init', session_id: SESSION_ID, uuid: 'init-1' } },
+      { wait: HOLD_OPEN }
+    ])
+    const connection = await open({ ...launchFor(scenario), ownCredentials: true })
+
+    expect(hasLiveClaudePtys()).toBe(false)
+    await connection.close()
+  }, 30_000)
+
   it('releases when the child dies on its own rather than through close()', async () => {
     await until(() => (hasLiveClaudePtys() ? null : true), 'a drained auth gate')
     const scenario = scriptScenario([

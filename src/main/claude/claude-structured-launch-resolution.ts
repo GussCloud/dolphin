@@ -111,6 +111,8 @@ export type ClaudeStructuredLaunch = {
   continuesChain: boolean
   /** Keys the transport must not inherit from Dolphin's own env (it still keeps `env`'s). */
   withoutInheritedEnvKeys?: readonly string[]
+  /** An API-key child: it never holds the managed login's OAuth-refresh gate. */
+  ownCredentials?: true
 }
 
 export type ClaudeStructuredLaunchResolverDeps = {
@@ -393,7 +395,9 @@ export function createClaudeStructuredLaunchResolver(
         resumesTranscript && head?.handle.provider === 'claude' ? head.handle.leafUuid : null,
       resumesTranscript,
       continuesChain,
-      ...(claudeApi ? { withoutInheritedEnvKeys: CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS } : {})
+      ...(claudeApi
+        ? { withoutInheritedEnvKeys: CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS, ownCredentials: true }
+        : {})
     }
   }
 }
