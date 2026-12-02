@@ -20,11 +20,13 @@ import {
 } from '../../../shared/structured-agent-session-status-started-at'
 import { structuredStatusLegacyEvent } from './server-structured-status-row'
 import { AgentHookServerIngestTerminal } from './server-ingest-terminal'
+import type { StructuredAgentSessionStatusPresentation } from '../../native-chat/agent-session-wire/structured-agent-session-status-ownership'
 
 export abstract class AgentHookServerIngestStructured extends AgentHookServerIngestTerminal {
   ingestStructuredStatus(
     summary: AgentSessionStatusSummary,
-    subject: AgentStatusStructuredSessionSubject
+    subject: AgentStatusStructuredSessionSubject,
+    presentation?: StructuredAgentSessionStatusPresentation
   ): void {
     const parsed = parseAgentStatusSubject(subject)
     if (
@@ -75,6 +77,10 @@ export abstract class AgentHookServerIngestStructured extends AgentHookServerIng
       mainAgent,
       prompt: summary.latestPrompt,
       agentType: summary.agent,
+      // Only a Claude row may wear a Claude-family display identity, as the hook lane's rule says.
+      ...(presentation?.displayAgentType && summary.agent === 'claude'
+        ? { displayAgentType: presentation.displayAgentType }
+        : {}),
       ...(summary.model ? { model: summary.model } : {}),
       ...(summary.toolName ? { toolName: summary.toolName } : {}),
       ...(summary.toolInput ? { toolInput: summary.toolInput } : {}),

@@ -316,7 +316,12 @@ export class StructuredAgentSessionStatusFeed {
     location?: AgentSessionRecord['location']
   ): void {
     try {
-      this.ownership.publish(summary, location)
+      // Why from the record: the summary crosses the wire as `claude`; only the row says API.
+      if (this.deps.getRecord(summary.sessionId)?.claudeApiAccountId) {
+        this.ownership.publish(summary, location, { displayAgentType: 'claude-api' })
+      } else {
+        this.ownership.publish(summary, location)
+      }
     } catch (error) {
       console.warn('[structured-session-status] status sink publish failed', error)
     }

@@ -120,3 +120,16 @@ describe('structured status owner address retention', () => {
     expect(sink.publishChildWork).toHaveBeenCalledOnce()
   })
 })
+
+describe('structured status presentation', () => {
+  it('hands the host-local presentation to the sink beside the summary', () => {
+    const sink = { publish: vi.fn(), forget: vi.fn() }
+    const owner = new StructuredAgentSessionStatusOwnership(() => sink)
+    owner.publish(summary, location, { displayAgentType: 'claude-api' })
+    expect(sink.publish).toHaveBeenLastCalledWith(
+      summary,
+      makeStructuredAgentStatusSubject(location, summary.sessionId),
+      { displayAgentType: 'claude-api' }
+    )
+  })
+})

@@ -105,7 +105,8 @@ export function initializeMainProcessRuntime(): DolphinRuntimeService {
     // Why: structured chats have no hooks, so the host writes their projections here itself; the
     // snapshot above then lists them for the CLI and mobile without a second store.
     structuredAgentStatusSink: {
-      publish: (summary, subject) => agentHookServer.ingestStructuredStatus(summary, subject),
+      publish: (summary, subject, presentation) =>
+        agentHookServer.ingestStructuredStatus(summary, subject, presentation),
       forget: (subject) => agentHookServer.dropStructuredStatus(subject),
       publishChildWork: (subject, evidence, provider) =>
         agentHookServer.ingestStructuredChildWork(subject, evidence, provider)
