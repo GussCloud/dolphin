@@ -61,9 +61,12 @@ organizations' API credits (for example the monthly credits bundled with a Max p
 interactive CLI's requests (billing marker `cc_entrypoint=cli`, "Your credit balance is too low")
 and accept Agent SDK ones (`cc_entrypoint=sdk-ts`), measured with real requests on 2026-12-02. The
 chat runs through the same `query()` transport as plan Claude chats, and Dolphin never sets
-`CLAUDE_CODE_ENTRYPOINT`: the SDK names itself. One caveat: the SDK only fills that variable when
-the child's env lacks it, so a Dolphin started from inside a Claude Code shell passes its inherited
-value on.
+`CLAUDE_CODE_ENTRYPOINT`: the SDK names itself. The SDK only fills that variable when the child's
+env lacks it, and a Dolphin started from inside a Claude Code shell inherits `cli`, so an API chat
+drops the inherited value (`CLAUDE_API_WITHOUT_INHERITED_ENV_KEYS`, removed from the launch's
+inherited env and, through `withoutInheritedEnvKeys`, from the transport's copy of Dolphin's own
+env). A value the user puts in the `claude-api` env overlay still applies, and plain Claude chats
+keep whatever they inherit.
 
 **It needs Settings > Experimental > Chat UI > "Use updated structured native chat" on.** That is
 the only switch: "open agent tabs in chat" and the Chat UI default view do not matter for

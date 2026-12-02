@@ -156,6 +156,21 @@ describe('Claude stream-json connection', () => {
     expect(captured?.systemPrompt).toEqual({ type: 'preset', preset: 'claude_code' })
   })
 
+  it("lets the SDK name itself only where the launch drops Dolphin's inherited entrypoint", async () => {
+    // A Dolphin started from a Claude Code shell inherits the interactive CLI's stamp.
+    vi.stubEnv('CLAUDE_CODE_ENTRYPOINT', 'cli')
+    const apiScenario = scriptScenario([HOLD_OPEN])
+    await open({
+      ...launchFor(apiScenario),
+      withoutInheritedEnvKeys: ['CLAUDE_CODE_ENTRYPOINT']
+    })
+    expect(childEnv().CLAUDE_CODE_ENTRYPOINT).toBe('sdk-ts')
+
+    const plainScenario = scriptScenario([HOLD_OPEN])
+    await open(launchFor(plainScenario))
+    expect(childEnv().CLAUDE_CODE_ENTRYPOINT).toBe('cli')
+  })
+
   it('hands the child a derived environment, the resolved CLI path, and keeps the pid', async () => {
     vi.stubEnv('ANTHROPIC_API_KEY', 'sk-ant-SHELL-LEAK')
     vi.stubEnv('CLAUDE_CODE_CHILD_SESSION', '1')

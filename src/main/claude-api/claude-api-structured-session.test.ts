@@ -178,6 +178,40 @@ describe('claude-api structured launch', () => {
     }
   })
 
+  it('drops an inherited CLAUDE_CODE_ENTRYPOINT for an API chat only, never setting one', async () => {
+    const inherited = { ...AMBIENT_ENV, CLAUDE_CODE_ENTRYPOINT: 'cli' }
+    const api = await createClaudeStructuredLaunchResolver({
+      store: { getRecord: () => apiRecord() },
+      resolveWorkspacePath: async (id) => `/repos/${id}`,
+      resolveCommand: () => '/usr/local/bin/claude',
+      resolveInheritedEnv: async () => ({ ...inherited }),
+      resolveAuthPolicy: () => ({ stripAuthEnv: false }),
+      hasTranscript: async () => false,
+      prepareClaudeApiLaunchEnv: (record) =>
+        prepareClaudeApiStructuredLaunchEnvForRecord(
+          record,
+          { claudeManagedAccounts: [apiAccount('api1')] },
+          launchDeps()
+        )
+    })({ identity: IDENTITY })
+    expect(api.env).not.toHaveProperty('CLAUDE_CODE_ENTRYPOINT')
+    expect(api.withoutInheritedEnvKeys).toEqual(['CLAUDE_CODE_ENTRYPOINT'])
+
+    const { claudeApiAccountId: _account, ...plain } = apiRecord({
+      accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: '/home/user/.claude' }
+    })
+    const plan = await createClaudeStructuredLaunchResolver({
+      store: { getRecord: () => plain },
+      resolveWorkspacePath: async (id) => `/repos/${id}`,
+      resolveCommand: () => '/usr/local/bin/claude',
+      resolveInheritedEnv: async () => ({ ...inherited }),
+      resolveAuthPolicy: () => ({ stripAuthEnv: false }),
+      hasTranscript: async () => false
+    })({ identity: IDENTITY })
+    expect(plan.env?.CLAUDE_CODE_ENTRYPOINT).toBe('cli')
+    expect(plan).not.toHaveProperty('withoutInheritedEnvKeys')
+  })
+
   it('refuses before spawning when the account has no key', async () => {
     const error = await rejection(
       resolverFor(apiRecord(), { deps: launchDeps({ readApiKey: () => null }) })({

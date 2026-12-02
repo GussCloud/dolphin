@@ -157,6 +157,9 @@ export async function acquireClaudeSession({
           pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
           options: launch.options,
           cwd: launch.cwd,
+          ...(launch.withoutInheritedEnvKeys
+            ? { withoutInheritedEnvKeys: launch.withoutInheritedEnvKeys }
+            : {}),
           env: {
             ...launch.env,
             [CLAUDE_SPAWN_TOKEN_ENV]: input.spawnToken,

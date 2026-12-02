@@ -7,6 +7,7 @@ import {
   markClaudeStructuredChildSpawned
 } from '../claude-accounts/live-pty-gate'
 import { buildClaudeChildProcessEnv } from './claude-child-process-environment'
+import { deletePlatformEnvKeys } from '../../shared/platform-env-key-deletion'
 import { withoutInheritedClaudeConfigDir } from './claude-config-dir-pin'
 import {
   ClaudeControlRequestError,
@@ -49,6 +50,8 @@ export type ClaudeStreamJsonLaunch = {
   options: ClaudeStructuredSdkOptions
   cwd: string
   env?: Record<string, string>
+  /** Keys dropped from Dolphin's own env before `env` is laid over it. */
+  withoutInheritedEnvKeys?: readonly string[]
 }
 
 export type ClaudeStreamJsonConnectionHandlers = {
@@ -106,6 +109,14 @@ function exitError(stderrTail: string, status: ExitStatus | null, cause?: Error)
   return cause ? new Error(message, { cause }) : new Error(message)
 }
 
+function withoutInheritedEnvKeys(
+  env: Record<string, string>,
+  keys: readonly string[] | undefined
+): Record<string, string> {
+  deletePlatformEnvKeys(env, keys)
+  return env
+}
+
 export async function openClaudeStreamJsonConnection(
   launch: ClaudeStreamJsonLaunch,
   handlers: ClaudeStreamJsonConnectionHandlers = {},
@@ -125,7 +136,10 @@ export async function openClaudeStreamJsonConnection(
       // Dolphin's own CLAUDE_CONFIG_DIR is dropped for the same reason the launch drops the
       // shell's: the record's pin in `launch.env` must be the only home the child sees.
       env: buildClaudeChildProcessEnv(launch.env, {
-        inheritedEnv: withoutInheritedClaudeConfigDir(process.env),
+        inheritedEnv: withoutInheritedEnvKeys(
+          withoutInheritedClaudeConfigDir(process.env),
+          launch.withoutInheritedEnvKeys
+        ),
         scrubConfiguredChildSessionStamps: true
       }),
       pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
