@@ -99,6 +99,11 @@ Launches from the `dolphin` CLI and orchestration dispatch still start the PTY.
   the account no longer owns throws the pre-spawn error, so nothing starts. The child env strips
   ambient auth and `CLAUDE_API_CONFLICTING_ENV_KEYS`, applies the user's `claude-api` env overlay
   (never the plan's), and lays the account env last (`resolveClaudeApiStructuredInvocation`).
+- **Sign-in check.** An API-key session's `initialize` result reports
+  `{ tokenSource: 'none', apiKeySource: 'ANTHROPIC_API_KEY', apiProvider: 'firstParty' }`
+  (Claude Code 2.1.334, SDK 0.3.251), so `claudeInitializationAuthError` refuses only when there is
+  neither an OAuth token nor an API key. An API child also never holds the managed login's
+  OAuth-refresh gate (`ownCredentials` on the launch), as API-key PTYs never do.
 - **Gates.** The managed-account gate that refuses plain structured Claude under an API (or
   WSL-only) host account still applies to plain chats; an API chat skips it at create support and
   at every acquisition, because it never runs on the ambient login.
