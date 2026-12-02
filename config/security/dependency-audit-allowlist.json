@@ -98,70 +98,6 @@
       "expires": "2026-12-20"
     },
     {
-      "id": "GHSA-5x38-2vff-x55p",
-      "package": "node-forge",
-      "severity": "high",
-      "projects": ["mobile"],
-      "reason": "pre-existing, triage by 2026-12-20",
-      "expires": "2026-12-20"
-    },
-    {
-      "id": "GHSA-6qrw-m8cv-hcxf",
-      "package": "node-forge",
-      "severity": "high",
-      "projects": ["mobile"],
-      "reason": "pre-existing, triage by 2026-12-20",
-      "expires": "2026-12-20"
-    },
-    {
-      "id": "GHSA-7wch-p9px-956x",
-      "package": "node-forge",
-      "severity": "high",
-      "projects": ["mobile"],
-      "reason": "pre-existing, triage by 2026-12-20",
-      "expires": "2026-12-20"
-    },
-    {
-      "id": "GHSA-86w9-cpqp-85rv",
-      "package": "node-forge",
-      "severity": "high",
-      "projects": ["mobile"],
-      "reason": "pre-existing, triage by 2026-12-20",
-      "expires": "2026-12-20"
-    },
-    {
-      "id": "GHSA-8hrf-8g6f-7xwp",
-      "package": "node-forge",
-      "severity": "high",
-      "projects": ["mobile"],
-      "reason": "pre-existing, triage by 2026-12-20",
-      "expires": "2026-12-20"
-    },
-    {
-      "id": "GHSA-hqq3-7jhf-c5jx",
-      "package": "node-forge",
-      "severity": "high",
-      "projects": ["mobile"],
-      "reason": "pre-existing, triage by 2026-12-20",
-      "expires": "2026-12-20"
-    },
-    {
-      "id": "GHSA-jc66-7q78-782g",
-      "package": "node-forge",
-      "severity": "high",
-      "projects": ["mobile"],
-      "reason": "pre-existing, triage by 2026-12-20",
-      "expires": "2026-12-20"
-    },
-    {
-      "id": "GHSA-rhr8-3pm8-cq29",
-      "package": "node-forge",
-      "severity": "high",
-      "projects": ["mobile"],
-      "reason": "pre-existing, triage by 2026-12-20",
-      "expires": "2026-12-20"
-    },
-    {
       "id": "GHSA-jqcg-44mw-7w3h",
       "package": "proxy-addr",
       "severity": "critical",
@@ -184,6 +120,134 @@
       "projects": [".", "mobile"],
       "reason": "pre-existing, triage by 2026-12-20",
       "expires": "2026-12-20"
+    },
+    {
+      "id": "GHSA-25mm-r35j-6hgm",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-3wwj-8j6r-q339",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-4pf9-5fpx-xmr6",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-6wwr-g865-f46r",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-72fp-85cc-g945",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-7c32-79xj-j3jp",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-98v3-7xjr-fg83",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-ffhw-4r4q-5cwv",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-gvrf-jx37-rjv5",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-hqgx-p3r3-2cfg",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-jmj2-9c5q-vw73",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-mhqm-9wj8-w7r4",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-mpg7-vg3p-wc3m",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-qv2w-fc3h-pm27",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-rgjp-p5j7-w36x",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-wpwg-r92p-fjjh",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
     },
     {
       "id": "GHSA-2m5v-pch6-74hx",
