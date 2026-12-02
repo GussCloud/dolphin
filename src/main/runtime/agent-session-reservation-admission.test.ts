@@ -9,6 +9,7 @@ import type {
   AgentSessionExecutionLocation,
   AgentSessionRecord
 } from '../../shared/agent-session-record'
+import { isPersistedAgentSessionRecord } from '../../shared/agent-session-record'
 import type { AgentSessionOwnerProbe } from '../../shared/agent-session-lease-adjudication'
 import type { AgentSessionProviderHandleLink } from '../../shared/agent-session-provider-handle'
 import {
@@ -241,5 +242,47 @@ describe('re-create over a failed create', () => {
         applyAgentSessionReservation(storeState([record]), reserveRequest(), LEASE_TTL_MS)
       ).toThrow('agent_session_conflict')
     }
+  })
+})
+
+describe('claude-api account identity', () => {
+  it('persists the API account a new record bills, in a shape the store reloads', () => {
+    const { record } = applyAgentSessionReservation(
+      storeState(),
+      reserveRequest({ claudeApiAccountId: 'api1' }),
+      LEASE_TTL_MS
+    )
+    expect(record.claudeApiAccountId).toBe('api1')
+    expect(isPersistedAgentSessionRecord(JSON.parse(JSON.stringify(record)))).toBe(true)
+  })
+
+  it('refuses a reservation naming another API account for an existing record', () => {
+    const { record } = applyAgentSessionReservation(
+      storeState(),
+      reserveRequest({ claudeApiAccountId: 'api1' }),
+      LEASE_TTL_MS
+    )
+    expect(() =>
+      applyAgentSessionReservation(
+        storeState([record]),
+        reserveRequest({ claudeApiAccountId: 'api2', expectedFence: 1 }),
+        LEASE_TTL_MS
+      )
+    ).toThrow('agent_session_conflict')
+  })
+
+  it('keeps the pinned API account when an attach names none', () => {
+    const { record } = applyAgentSessionReservation(
+      storeState(),
+      reserveRequest({ claudeApiAccountId: 'api1' }),
+      LEASE_TTL_MS
+    )
+    const released = { ...record, lease: { ...record.lease, claimStatus: 'released' as const } }
+    const next = applyAgentSessionReservation(
+      storeState([released]),
+      reserveRequest({ expectedFence: 1, spawnToken: 'spawn-b' }),
+      LEASE_TTL_MS
+    )
+    expect(next.record.claudeApiAccountId).toBe('api1')
   })
 })

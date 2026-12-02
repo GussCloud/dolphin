@@ -39,6 +39,8 @@ export type ClaudeApiLaunchRequest = {
   launchEnv: Record<string, string | undefined> | undefined
   /** The spawn command; a `claude --resume <id>` runs in the profile holding that transcript. */
   command: string | undefined
+  /** The transcript a structured chat adopts; it has no command line to read the id from. */
+  resumeSessionId?: string
   launch: WorktreeLaunchLocation
 }
 
@@ -118,10 +120,12 @@ const defaultDeps: ClaudeApiLaunchDeps = {
 export function findClaudeApiResumeOwner(
   settings: ClaudeApiLaunchAccountSettings | undefined,
   command: string | undefined,
-  deps: Pick<ClaudeApiLaunchDeps, 'configDirFor' | 'holdsSession'> = defaultDeps
+  deps: Pick<ClaudeApiLaunchDeps, 'configDirFor' | 'holdsSession'> = defaultDeps,
+  resumeSessionId?: string
 ): ClaudeManagedAccount | null {
   const apiAccounts = (settings?.claudeManagedAccounts ?? []).filter(isClaudeApiKeyAccount)
-  const sessionId = apiAccounts.length > 0 ? readClaudeSpawnResumeSessionId(command) : null
+  const sessionId =
+    apiAccounts.length > 0 ? (resumeSessionId ?? readClaudeSpawnResumeSessionId(command)) : null
   // Why: with no account service in this process a plain resume keeps its own path.
   if (!sessionId || (deps === defaultDeps && !launchSource)) {
     return null
@@ -153,13 +157,18 @@ export function resolveClaudeApiTeamAccountId(
 }
 
 function resolveRequestAccount(
-  request: Pick<ClaudeApiLaunchRequest, 'settings' | 'launchEnv' | 'command' | 'launch'>,
+  request: Pick<
+    ClaudeApiLaunchRequest,
+    'settings' | 'launchEnv' | 'command' | 'launch' | 'resumeSessionId'
+  >,
   deps: ClaudeApiLaunchDeps
 ): ClaudeManagedAccount {
   const settings = request.settings ?? {}
   const source = deps.worktreeSource()
   return resolveClaudeApiLaunchAccount(settings, {
-    resumeOwnerAccountId: findClaudeApiResumeOwner(settings, request.command, deps)?.id ?? null,
+    resumeOwnerAccountId:
+      findClaudeApiResumeOwner(settings, request.command, deps, request.resumeSessionId)?.id ??
+      null,
     paneAccountId: readClaudeApiAccountEnv(request.launchEnv),
     worktreePinAccountId: source
       ? (findLaunchWorktree(source, request.launch)?.meta.agentAccountId ?? null)

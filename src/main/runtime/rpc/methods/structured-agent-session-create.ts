@@ -24,7 +24,10 @@ import {
 } from '../../../native-chat/agent-session-wire/structured-agent-session-attach'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/structured-agent-session-host'
 import type { StructuredAgentSessionCaller } from '../../../native-chat/agent-session-wire/structured-agent-session-host-types'
-import type { StructuredAgentSessionResumeSource } from '../../../../shared/structured-agent-session-create'
+import type {
+  StructuredAgentSessionOwnCredentials,
+  StructuredAgentSessionResumeSource
+} from '../../../../shared/structured-agent-session-create'
 import type { DolphinRuntimeService } from '../../dolphin-runtime'
 import {
   resolveUncommittedStructuredCreate,
@@ -51,6 +54,7 @@ export function structuredAgentSessionCreateIntentFingerprint(params: {
   agent: string
   resumeFrom?: StructuredAgentSessionResumeSource
   tabId?: string
+  ownCredentials?: StructuredAgentSessionOwnCredentials
 }): string {
   return computeAgentSessionPayloadFingerprint({
     method: 'agentSession.create',
@@ -59,7 +63,8 @@ export function structuredAgentSessionCreateIntentFingerprint(params: {
       worktree: params.worktree,
       agent: params.agent,
       resumeFrom: params.resumeFrom,
-      tabId: params.tabId
+      tabId: params.tabId,
+      ownCredentials: params.ownCredentials
     }
   })
 }
@@ -82,6 +87,7 @@ export async function prepareStructuredAgentSessionCreateForWorktree(args: {
   /** The tab id the caller reserved for this chat, taken when its tab is published; absent, the tab
    *  gets the id clients derive. Beside `options`, after the fingerprint, likewise. */
   tabId?: string
+  ownCredentials?: StructuredAgentSessionOwnCredentials
 }): Promise<PreparedStructuredAgentSessionCreate> {
   // Adoption replay may need the record loaded from disk before source discovery can be skipped.
   let host = args.resumeFrom ? await args.ensureHost() : null
@@ -90,7 +96,8 @@ export async function prepareStructuredAgentSessionCreateForWorktree(args: {
     worktree: args.worktree,
     agent: args.agent,
     callerKey: args.caller.callerKey,
-    ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {})
+    ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {}),
+    ...(args.ownCredentials ? { ownCredentials: args.ownCredentials } : {})
   })
   const hostFingerprint = computeAgentSessionPayloadFingerprint({
     method: 'agentSession.attach',

@@ -18,6 +18,13 @@ export type StructuredAgentSessionResumeSource = {
   providerSessionId: string
 }
 
+/**
+ * A Claude chat billed to the user's own credentials rather than the plan: `claude-api` runs on an
+ * API account's key and profile. The params schema is strict, so a host that predates the field
+ * refuses the create instead of starting it on the plan.
+ */
+export type StructuredAgentSessionOwnCredentials = 'claude-api'
+
 export type StructuredAgentSessionCreateParams = {
   envelope: AgentSessionMutationEnvelope
   worktree: string
@@ -25,6 +32,8 @@ export type StructuredAgentSessionCreateParams = {
   resumeFrom?: StructuredAgentSessionResumeSource
   /** Sent only to a host advertising `AGENT_SESSION_CREATE_TAB_ID_RUNTIME_CAPABILITY`. */
   tabId?: string
+  /** Only with `agent: 'claude'`. */
+  ownCredentials?: StructuredAgentSessionOwnCredentials
 }
 
 /** Provider-prefixed so a session id names its lane on sight, and underscore-only
@@ -55,6 +64,7 @@ export function structuredAgentSessionCreateParams(args: {
   agent: AgentSessionHandleProvider
   resumeFrom?: StructuredAgentSessionResumeSource
   tabId?: string
+  ownCredentials?: StructuredAgentSessionOwnCredentials
   randomUuid: () => string
   now?: number
 }): StructuredAgentSessionCreateParams {
@@ -62,7 +72,8 @@ export function structuredAgentSessionCreateParams(args: {
     worktree: args.worktree,
     agent: args.agent,
     ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {}),
-    ...(args.tabId ? { tabId: args.tabId } : {})
+    ...(args.tabId ? { tabId: args.tabId } : {}),
+    ...(args.ownCredentials ? { ownCredentials: args.ownCredentials } : {})
   }
   return {
     envelope: {

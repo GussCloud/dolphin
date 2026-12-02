@@ -129,16 +129,23 @@ export const CreateIntentParams = z
      * This object is strict, so an older host refuses a payload carrying it. A client sends it
      * only after `AGENT_SESSION_CREATE_TAB_ID_RUNTIME_CAPABILITY` is advertised.
      */
-    tabId: z.string().refine(isAgentSessionSurfaceTabId, 'Invalid chat tab ID').optional()
+    tabId: z.string().refine(isAgentSessionSurfaceTabId, 'Invalid chat tab ID').optional(),
+    /** A Claude chat billed to an API account. Strict object, so an older host refuses it rather
+     *  than starting a plan chat. The host resolves the account; a client never names one. */
+    ownCredentials: z.literal('claude-api').optional()
   })
   .strict()
+  .refine((value) => value.ownCredentials === undefined || value.agent === 'claude', {
+    message: 'Only a Claude chat can run on its own credentials'
+  })
 
 export const CreateParams = z.union([AttachParams, CreateIntentParams])
 
 export const CreateSupportParams = z
   .object({
     worktree: Identifier('Invalid worktree selector'),
-    agent: z.enum(['claude', 'codex'])
+    agent: z.enum(['claude', 'codex']),
+    ownCredentials: z.literal('claude-api').optional()
   })
   .strict()
 

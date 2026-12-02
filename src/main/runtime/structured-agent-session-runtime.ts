@@ -96,6 +96,10 @@ export type StructuredAgentSessionRuntimeDeps = {
   getClaudeManagedAccountGateSettings?: () => ClaudeManagedAccountGateSettings
   /** Re-materializes a worktree-pinned Claude home before each acquisition. */
   prepareClaudePinnedAccountHome?: (configDir: string) => Promise<boolean>
+  /** The account env of a `claude-api` chat, per acquisition; absent refuses those chats. */
+  prepareClaudeApiLaunchEnv?: (record: AgentSessionRecord) => Promise<Record<string, string>>
+  /** The user's env overlay for the `claude-api` agent. */
+  resolveClaudeApiLaunchEnv?: () => Promise<Record<string, string>> | Record<string, string>
   resolveEnvironment?: () => Promise<NodeJS.ProcessEnv>
   /** Which login-shell variables Codex and Claude children inherit; absent inherits all. */
   resolveShellEnvironmentPolicy?: () => NativeChatShellEnvironmentPolicy
@@ -285,6 +289,12 @@ async function install(deps: StructuredAgentSessionRuntimeDeps): Promise<Install
       : {}),
     ...(deps.prepareClaudePinnedAccountHome
       ? { prepareClaudePinnedAccountHome: deps.prepareClaudePinnedAccountHome }
+      : {}),
+    ...(deps.prepareClaudeApiLaunchEnv
+      ? { prepareClaudeApiLaunchEnv: deps.prepareClaudeApiLaunchEnv }
+      : {}),
+    ...(deps.resolveClaudeApiLaunchEnv
+      ? { resolveClaudeApiLaunchEnv: deps.resolveClaudeApiLaunchEnv }
       : {}),
     onLifecycleEvent: (event) => lifecycle.deliver(event),
     onBackgroundTasksChanged: (sessionId, state) =>

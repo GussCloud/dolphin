@@ -59,6 +59,8 @@ export type AgentSessionAttachParams = {
   provider: AgentSessionHandleProvider
   agent: AgentSessionHandleProvider
   accountHome: AgentSessionAccountHome
+  /** Host-resolved only: the API account a `claude-api` chat bills (see the record field). */
+  claudeApiAccountId?: string
   /** Always `native`; kept on the params because the operation fingerprint covers it. */
   runtimeKind: 'native'
   /** Host-resolved defaults for a create-by-intent; remote attach schemas do not accept them. */
@@ -106,6 +108,7 @@ export function attachFingerprintFields(params: AgentSessionAttachParams): Recor
     provider: params.provider,
     agent: params.agent,
     accountHome: params.accountHome,
+    claudeApiAccountId: params.claudeApiAccountId,
     runtimeKind: params.runtimeKind,
     providerHandle: params.providerHandle,
     // Which conversation this attaches to, so an adopting create and a blank one never share an
@@ -315,6 +318,7 @@ export function reserveRequestFor(input: {
     location: params.location,
     provider: params.provider,
     accountHome: params.accountHome,
+    ...(params.claudeApiAccountId ? { claudeApiAccountId: params.claudeApiAccountId } : {}),
     ...(params.options ? { options: params.options } : {}),
     ...(params.envelope.expectedRuntimeFence === null && params.surfaceTabId
       ? { surfaceTabId: params.surfaceTabId }

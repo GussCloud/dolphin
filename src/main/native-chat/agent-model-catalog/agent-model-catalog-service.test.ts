@@ -61,7 +61,11 @@ describe('agent model catalog service', () => {
     // record-scoped read probes the RECORD's pinned home, not the selection.
     await service.read({ agent: 'codex', sessionId: 'session-1' })
     expect(probe).toHaveBeenCalledTimes(1)
-    expect(probe).toHaveBeenCalledWith('/homes/a')
+    // The session's record rides along, so an API chat lists under its own account.
+    expect(probe).toHaveBeenCalledWith(
+      '/homes/a',
+      expect.objectContaining({ sessionId: 'session-1' })
+    )
     await vi.waitFor(async () => {
       const result = await service.read({ agent: 'codex', sessionId: 'session-1' })
       expect(result.origin).toBe('probe')

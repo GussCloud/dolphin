@@ -6,6 +6,7 @@ import { computeAgentSessionPayloadFingerprint } from '../../../shared/agent-ses
 import type { AgentSessionConversationCommand } from '../../../shared/agent-session-conversation-command'
 import { AgentSessionRecordStore } from '../../runtime/agent-session-record-store'
 import { StructuredAgentSessionHost } from './structured-agent-session-host'
+import { conversationClearAttachParams } from './structured-conversation-command'
 import type { StructuredAgentSessionAdapter } from './structured-agent-session-adapter'
 import {
   HOST_TEST_NOW,
@@ -348,5 +349,33 @@ describe('host conversation commands', () => {
       ok: true,
       value: { state: 'completed' }
     })
+  })
+})
+
+describe('conversationClearAttachParams', () => {
+  it('starts the cleared chat on the API account the source chat bills', () => {
+    const ids = {
+      sourceSessionId: 'claude_source',
+      replacementSessionId: 'clear-1',
+      callerKey: 'desktop',
+      clientOperationId: hostTestOperationId()
+    }
+    const record = {
+      location: {
+        executionHostId: 'local' as const,
+        wslDistro: null,
+        workspaceId: 'w',
+        workspaceKind: 'folder' as const
+      },
+      accountHome: { variable: 'CLAUDE_CONFIG_DIR' as const, path: '/profiles/api1/config' },
+      provider: 'claude' as const
+    }
+    expect(
+      conversationClearAttachParams({ ...record, claudeApiAccountId: 'api1' }, ids)
+    ).toMatchObject({
+      accountHome: record.accountHome,
+      claudeApiAccountId: 'api1'
+    })
+    expect(conversationClearAttachParams(record, ids)).not.toHaveProperty('claudeApiAccountId')
   })
 })
