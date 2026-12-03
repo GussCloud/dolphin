@@ -14,7 +14,8 @@ import { resolvePaneSpawnReservation } from '../pane/spawn-reservation'
 import { seedTerminalRestoreRecordsFromSpawnResult } from '../pane/agent-session-owners'
 import {
   admitProviderReattachLaunchIdentity,
-  admitRendererAgentLaunchAuthority
+  admitRendererAgentLaunchAuthority,
+  takeProviderLaunchTokenHash
 } from '../pane/launch-authority'
 import type { PtyIpcSpawnState } from './spawn-state'
 import { persistPtyIpcSpawnCommit, publishPtyIpcSpawnCommit } from './spawn-commit-persist'
@@ -26,6 +27,7 @@ import { markClaudeChannelPty } from '../../../telegram/claude-channel-panes'
 
 export async function commitPtyIpcSpawn(ctx: PtyIpcSpawnState): Promise<PtySpawnResult> {
   const args = ctx.args
+  const providerLaunchTokenHash = takeProviderLaunchTokenHash(ctx.result)
   admitPtyReattachOwnership(ctx.deps.runtime, ctx.result, args.connectionId)
   if (ctx.nativeWindowsConptySpawn) {
     markNativeWindowsConptyPty(ctx.result.id)
@@ -51,6 +53,7 @@ export async function commitPtyIpcSpawn(ctx: PtyIpcSpawnState): Promise<PtySpawn
     const providerReattachLaunchIdentity = admitProviderReattachLaunchIdentity({
       isReattach: ctx.result.isReattach === true,
       launchAgent: ctx.result.launchAgent,
+      launchTokenHash: providerLaunchTokenHash,
       incarnationId: ctx.result.incarnationId
     })
     const rejectedRegistration = registerPersistedPtySpawn(

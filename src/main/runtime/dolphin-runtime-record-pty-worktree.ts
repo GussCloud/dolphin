@@ -72,6 +72,7 @@ export class DolphinRuntimeWithRecordPtyWorktree extends DolphinRuntimeWithRefre
         launchToken: null,
         launchIncarnationId: null,
         launchAgent: null,
+        reattachedLaunchTokenHash: null,
         agentSessionOwners: (state.agentSessionOwners ?? []).map(cloneAgentSessionOwnerBinding),
         foregroundAgent: null,
         connected: state.connected ?? true,

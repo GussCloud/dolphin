@@ -13,8 +13,10 @@ export function createSessionOutputPipeline(opts: {
   historySeedChunks?: readonly string[] | undefined
   subprocess: SubprocessHandle
   isAlive: () => boolean
+  observeOutput?: ((data: string) => void) | undefined
 }): { output: SessionOutputPlane; recoveryBarrier: TerminalShellRecoveryBarrier } {
-  const { subprocess, isAlive } = opts
+  // Why destructure: a closure over opts would retain historySeedChunks for the session's lifetime.
+  const { subprocess, isAlive, observeOutput } = opts
   let barrier: TerminalShellRecoveryBarrier | null = null
   const output = new SessionOutputPlane({
     cols: opts.cols,
@@ -26,7 +28,14 @@ export function createSessionOutputPipeline(opts: {
   })
   const recoveryBarrier = new TerminalShellRecoveryBarrier({
     confirmShellForeground: async () => (await subprocess.confirmShellForeground?.()) ?? false,
-    release: (emission) => output.emit(emission),
+    release: (emission) => {
+      try {
+        observeOutput?.(emission.data)
+      } catch {
+        // An observer failure must never cost the terminal its output.
+      }
+      output.emit(emission)
+    },
     isAlive
   })
   barrier = recoveryBarrier

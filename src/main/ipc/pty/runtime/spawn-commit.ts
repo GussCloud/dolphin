@@ -27,7 +27,10 @@ import {
 import { toSshExecutionHostId } from '../../../../shared/execution-host'
 import { createTerminalSessionStateSaveFailureMessage } from '../../../../shared/terminal-session-state-save-failure'
 import { resolvePaneSpawnReservation } from '../pane/spawn-reservation'
-import { admitProviderReattachLaunchIdentity } from '../pane/launch-authority'
+import {
+  admitProviderReattachLaunchIdentity,
+  takeProviderLaunchTokenHash
+} from '../pane/launch-authority'
 import { spawnCommitBindingOrigin } from '../../../persistence/loading-store/pty-binding-span'
 import type { RuntimePtySpawnState } from './spawn-state'
 import {
@@ -40,7 +43,11 @@ import { markClaudeChannelPty } from '../../../telegram/claude-channel-panes'
 export async function commitRuntimePtySpawn(ctx: RuntimePtySpawnState) {
   const args = ctx.args
   admitPtyReattachOwnership(ctx.deps.runtime, ctx.result, args.connectionId)
-  const providerReattachLaunchIdentity = admitProviderReattachLaunchIdentity(ctx.result)
+  const launchTokenHash = takeProviderLaunchTokenHash(ctx.result)
+  const providerReattachLaunchIdentity = admitProviderReattachLaunchIdentity({
+    ...ctx.result,
+    launchTokenHash
+  })
   if (
     isNativeWindowsLocalPtySpawn({
       connectionId: args.connectionId,

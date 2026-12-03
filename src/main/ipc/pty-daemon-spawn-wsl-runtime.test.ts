@@ -148,19 +148,32 @@ describe('registerPtyHandlers', () => {
           false
         )
       })
-      it('restores daemon launch identity for a runtime-created reattach', async () => {
+      it('restores daemon launch identity on reattach and keeps its hash away from every reply', async () => {
         const incarnationId = 'runtime-reattach-incarnation'
         const leafId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
-        const daemonSpawn = setupDaemonAdapter()
-        daemonSpawn.mockResolvedValueOnce({
+        const launchTokenHash = 'c'.repeat(64)
+        const providerResult = {
           id: 'runtime-reattach',
           incarnationId,
           isReattach: true,
-          launchAgent: 'codex'
-        } as never)
+          launchAgent: 'codex',
+          launchTokenHash
+        }
+        const daemonSpawn = setupDaemonAdapter()
+        const rendererProviderResult = {
+          id: 'renderer-reattach',
+          incarnationId: 'renderer-reattach-incarnation',
+          isReattach: true,
+          launchAgent: 'claude',
+          launchTokenHash: 'd'.repeat(64)
+        }
+        daemonSpawn
+          .mockResolvedValueOnce(providerResult)
+          .mockResolvedValueOnce(rendererProviderResult)
         const runtime = {
           setPtyController: vi.fn(),
           registerPty: vi.fn(),
+          createPreAllocatedTerminalHandle: vi.fn(() => 'term_renderer_reattach'),
           onPtySpawned: vi.fn(),
           onPtyExit: vi.fn(),
           onPtyData: vi.fn()
@@ -178,7 +191,7 @@ describe('registerPtyHandlers', () => {
           }): Promise<{ id: string }>
         }
 
-        await controller.spawn({
+        const reply = await controller.spawn({
           cols: 80,
           rows: 24,
           worktreeId: 'wt-runtime-reattach',
@@ -187,6 +200,20 @@ describe('registerPtyHandlers', () => {
           sessionId: 'runtime-reattach'
         })
 
+        // Taken off the provider result itself, so no later copy can carry it to a renderer.
+        expect(reply).not.toHaveProperty('launchTokenHash')
+        expect(providerResult).not.toHaveProperty('launchTokenHash')
+
+        // The renderer's own pty:spawn path reattaching a live agent.
+        const rendererReply: unknown = await handlers.get('pty:spawn')!(null, {
+          cols: 80,
+          rows: 24,
+          worktreeId: 'wt-renderer-reattach',
+          sessionId: 'renderer-reattach'
+        })
+        expect(rendererReply).toMatchObject({ id: 'renderer-reattach', isReattach: true })
+        expect(rendererReply).not.toHaveProperty('launchTokenHash')
+        expect(rendererProviderResult).not.toHaveProperty('launchTokenHash')
         expect(runtime.registerPty).toHaveBeenCalledWith(
           'runtime-reattach',
           'wt-runtime-reattach',
@@ -195,7 +222,7 @@ describe('registerPtyHandlers', () => {
             tabId: 'tab-runtime-reattach',
             leafId,
             incarnationId,
-            providerReattachLaunchIdentity: { incarnationId, launchAgent: 'codex' }
+            providerReattachLaunchIdentity: { incarnationId, launchAgent: 'codex', launchTokenHash }
           },
           false
         )

@@ -13,6 +13,7 @@ import {
   type SpawnedLaunchLookup
 } from './bypass-permission-resolver'
 import { buildBody, PANE } from './server.test-fixtures'
+import { hashAgentLaunchToken } from '../../shared/agent-launch-token-hash'
 
 vi.mock('../telemetry/client', () => ({ track: vi.fn() }))
 vi.mock('../telemetry/cohort-classifier', () => ({
@@ -38,18 +39,29 @@ const PERMISSION_REQUEST = {
 }
 const VARIABLE_TARGETS: AgentPermissionPolicy = { mode: 'catalog', categories: ['variable-target'] }
 
-/** Runtime spawn records: pane key -> the worktree and launch token Dolphin minted at spawn. */
+/** Runtime spawn records: pane key -> the worktree and launch token hash Dolphin minted at spawn. */
 function fakeRuntime(
   spawnedWorktreeByPane: Record<string, string>,
   launchToken = LAUNCH_TOKEN
 ): SpawnedLaunchLookup {
+  const launchTokenHash = hashAgentLaunchToken(launchToken) ?? ''
   return {
     getSpawnedAgentLaunchForPaneKey: (paneKey) => {
       const worktreeId = spawnedWorktreeByPane[paneKey]
-      return worktreeId ? { worktreeId, launchToken } : null
+      return worktreeId ? { worktreeId, launchTokenHash } : null
     }
   }
 }
+
+const leftToUser = (reason: string, worktreeId = 'wt-1'): unknown =>
+  expect.objectContaining({
+    src: 'main',
+    event: 'bypass-permission-left-to-user',
+    reason,
+    worktreeId,
+    paneKey: PANE,
+    toolName: 'Bash'
+  })
 
 function readAudit(userDataPath: string): unknown[] {
   try {
@@ -170,8 +182,9 @@ describe('hook server bypass permission reply', () => {
     try {
       expect((await post(PERMISSION_REQUEST)).status).toBe(204)
       expect(paneState(server)).toBe('waiting')
-      expect(lookups).toEqual([])
-      expect(audit()).toEqual([])
+      // Only the left-to-user audit filter reads the claimed workspace; the decision never does.
+      expect(lookups).toEqual(['wt-open'])
+      expect(audit()).toEqual([leftToUser('worktree-mismatch', 'wt-open')])
     } finally {
       await server.stop()
     }
@@ -206,21 +219,51 @@ describe('hook server bypass permission reply', () => {
     try {
       expect((await post(PERMISSION_REQUEST)).status).toBe(204)
       expect(paneState(server)).toBe('waiting')
-      expect(lookups).toEqual([])
-      expect(audit()).toEqual([])
+      expect(lookups).toEqual(['wt-1'])
+      expect(audit()).toEqual([leftToUser('launch-token-mismatch')])
+      expect(JSON.stringify(audit())).not.toContain('forged-token-from-pane-a')
     } finally {
       await server.stop()
     }
   })
 
-  it('refuses a pane Dolphin has no spawn record for', async () => {
-    const { server, post } = await startServer({
+  it('refuses a pane Dolphin has no spawn record for and audits the fallback', async () => {
+    const { server, post, audit } = await startServer({
       policyByWorktree: { 'wt-1': { mode: 'approve-all' } },
       spawnedWorktreeByPane: {}
     })
     try {
       expect((await post(PERMISSION_REQUEST)).status).toBe(204)
       expect(paneState(server)).toBe('waiting')
+      expect(audit()).toEqual([leftToUser('no-spawn-record')])
+      expect(JSON.stringify(audit())).not.toContain(LAUNCH_TOKEN)
+    } finally {
+      await server.stop()
+    }
+  })
+
+  it('writes no left-to-user record for a workspace without a policy', async () => {
+    const { server, post, audit } = await startServer({
+      policyByWorktree: {},
+      spawnedWorktreeByPane: {}
+    })
+    try {
+      expect((await post(PERMISSION_REQUEST)).status).toBe(204)
+      expect(audit()).toEqual([])
+    } finally {
+      await server.stop()
+    }
+  })
+
+  it('writes no left-to-user record for a prompt outside bypass mode', async () => {
+    const { server, post, audit } = await startServer({
+      policyByWorktree: { 'wt-1': { mode: 'approve-all' } },
+      spawnedWorktreeByPane: {}
+    })
+    try {
+      const prompt = { ...PERMISSION_REQUEST, permission_mode: 'default' }
+      expect((await post(prompt)).status).toBe(204)
+      expect(audit()).toEqual([])
     } finally {
       await server.stop()
     }
@@ -232,7 +275,8 @@ describe('hook server bypass permission reply', () => {
     })
     try {
       expect((await post(PERMISSION_REQUEST, { launchToken: 'other' })).status).toBe(204)
-      expect(lookups).toEqual([])
+      // The single read is the audit filter; a refused token never reaches the policy decision.
+      expect(lookups).toEqual(['wt-1'])
     } finally {
       await server.stop()
     }

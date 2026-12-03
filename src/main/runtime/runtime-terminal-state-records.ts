@@ -64,6 +64,11 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   launchToken: string | null
   launchIncarnationId: PtyIncarnationId | null
   launchAgent: TuiAgent | null
+  /**
+   * Daemon-attested launch token hash restored on reattach, bound to its incarnation. Kept apart
+   * from `launchToken` so it proves bypass-permission launches only, never orchestration authority.
+   */
+  reattachedLaunchTokenHash: { hash: string; incarnationId: PtyIncarnationId } | null
   agentSessionOwners: AgentSessionOwnerBinding[]
   foregroundAgent: TuiAgent | null
   connected: boolean

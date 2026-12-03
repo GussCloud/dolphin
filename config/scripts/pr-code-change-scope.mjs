@@ -320,6 +320,7 @@ export const PERFORMANCE_CONTRACT_SOURCE_PREFIXES = [
   'src/main/daemon/daemon-stream-',
   'src/main/daemon/daemon-checkpoint-file',
   'src/main/daemon/daemon-create-or-attach-',
+  'src/main/daemon/daemon-session-launch-token-hash',
   'src/main/daemon/daemon-errors',
   'src/main/daemon/daemon-foreground-process-protocol',
   'src/main/daemon/daemon-hello-protocol',

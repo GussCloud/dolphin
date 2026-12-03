@@ -1,3 +1,7 @@
+import {
+  getSessionLaunchTokenHash,
+  type LaunchTokenProofOwner
+} from './daemon-session-launch-token-hash'
 import type { TuiAgent } from '../../shared/tui-agent'
 import type { ShellReadyState, TerminalSnapshot } from './types'
 import type { AgentSessionClaimedSpawnResult } from '../../shared/agent-session-host-authority'
@@ -10,6 +14,8 @@ export type DaemonCreateOrAttachResult = {
   shellState: ShellReadyState
   historySeeded?: boolean
   launchAgent?: TuiAgent
+  /** sha256 hex of the session's agent launch token; omitted by older daemons and token-less spawns. */
+  launchTokenHash?: string
   /** Undefined only when talking to a daemon predating WSL session context. */
   wslDistro?: string | null
   agentSessionEnsure?: AgentSessionClaimedSpawnResult
@@ -22,17 +28,22 @@ export type DaemonCreateOrAttachResult = {
   cwdReadableByDaemon?: boolean
 }
 
-export function getDaemonSessionResultMetadata(session: {
-  launchAgent: TuiAgent | null
-  historySeeded: boolean | undefined
-  wslDistro: string | null
-}): {
+export function getDaemonSessionResultMetadata(
+  session: LaunchTokenProofOwner & {
+    launchAgent: TuiAgent | null
+    historySeeded: boolean | undefined
+    wslDistro: string | null
+  }
+): {
   launchAgent?: TuiAgent
+  launchTokenHash?: string
   historySeeded?: boolean
   wslDistro: string | null
 } {
+  const launchTokenHash = getSessionLaunchTokenHash(session)
   return {
     ...(session.launchAgent ? { launchAgent: session.launchAgent } : {}),
+    ...(launchTokenHash ? { launchTokenHash } : {}),
     ...(session.historySeeded !== undefined ? { historySeeded: session.historySeeded } : {}),
     // Why: null authoritatively identifies a native session; omission is
     // reserved for older daemons that predate this wire field.

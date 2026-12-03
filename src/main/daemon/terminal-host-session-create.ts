@@ -2,6 +2,10 @@ import type { PtySpawnTiming } from './pty-subprocess'
 import { buildStartupCommandSubmission } from '../../shared/startup-command-submission'
 import { resolvePtyOwnerBackend } from '../../shared/pty-owner-backend'
 import { getDaemonSessionResultMetadata } from './daemon-create-or-attach-result'
+import {
+  bindSessionLaunchTokenProof,
+  createSessionLaunchTokenProof
+} from './daemon-session-launch-token-hash'
 import { enumerateDirectoryOnce } from './directory-enumeration-probe'
 import { normalizePtySize } from './daemon-pty-size'
 import { Session } from './session'
@@ -151,8 +155,10 @@ async function spawnAndPublishSession(
   const shellReadySupported =
     (opts.shellReadySupported ?? false) &&
     (subprocess.shellPath === undefined || shellPathSupportsPtyStartupBarrier(subprocess.shellPath))
+  const launchTokenProof = createSessionLaunchTokenProof(opts.env)
   const session = new Session({
     sessionId: opts.sessionId,
+    observeOutput: launchTokenProof.observeOutput,
     cols: size.cols,
     rows: size.rows,
     terminalHandle: opts.env?.DOLPHIN_TERMINAL_HANDLE,
@@ -178,6 +184,8 @@ async function spawnAndPublishSession(
       ? { shellReadyTimeoutMs: opts.shellReadyTimeoutMs }
       : {})
   })
+  // Why: lets a restarted app re-prove a surviving agent's launch token without the daemon handing it out.
+  bindSessionLaunchTokenProof(session, launchTokenProof)
   recordTerminalHostSessionCreated(session)
 
   if (opts.isCanceled?.()) {

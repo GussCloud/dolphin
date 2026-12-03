@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { agentLaunchTokenMatchesHash } from '../../../shared/agent-launch-token-hash'
 import type { ServerResponse } from 'node:http'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
 import { parseAgentHookJson } from '../../../shared/agent-hook-listener/request-body'
@@ -17,14 +17,30 @@ export type BypassPermissionAuditRecord = Omit<BypassPermissionApproval, 'diskCh
   paneKey: string
 }
 
-/** The agent launch Dolphin minted when it spawned a pane; never derived from hook posts. */
-export type SpawnedAgentLaunch = { worktreeId: string; launchToken: string }
+/** The hash of the launch token Dolphin minted when it spawned a pane; never derived from hook posts. */
+export type SpawnedAgentLaunch = { worktreeId: string; launchTokenHash: string }
+
+type SpawnedLaunchMismatch =
+  | 'missing-launch-identity'
+  | 'no-spawn-record'
+  | 'launch-token-mismatch'
+  | 'worktree-mismatch'
+
+/** Why a Dolphin-launched pane's prompt was not auto-answered; written to the approvals audit log. */
+export type BypassPermissionLeftToUserRecord = {
+  time: string
+  reason: SpawnedLaunchMismatch
+  worktreeId: string | null
+  paneKey: string
+  toolName: string | null
+}
 
 /** Main-process access the hook server needs to answer a permission prompt. */
 export type BypassPermissionResolver = {
   lookupPolicy: (worktreeId: string) => AgentPermissionPolicy | null
   spawnedLaunchForPane: (paneKey: string) => SpawnedAgentLaunch | null
   audit: (record: BypassPermissionAuditRecord) => void
+  auditLeftToUser?: (record: BypassPermissionLeftToUserRecord) => void
   homeDir?: string
   /** Overridable for tests; defaults to realpath checks on this host. */
   confirmOnDisk?: typeof confirmBypassRemovalOnDisk
@@ -37,30 +53,64 @@ function readHookPayload(body: unknown): unknown {
   return typeof body.payload === 'string' ? parseAgentHookJson(body.payload) : body.payload
 }
 
-function sameToken(a: string, b: string): boolean {
-  const left = createHash('sha256').update(a).digest()
-  const right = createHash('sha256').update(b).digest()
-  return timingSafeEqual(left, right)
-}
-
 /** The spawn record, when the post carries exactly the token and worktree the pane was spawned with. */
 function verifySpawnedLaunch(
   resolver: BypassPermissionResolver,
   event: AgentHookEventPayload
-): SpawnedAgentLaunch | null {
+): { spawned: SpawnedAgentLaunch } | { mismatch: SpawnedLaunchMismatch } {
   const launchToken = event.launchToken?.trim()
   if (!launchToken || !event.worktreeId) {
-    return null
+    return { mismatch: 'missing-launch-identity' }
   }
   // Why the spawn record: any process holding the hook token can post another pane's key and
   // rewrite that pane's hook commitment; only the token minted at spawn binds to the pane.
   const spawned = resolver.spawnedLaunchForPane(event.paneKey)
+  if (!spawned) {
+    return { mismatch: 'no-spawn-record' }
+  }
   // Floor: the token proves "this pane's process tree", not "this process". A same-user process
   // can still read another process's env (e.g. Linux /proc/<pid>/environ) and replay its token.
-  if (!spawned || !sameToken(spawned.launchToken, launchToken)) {
+  if (!agentLaunchTokenMatchesHash(launchToken, spawned.launchTokenHash)) {
+    return { mismatch: 'launch-token-mismatch' }
+  }
+  return spawned.worktreeId === event.worktreeId ? { spawned } : { mismatch: 'worktree-mismatch' }
+}
+
+function readPayloadString(body: unknown, key: string): string | null {
+  const payload = readHookPayload(body)
+  if (typeof payload !== 'object' || payload === null) {
     return null
   }
-  return spawned.worktreeId === event.worktreeId ? spawned : null
+  const record: Record<string, unknown> = { ...payload }
+  const value = record[key]
+  return typeof value === 'string' ? value.slice(0, 128) : null
+}
+
+function auditLeftToUser(
+  resolver: BypassPermissionResolver,
+  event: AgentHookEventPayload,
+  body: unknown,
+  reason: SpawnedLaunchMismatch
+): void {
+  try {
+    // Noise filter only, never trust: log only bypass prompts in workspaces that have a policy.
+    if (
+      readPayloadString(body, 'permission_mode') !== 'bypassPermissions' ||
+      !event.worktreeId ||
+      !resolver.lookupPolicy(event.worktreeId)
+    ) {
+      return
+    }
+    resolver.auditLeftToUser?.({
+      time: new Date().toISOString(),
+      reason,
+      worktreeId: event.worktreeId ?? null,
+      paneKey: event.paneKey,
+      toolName: readPayloadString(body, 'tool_name')
+    })
+  } catch (error) {
+    console.warn('[agent-hooks] bypass permission left-to-user audit failed', error)
+  }
 }
 
 /**
@@ -86,16 +136,18 @@ export async function replyToBypassPermissionRequest(args: {
     return false
   }
   try {
-    const spawned = verifySpawnedLaunch(resolver, event)
-    if (!spawned) {
+    const verified = verifySpawnedLaunch(resolver, event)
+    if ('mismatch' in verified) {
       // Why log: a Dolphin-launched pane with no matching spawn record otherwise falls back silently.
       if (event.launchToken) {
         console.warn(
-          `[agent-hooks] bypass permission left to the user: no spawn record matches ${event.paneKey}`
+          `[agent-hooks] bypass permission left to the user (${verified.mismatch}): ${event.paneKey}`
         )
+        auditLeftToUser(resolver, event, args.body, verified.mismatch)
       }
       return false
     }
+    const { spawned } = verified
     const approval = decideBypassPermission({
       source: args.source,
       payload: readHookPayload(args.body),
