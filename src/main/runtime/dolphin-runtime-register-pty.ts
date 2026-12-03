@@ -5,6 +5,7 @@ import type { TuiAgent } from '../../shared/tui-agent'
 import { isValidTerminalTabId } from '../../shared/terminal-tab-id'
 import { isTerminalLeafId, makePaneKey } from '../../shared/stable-pane-id'
 import { isTuiAgent } from '../../shared/tui-agent-config'
+import { isAgentLaunchTokenHash } from '../../shared/agent-launch-token-hash'
 import { spawnSurfaceClaimSequence } from './pty-recorded-surface-topology'
 
 export class DolphinRuntimeWithRegisterPty extends DolphinRuntimeWithInvalidateAllHandlesForPty {
@@ -22,6 +23,7 @@ export class DolphinRuntimeWithRegisterPty extends DolphinRuntimeWithInvalidateA
       providerReattachLaunchIdentity?: {
         incarnationId: PtyIncarnationId
         launchAgent: TuiAgent
+        launchTokenHash?: string
       }
     },
     isWsl?: boolean
@@ -125,6 +127,14 @@ export class DolphinRuntimeWithRegisterPty extends DolphinRuntimeWithInvalidateA
     ) {
       // Why: daemon metadata owns the surviving process; its incarnation fence restores identity without minting renderer launch authority.
       pty.launchAgent = providerReattachLaunchIdentity.launchAgent
+      pty.reattachedLaunchTokenHash = isAgentLaunchTokenHash(
+        providerReattachLaunchIdentity.launchTokenHash
+      )
+        ? {
+            hash: providerReattachLaunchIdentity.launchTokenHash,
+            incarnationId: providerReattachLaunchIdentity.incarnationId
+          }
+        : null
     }
     const pendingIncarnation = this.pendingPtyRegistrationIncarnations.get(ptyId)
     if (

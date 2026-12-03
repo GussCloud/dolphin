@@ -23,4 +23,6 @@ export type SessionOptions = {
   onExit?: (code: number) => void
   startupIngress?: PtyStartupIngressIntent
   ownerBackend?: PtyOwnerBackend
+  /** Sees every ordered output emission, attached client or not. */
+  observeOutput?: (data: string) => void
 }

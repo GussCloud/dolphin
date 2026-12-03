@@ -2,6 +2,7 @@ import type { TuiAgent } from '../../../../shared/tui-agent'
 import { isTuiAgent } from '../../../../shared/tui-agent-config'
 import type { SleepingAgentLaunchConfig } from '../../../../shared/agent-session-resume'
 import { isPtyIncarnationId } from '../../../../shared/pty-incarnation'
+import { isAgentLaunchTokenHash } from '../../../../shared/agent-launch-token-hash'
 
 const AGENT_LAUNCH_TOKEN_MAX_LENGTH = 128
 
@@ -30,11 +31,24 @@ export function admitRendererAgentLaunchAuthority(args: {
   return { launchToken: args.launchToken, launchAgent: args.launchAgent }
 }
 
+/**
+ * Removes the provider's launch token hash from a spawn result and returns it when well-formed.
+ * Why remove: every later copy of the result (reservations, replies) can reach the renderer.
+ */
+export function takeProviderLaunchTokenHash(result: {
+  launchTokenHash?: unknown
+}): string | undefined {
+  const launchTokenHash = result.launchTokenHash
+  delete result.launchTokenHash
+  return isAgentLaunchTokenHash(launchTokenHash) ? launchTokenHash : undefined
+}
+
 export function admitProviderReattachLaunchIdentity(args: {
   isReattach?: boolean
   launchAgent?: unknown
+  launchTokenHash?: unknown
   incarnationId?: unknown
-}): { incarnationId: string; launchAgent: TuiAgent } | null {
+}): { incarnationId: string; launchAgent: TuiAgent; launchTokenHash?: string } | null {
   if (
     !args.isReattach ||
     !isTuiAgent(args.launchAgent) ||
@@ -42,7 +56,13 @@ export function admitProviderReattachLaunchIdentity(args: {
   ) {
     return null
   }
-  return { incarnationId: args.incarnationId, launchAgent: args.launchAgent }
+  return {
+    incarnationId: args.incarnationId,
+    launchAgent: args.launchAgent,
+    ...(isAgentLaunchTokenHash(args.launchTokenHash)
+      ? { launchTokenHash: args.launchTokenHash }
+      : {})
+  }
 }
 
 export function shouldRefreshNativeClaudeAgentTeamsEnv(args: {

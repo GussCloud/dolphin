@@ -2,6 +2,7 @@
 import { DolphinRuntimeWithPruneMobileSessionTabGroupLayout } from './dolphin-runtime-prune-mobile-session-tab-group-layout'
 import type { RuntimeLeafRecord, RuntimePtyWorktreeRecord } from './runtime-terminal-state-records'
 import { isTerminalLeafId, makePaneKey, parsePaneKey } from '../../shared/stable-pane-id'
+import { hashAgentLaunchToken } from '../../shared/agent-launch-token-hash'
 import { detectAgentStatusFromTitle, isClaudeManagementTitle } from '../../shared/agent-detection'
 import { recognizeAgentProcess } from '../../shared/agent-process-recognition'
 import { resolveStructuredWorkerAuthority } from './structured-worker-authority'
@@ -11,6 +12,20 @@ import {
   resolveTerminalIdentityFromProbes,
   type RuntimeTerminalIdentity
 } from './terminal-identity-probe'
+
+function currentLaunchTokenHash(pty: RuntimePtyWorktreeRecord): string | null {
+  if (
+    typeof pty.launchToken === 'string' &&
+    pty.launchToken.length > 0 &&
+    pty.launchIncarnationId === pty.incarnationId
+  ) {
+    return hashAgentLaunchToken(pty.launchToken)
+  }
+  const restored = pty.reattachedLaunchTokenHash
+  return restored && pty.incarnationId !== null && restored.incarnationId === pty.incarnationId
+    ? restored.hash
+    : null
+}
 
 export class DolphinRuntimeWithGetPtyRecordForPaneKey extends DolphinRuntimeWithPruneMobileSessionTabGroupLayout {
   protected getPtyRecordForPaneKey(paneKey: string): RuntimePtyWorktreeRecord | null {
@@ -49,24 +64,20 @@ export class DolphinRuntimeWithGetPtyRecordForPaneKey extends DolphinRuntimeWith
 
   /**
    * The agent launch Dolphin minted when it spawned this pane's live local PTY, or null when there
-   * is none or more than one. Built from spawn records only, never from hook posts.
+   * is none or more than one. Built from spawn records (or the daemon's reattach attestation of
+   * one), never from hook posts.
    */
   getSpawnedAgentLaunchForPaneKey(
     paneKey: string
-  ): { worktreeId: string; launchToken: string } | null {
-    const matches = [...this.ptysById.values()].filter(
-      (pty) =>
-        pty.paneKey === paneKey &&
-        pty.connected &&
-        pty.connectionId === null &&
-        typeof pty.launchToken === 'string' &&
-        pty.launchToken.length > 0 &&
-        pty.launchIncarnationId === pty.incarnationId
-    )
-    if (matches.length !== 1) {
-      return null
-    }
-    return { worktreeId: matches[0].worktreeId, launchToken: matches[0].launchToken }
+  ): { worktreeId: string; launchTokenHash: string } | null {
+    const matches = [...this.ptysById.values()].flatMap((pty) => {
+      if (pty.paneKey !== paneKey || !pty.connected || pty.connectionId !== null) {
+        return []
+      }
+      const launchTokenHash = currentLaunchTokenHash(pty)
+      return launchTokenHash ? [{ worktreeId: pty.worktreeId, launchTokenHash }] : []
+    })
+    return matches.length === 1 ? matches[0] : null
   }
 
   protected getPaneKeyForTerminalHandle(handle: string): string | null {

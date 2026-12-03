@@ -52,6 +52,7 @@ export type CreateOrAttachResult = {
   shellState: ShellReadyState
   historySeeded?: boolean
   launchAgent?: TuiAgent
+  launchTokenHash?: string
   wslDistro: string | null
   attachToken: symbol
   incarnationId: PtyIncarnationId

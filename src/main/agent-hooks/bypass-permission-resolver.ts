@@ -40,6 +40,9 @@ export function createBypassPermissionResolver(args: {
       console.info(
         `[agent-hooks] auto-approved ${record.toolName} prompt in ${record.worktreeId} (${record.policyMode}${record.categories ? `: ${record.categories.join(', ')}` : ''})`
       )
+    },
+    auditLeftToUser: (record) => {
+      auditLog.log('bypass-permission-left-to-user', record)
     }
   }
 }
