@@ -1,6 +1,5 @@
 import { hashAgentLaunchToken } from '../../shared/agent-launch-token-hash'
 import { createOsc133CommandFinishedScanner } from '../../shared/terminal-osc133-command-finished'
-import type { Session } from './session'
 
 /** The sha256 of a session's spawn launch token, retired once the launched command finishes. */
 export type SessionLaunchTokenProof = {
@@ -8,8 +7,11 @@ export type SessionLaunchTokenProof = {
   observeOutput: (data: string) => void
 }
 
+/** The daemon Session that owns a proof; named narrowly so callers need not import Session. */
+export type LaunchTokenProofOwner = { readonly incarnationId: string }
+
 // Keyed by the Session instance so the proof lives and dies with that process generation.
-const proofBySession = new WeakMap<Session, SessionLaunchTokenProof>()
+const proofBySession = new WeakMap<LaunchTokenProofOwner, SessionLaunchTokenProof>()
 
 /** Keeps only the hash; the raw token never leaves the spawn env. */
 export function createSessionLaunchTokenProof(
@@ -34,12 +36,12 @@ export function createSessionLaunchTokenProof(
 }
 
 export function bindSessionLaunchTokenProof(
-  session: Session,
+  session: LaunchTokenProofOwner,
   proof: SessionLaunchTokenProof
 ): void {
   proofBySession.set(session, proof)
 }
 
-export function getSessionLaunchTokenHash(session: Session): string | null {
+export function getSessionLaunchTokenHash(session: LaunchTokenProofOwner): string | null {
   return proofBySession.get(session)?.hash ?? null
 }

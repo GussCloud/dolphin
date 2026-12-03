@@ -1,5 +1,7 @@
-import { getSessionLaunchTokenHash } from './daemon-session-launch-token-hash'
-import type { Session } from './session'
+import {
+  getSessionLaunchTokenHash,
+  type LaunchTokenProofOwner
+} from './daemon-session-launch-token-hash'
 import type { TuiAgent } from '../../shared/tui-agent'
 import type { ShellReadyState, TerminalSnapshot } from './types'
 import type { AgentSessionClaimedSpawnResult } from '../../shared/agent-session-host-authority'
@@ -26,7 +28,13 @@ export type DaemonCreateOrAttachResult = {
   cwdReadableByDaemon?: boolean
 }
 
-export function getDaemonSessionResultMetadata(session: Session): {
+export function getDaemonSessionResultMetadata(
+  session: LaunchTokenProofOwner & {
+    launchAgent: TuiAgent | null
+    historySeeded: boolean | undefined
+    wslDistro: string | null
+  }
+): {
   launchAgent?: TuiAgent
   launchTokenHash?: string
   historySeeded?: boolean
