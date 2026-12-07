@@ -15,6 +15,8 @@ overrides:
   # GHSA-37g9-w4hg-h9qr: React Native's dev tooling still pins ws 7.
   'ws@>=7.0.0 <7.5.14': 7.5.14
   query-string: 9.5.1
+  # GHSA-hrxw-jjj6-2g2j: mermaid pulls dompurify <3.5.0.
+  dompurify: 3.5.1
 
 patchedDependencies:
   expo-notifications@55.0.27: patches/expo-notifications@55.0.27.patch
