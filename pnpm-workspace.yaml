@@ -60,7 +60,7 @@ allowBuilds:
   '@dolphin/windows-registry': false
 
 overrides:
-  monaco-editor>dompurify: 3.4.15
+  monaco-editor>dompurify: 3.5.1
   cross-spawn: 7.1.2
 
 patchedDependencies:

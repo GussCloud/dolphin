@@ -113,6 +113,13 @@ describe('Agent Teams default session instructions', () => {
     expect(defaultText).toContain("every teammate's spawn prompt")
   })
 
+  // Why: a bare {'type':'shutdown_request'} led leaders to send it as message text, which SendMessage rejects.
+  it('asks for the shutdown request as a message object, not JSON text', () => {
+    expect(defaultText).toContain("'message' is the object {type: 'shutdown_request'}")
+    expect(defaultText).toContain('never a string holding that JSON')
+    expect(defaultText).not.toContain("SendMessage {'type':'shutdown_request'}")
+  })
+
   it('avoids characters a Windows launch line cannot carry', () => {
     // Why: PowerShell 5.1 drops embedded `"` from native argv, cmd cannot quote it, and a
     // backtick in cmd's "…" makes isDirectClaudeCommand drop the Agent Teams env.
