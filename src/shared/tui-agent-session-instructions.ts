@@ -22,8 +22,10 @@ const AGENT_TEAMS_SESSION_INSTRUCTIONS =
   'run in parallel.\n\n' +
   "Coordinate only via SendMessage to the teammate's name: follow-ups, corrections, asking for truncated " +
   "reports. Validate each teammate's result yourself, reading the diff/evidence, before acting on it. When a " +
-  "teammate's work is validated, end it with SendMessage {'type':'shutdown_request'} and confirm " +
-  'shutdown_approved. Keep an implementer alive until its review is validated.\n\n' +
+  "teammate's work is validated, end it with SendMessage: 'to' is its name and 'message' is the " +
+  "object {type: 'shutdown_request'}, an object and never a string holding that JSON, which " +
+  'SendMessage rejects; then confirm shutdown_approved. Keep an implementer alive until its review ' +
+  'is validated.\n\n' +
   // Why: Claude Code's dangerous-rm check prompts even in bypass mode, and a teammate's prompt goes
   // to the lead with no hook Dolphin can answer; a guarded or literal target is not flagged.
   'When deleting with rm, never target a bare variable such as $OUT/*: wrap the guarded form ${OUT:?} ' +
