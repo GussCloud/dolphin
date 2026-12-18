@@ -21,14 +21,15 @@ when an older CLI rejects the flag. A nested worker must respect
 
 ## Launch preferences
 
-For a fresh Claude, Codex, Cursor, Antigravity, or Muse terminal, `--model`
-accepts an opaque provider model ID. Pass it only when the user named a model;
+For a fresh Claude, Codex, Cursor, Antigravity, Muse, or Kiro terminal,
+`--model` accepts an opaque provider model ID. Pass it only when the user named a model;
 otherwise omit it so the worker inherits the user's configured agent default.
 Add `--effort` only when that model supports it:
 
 ```text
 DOLPHIN orchestration worker-start --task <task_id> --worktree current --agent claude --model opus --effort high --json
 DOLPHIN orchestration worker-start --task <task_id> --worktree current --agent muse --model muse-spark-1.3 --json
+DOLPHIN orchestration worker-start --task <task_id> --worktree current --agent kiro --model claude-sonnet-4.5 --effort high --json
 ```
 
 Other agents, including `opencode`, reject `--model`; they run the model set in

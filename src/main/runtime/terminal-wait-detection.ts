@@ -5,6 +5,7 @@ import {
   type AgentStatus
 } from '../../shared/agent-detection'
 import type { RuntimeTerminalWaitBlockedReason } from '../../shared/runtime-types'
+import type { TuiAgent } from '../../shared/tui-agent'
 import { findAntigravityReadyPromptIndex } from './antigravity-terminal-readiness'
 import { startOfLastLines, startOfLastNonBlankLines } from './terminal-wait-tail-window'
 import { isClaudeChannelPty } from '../telegram/claude-channel-panes'
@@ -56,15 +57,33 @@ export function isKnownReadyPromptPreview(preview: string): boolean {
 }
 
 // Why separate from isKnownReadyPromptPreview: that one settles tier 1 immediately, while
-// a Muse ready screen only proves the TUI is up — the ranking holds it to quiescence.
-export function isMuseReadyPromptPreview(preview: string): boolean {
+// these ready screens only prove the TUI is up — the ranking holds them to quiescence.
+const QUIET_READY_PROMPT_FINDERS: readonly (readonly [
+  TuiAgent,
+  (normalized: string) => number | null
+])[] = [
+  ['muse', findMuseReadyPromptIndex],
+  ['kiro', findKiroReadyPromptIndex]
+]
+
+export function hasQuietReadyPromptRule(agent: TuiAgent): boolean {
+  return QUIET_READY_PROMPT_FINDERS.some(([ruleAgent]) => ruleAgent === agent)
+}
+
+/** The agent whose ready screen the tail shows (not overtaken by a later dialog), or null. */
+export function detectQuietReadyPromptAgent(preview: string): TuiAgent | null {
   const normalized = preview.toLowerCase()
-  const readyIndex = findMuseReadyPromptIndex(normalized)
-  if (readyIndex === null) {
-    return false
+  for (const [agent, findReadyIndex] of QUIET_READY_PROMPT_FINDERS) {
+    const readyIndex = findReadyIndex(normalized)
+    if (readyIndex === null) {
+      continue
+    }
+    const blockedSignal = findTerminalWaitBlockedSignal(normalized)
+    if (blockedSignal === null || blockedSignal.index <= readyIndex) {
+      return agent
+    }
   }
-  const blockedSignal = findTerminalWaitBlockedSignal(normalized)
-  return blockedSignal === null || blockedSignal.index <= readyIndex
+  return null
 }
 
 export function detectTerminalWaitBlockedReason(
@@ -112,7 +131,7 @@ function findDismissedStartupModalIndex(normalized: string): number | null {
     findCodexReadyPromptIndex(normalized),
     findAntigravityReadyPromptIndex(normalized),
     findCursorActivePromptIndex(normalized),
-    findMuseReadyPromptIndex(normalized)
+    ...QUIET_READY_PROMPT_FINDERS.map(([, findReadyIndex]) => findReadyIndex(normalized))
   ].filter((index): index is number => index !== null)
   return indexes.length > 0 ? Math.max(...indexes) : null
 }
@@ -156,6 +175,18 @@ function findMuseReadyPromptIndex(normalized: string): number | null {
   const segment = normalized.slice(headerIndex)
   return segment.includes('voice') && segment.includes('input') && segment.includes('❯')
     ? headerIndex
+    : null
+}
+
+// Why: Kiro's OSC title keeps a quarter-circle glyph (reads as working) and its banner paints
+// before input is read, so only the prompt footer proves readiness. Text from a user report of
+// kiro-cli 3.12.1, not a captured transcript (docs/reference/agent-pty-transcript-capture.md).
+function findKiroReadyPromptIndex(normalized: string): number | null {
+  const footerIndex = normalized.lastIndexOf('ask a question')
+  // Why the tail bound: the footer owns the screen bottom; older scrollback quoting it is not live.
+  return footerIndex !== -1 &&
+    footerIndex >= startOfLastNonBlankLines(normalized, LIVE_PROMPT_TAIL_LINES)
+    ? footerIndex
     : null
 }
 

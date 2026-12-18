@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   detectTerminalWaitBlockedReason,
   isKnownReadyPromptPreview,
-  isMuseReadyPromptPreview
+  detectQuietReadyPromptAgent
 } from './terminal-wait-detection'
 import { buildTerminalWaitText } from './terminal-wait-tail-state'
 
@@ -537,16 +537,16 @@ const MUSE_TRUST_DIALOG = [
   'Use Up/Down or 1/2, then Enter. Esc quits.'
 ]
 
-describe('isMuseReadyPromptPreview', () => {
+describe('detectQuietReadyPromptAgent muse rule', () => {
   it('recognizes a Muse ready screen across providers', () => {
-    expect(isMuseReadyPromptPreview(waitTextFor(MUSE_READY_SCREEN_ECHO))).toBe(true)
-    expect(isMuseReadyPromptPreview(waitTextFor(MUSE_READY_SCREEN_META))).toBe(true)
+    expect(detectQuietReadyPromptAgent(waitTextFor(MUSE_READY_SCREEN_ECHO))).toBe('muse')
+    expect(detectQuietReadyPromptAgent(waitTextFor(MUSE_READY_SCREEN_META))).toBe('muse')
   })
 
   it('tolerates ANSI styling around the ready markers', () => {
     const esc = String.fromCharCode(27)
     expect(
-      isMuseReadyPromptPreview(
+      detectQuietReadyPromptAgent(
         waitTextFor([
           `  ${esc}[1m${esc}[38;2;204;211;219;49mMuse Code 1.3.0`,
           `── Voice input (⌥ + v to start) ───`,
@@ -554,31 +554,56 @@ describe('isMuseReadyPromptPreview', () => {
           `  echo · /private/tmp · ${esc}[38;2;243;139;168;49mYOLO`
         ])
       )
-    ).toBe(true)
+    ).toBe('muse')
   })
 
   it('refuses a bare Muse mention without its composer', () => {
-    expect(isMuseReadyPromptPreview(waitTextFor(['comparing Muse Code vs codex']))).toBe(false)
+    expect(detectQuietReadyPromptAgent(waitTextFor(['comparing Muse Code vs codex']))).toBeNull()
     expect(
-      isMuseReadyPromptPreview(waitTextFor(['Muse Code 1.3.0', '  echo · /private/tmp · YOLO']))
-    ).toBe(false)
+      detectQuietReadyPromptAgent(waitTextFor(['Muse Code 1.3.0', '  echo · /private/tmp · YOLO']))
+    ).toBeNull()
   })
 
   it('refuses the Muse trust dialog, which carries no banner or composer', () => {
     const waitText = waitTextFor(MUSE_TRUST_DIALOG)
-    expect(isMuseReadyPromptPreview(waitText)).toBe(false)
+    expect(detectQuietReadyPromptAgent(waitText)).toBeNull()
     expect(detectTerminalWaitBlockedReason(waitText)).toBe('agent-trust-workspace')
   })
 
   it('dismisses a trust dialog once Muse paints its ready screen', () => {
     const waitText = waitTextFor([...MUSE_TRUST_DIALOG, ...MUSE_READY_SCREEN_META])
     expect(detectTerminalWaitBlockedReason(waitText)).toBeNull()
-    expect(isMuseReadyPromptPreview(waitText)).toBe(true)
+    expect(detectQuietReadyPromptAgent(waitText)).toBe('muse')
   })
 
   it('refuses a ready screen once a blocked dialog opens below it', () => {
     const waitText = waitTextFor([...MUSE_READY_SCREEN_META, ...MUSE_TRUST_DIALOG])
     expect(detectTerminalWaitBlockedReason(waitText)).toBe('agent-trust-workspace')
-    expect(isMuseReadyPromptPreview(waitText)).toBe(false)
+    expect(detectQuietReadyPromptAgent(waitText)).toBeNull()
+  })
+})
+
+// Reconstruction, not a capture: kiro-cli 3.12.1 is not installed here. The banner and the
+// "ask a question" footer follow a user report of `kiro-cli chat --tui`; everything else is filler.
+const KIRO_BANNER = ['  Kiro', '  Welcome to Kiro CLI', '  model: auto · /private/tmp']
+const KIRO_READY_SCREEN = [...KIRO_BANNER, '', '> ', '  Ask a question or describe a task']
+
+describe('detectQuietReadyPromptAgent kiro rule', () => {
+  it('recognizes the Kiro prompt footer, case-insensitively', () => {
+    expect(detectQuietReadyPromptAgent(waitTextFor(KIRO_READY_SCREEN))).toBe('kiro')
+  })
+
+  it('refuses the banner before the footer renders', () => {
+    expect(detectQuietReadyPromptAgent(waitTextFor(KIRO_BANNER))).toBeNull()
+  })
+
+  it('refuses a footer that scrolled out of the live tail', () => {
+    const scrolled = [...KIRO_READY_SCREEN, ...Array.from({ length: 20 }, (_, i) => `line ${i}`)]
+    expect(detectQuietReadyPromptAgent(waitTextFor(scrolled))).toBeNull()
+  })
+
+  it('refuses a footer once a blocked dialog opens below it', () => {
+    const waitText = waitTextFor([...KIRO_READY_SCREEN, ...MUSE_TRUST_DIALOG])
+    expect(detectQuietReadyPromptAgent(waitText)).toBeNull()
   })
 })

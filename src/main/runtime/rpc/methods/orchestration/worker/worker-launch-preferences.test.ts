@@ -79,6 +79,34 @@ describe('orchestration worker launch preferences', () => {
     ).toThrow('does not support effort turbo')
   })
 
+  it('passes an opaque Kiro model through the shared catalog', () => {
+    expect(resolveWorkerLaunchPreferences({ agent: 'kiro', model: 'claude-sonnet-4.5' })).toEqual({
+      preferences: { model: 'claude-sonnet-4.5' },
+      receipt: {
+        requested: { agent: 'kiro', model: 'claude-sonnet-4.5', effort: null },
+        effective: { agent: 'kiro', model: 'claude-sonnet-4.5', effort: null }
+      }
+    })
+  })
+
+  it('passes a Kiro model and effort through the shared catalog', () => {
+    expect(
+      resolveWorkerLaunchPreferences({ agent: 'kiro', model: 'claude-sonnet-4.5', effort: 'max' })
+    ).toEqual({
+      preferences: { model: 'claude-sonnet-4.5', effort: 'max' },
+      receipt: {
+        requested: { agent: 'kiro', model: 'claude-sonnet-4.5', effort: 'max' },
+        effective: { agent: 'kiro', model: 'claude-sonnet-4.5', effort: 'max' }
+      }
+    })
+  })
+
+  it('rejects Kiro effort values outside its effort ladder', () => {
+    expect(() =>
+      resolveWorkerLaunchPreferences({ agent: 'kiro', model: 'claude-sonnet-4.5', effort: 'ultra' })
+    ).toThrow('does not support effort ultra')
+  })
+
   it('refuses an opencode model because the opencode 2 TUI rejects --model', () => {
     expect(() =>
       resolveWorkerLaunchPreferences({ agent: 'opencode', model: 'meta/muse-spark-1.3' })

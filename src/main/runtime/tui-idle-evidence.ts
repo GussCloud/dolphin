@@ -4,7 +4,10 @@ import type { AgentStatusState } from '../../shared/agent-status-types'
 import { getSyntheticAgentTerminalTitle } from '../../shared/synthetic-agent-title'
 import { resolveExplicitTerminalTitleAgentType } from '../../shared/terminal-title-agent-type'
 import type { TuiAgent } from '../../shared/tui-agent'
-import { detectExplicitIdleStatusFromTitle } from './terminal-wait-detection'
+import {
+  detectExplicitIdleStatusFromTitle,
+  hasQuietReadyPromptRule
+} from './terminal-wait-detection'
 
 /**
  * Ranking the evidence that a `tui-idle` wait may settle on.
@@ -17,8 +20,9 @@ import { detectExplicitIdleStatusFromTitle } from './terminal-wait-detection'
  *
  *   1. POSITIVE — the agent states it is ready: an explicit idle marker in its own
  *      title, or a known ready-prompt body.
- *   1b. MUSE — Muse emits no title signal at all, so its ready-screen body stands in
- *      for the positive evidence, believed only once the stream has gone quiet.
+ *   1b. QUIET READY BODY — agents whose title cannot say idle (Muse: none at all; Kiro: a
+ *      spinner glyph) have their ready-screen body stand in for the positive evidence,
+ *      believed only once the stream has gone quiet.
  *   2. VETO — a fresh first-party agent status (OSC 9999) saying working/blocked/
  *      waiting. The agent's own account of itself outranks anything inferred.
  *   3. ABSENCE — a name-only title, or a quiet non-shell foreground process. A last
@@ -121,33 +125,35 @@ export type TuiIdleSatisfactionInput = {
    *  (~11us and a multi-KB string on a full tail); the title check below usually answers
    *  first, and then none of that has to happen at all. */
   readPositiveBodyEvidence: () => boolean
-  /** Tier 1b body evidence: a Muse ready screen. Thunk for the same reason as above. */
-  readMuseReadyBodyEvidence: () => boolean
+  /** Tier 1b body evidence: which agent's quiet-ready screen the body shows, if any.
+   *  Thunk for the same reason as above. */
+  readQuietReadyBodyAgent: () => TuiAgent | null
   agent: TuiAgent | null | undefined
   firstPartyStatus: FirstPartyAgentStatus
   quiescenceMs: number
 }
 
 /**
- * Tier 1b: a Muse ready screen in the body, believed only once the stream has gone quiet.
+ * Tier 1b: an agent's ready screen in the body, believed only once the stream has gone quiet.
  *
- * Muse is the one agent with no title signal at all — its OSC title is the bare cwd and
- * never changes — so neither the explicit-idle nor the sustained-title lane can fire.
- * The ready screen proves the TUI is up; the quiescence demand keeps a mid-turn
- * streaming pane from satisfying, mirroring the codex tier-3 lane's
- * positive-evidence-plus-quiet shape. Scoped to Muse and agent-unknown panes: another
- * agent's scrollback quoting Muse must not settle its wait.
+ * For agents whose title cannot report idle — Muse titles the bare cwd forever; Kiro's
+ * reported `◐ kiro: …` title classifies as working — neither the explicit-idle nor the
+ * sustained-title lane can fire. The ready screen proves the TUI is up; the quiescence demand
+ * keeps a mid-turn streaming pane from satisfying, mirroring the codex tier-3 lane's
+ * positive-evidence-plus-quiet shape. Scoped to the screen's own agent and agent-unknown
+ * panes: another agent's scrollback quoting it must not settle its wait.
  */
-export function hasQuietMuseReadyPrompt(
+export function hasQuietAgentReadyPrompt(
   record: TuiIdleEvidenceRecord,
   agent: TuiAgent | null | undefined,
-  readBodyEvidence: () => boolean,
+  readBodyAgent: () => TuiAgent | null,
   quiescenceMs: number
 ): boolean {
-  if (agent !== null && agent !== undefined && agent !== 'muse') {
+  if (agent !== null && agent !== undefined && !hasQuietReadyPromptRule(agent)) {
     return false
   }
-  if (!readBodyEvidence()) {
+  const bodyAgent = readBodyAgent()
+  if (bodyAgent === null || (agent !== null && agent !== undefined && agent !== bodyAgent)) {
     return false
   }
   // Why: same rule as the tier-3 lane — without an output clock there is no
@@ -170,10 +176,10 @@ export function isTuiIdleSatisfied(input: TuiIdleSatisfactionInput): boolean {
   }
   // Why after the veto: a first-party working account outranks inferred body evidence.
   if (
-    hasQuietMuseReadyPrompt(
+    hasQuietAgentReadyPrompt(
       input.record,
       input.agent,
-      input.readMuseReadyBodyEvidence,
+      input.readQuietReadyBodyAgent,
       input.quiescenceMs
     )
   ) {

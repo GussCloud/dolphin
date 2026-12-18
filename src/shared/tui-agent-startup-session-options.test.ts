@@ -89,6 +89,23 @@ describe('tui agent startup session options', () => {
     expect(plan?.sessionOptions).toEqual({ model: 'muse-spark-1.3', effort: 'xhigh' })
   })
 
+  it('forwards Kiro worker model and effort after the chat subcommand and its trust flag', () => {
+    const plan = buildAgentStartupPlan({
+      agent: 'kiro',
+      prompt: '',
+      cmdOverrides: {},
+      platform: 'linux',
+      allowEmptyPromptLaunch: true,
+      sessionOptions: { model: 'claude-sonnet-4.5', effort: 'high' },
+      sessionOptionsOverrideAgentArgs: true,
+      agentArgs: '--trust-all-tools --model auto'
+    })
+    expect(plan?.launchCommand).toBe(
+      "kiro-cli chat --tui '--trust-all-tools' '--model' 'claude-sonnet-4.5' '--effort' 'high'"
+    )
+    expect(plan?.sessionOptions).toEqual({ model: 'claude-sonnet-4.5', effort: 'high' })
+  })
+
   it('inserts worker preferences before an argument terminator', () => {
     const plan = buildAgentStartupPlan({
       agent: 'codex',
