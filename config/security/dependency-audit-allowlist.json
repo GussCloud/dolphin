@@ -274,6 +274,22 @@
       "expires": "2027-01-31"
     },
     {
+      "id": "GHSA-5qxq-cgm8-6j7r",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-343g-5v7x-x325",
+      "package": "tar",
+      "severity": "high",
+      "projects": ["."],
+      "reason": "build-time only: tar 7.5.24 is reached through node-gyp (@electron/rebuild headers) and app-builder-lib (electron-builder), which use the tar 7 stream API that tar 8 removed; neither ships in the app and Dolphin's own use is on tar 8. Drop when they move to tar 8",
+      "expires": "2027-01-31"
+    },
+    {
       "id": "GHSA-2m5v-pch6-74hx",
       "package": "undici",
       "severity": "high",
@@ -318,14 +334,6 @@
       "package": "undici",
       "severity": "high",
       "projects": ["."],
-      "reason": "pre-existing, triage by 2026-12-20",
-      "expires": "2026-12-20"
-    },
-    {
-      "id": "GHSA-587h-7wmj-h5pm",
-      "package": "vite",
-      "severity": "high",
-      "projects": ["mobile"],
       "reason": "pre-existing, triage by 2026-12-20",
       "expires": "2026-12-20"
     },
