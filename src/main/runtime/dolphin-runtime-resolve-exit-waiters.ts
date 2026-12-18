@@ -7,7 +7,7 @@ import type { AgentStatus } from '../../shared/agent-detection'
 import {
   detectExplicitIdleStatusFromTitle,
   isKnownReadyPromptPreview,
-  isMuseReadyPromptPreview
+  detectQuietReadyPromptAgent
 } from './terminal-wait-detection'
 import { buildTerminalWaitText } from './terminal-wait-tail-state'
 import { isTuiIdleSatisfied } from './tui-idle-evidence'
@@ -112,8 +112,8 @@ export class DolphinRuntimeWithResolveExitWaiters extends DolphinRuntimeWithBind
         isKnownReadyPromptPreview(
           buildTerminalWaitText(leaf.tailBuffer, leaf.tailPartialLine, leaf.preview)
         ),
-      readMuseReadyBodyEvidence: () =>
-        isMuseReadyPromptPreview(
+      readQuietReadyBodyAgent: () =>
+        detectQuietReadyPromptAgent(
           buildTerminalWaitText(leaf.tailBuffer, leaf.tailPartialLine, leaf.preview)
         ),
       agent: this.getPaneAgentForTuiIdle(leaf.ptyId),
@@ -218,8 +218,8 @@ export class DolphinRuntimeWithResolveExitWaiters extends DolphinRuntimeWithBind
         isKnownReadyPromptPreview(
           buildTerminalWaitText(pty.tailBuffer, pty.tailPartialLine, pty.preview)
         ),
-      readMuseReadyBodyEvidence: () =>
-        isMuseReadyPromptPreview(
+      readQuietReadyBodyAgent: () =>
+        detectQuietReadyPromptAgent(
           buildTerminalWaitText(pty.tailBuffer, pty.tailPartialLine, pty.preview)
         ),
       agent: this.getPaneAgentForTuiIdle(pty.ptyId),
