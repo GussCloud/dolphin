@@ -49,6 +49,10 @@ export type Worktree = {
   linkedGitLabMR?: number | null
   linkedGitLabIssue?: number | null
   comment?: string
+  createdByAutomation?: true
+  createdByCli?: true
+  /** Host sends it only for a detached HEAD. */
+  head?: string
   status?: 'working' | 'active' | 'permission' | 'done' | 'inactive'
   workingMode?: AgentWorkingMode
   agents?: RuntimeWorktreeAgentRow[]
@@ -58,6 +62,10 @@ export type FilterState = {
   filterRepoIds: Set<string>
   hideSleeping: boolean
   hideDefaultBranch: boolean
+  /** Absent means off. */
+  hideAutomationGenerated?: boolean
+  hideCliCreated?: boolean
+  hideDetachedHead?: boolean
   /** Absent means on: #8873's exemption must fail open on older host payloads. */
   alwaysShowDefaultBranch?: boolean
 }

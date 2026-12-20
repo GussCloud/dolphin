@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RpcClient } from '../transport/rpc-client'
-import { startHostWorktreeRefresh } from './host-worktree-refresh'
+import { startHostWorktreeRefresh, VIEW_SETTINGS_REFRESH_MS } from './host-worktree-refresh'
 
 const appState = vi.hoisted(() => ({
   currentState: 'active',
@@ -54,6 +54,23 @@ describe('startHostWorktreeRefresh', () => {
   afterEach(() => {
     stop?.()
     vi.useRealTimers()
+  })
+
+  it('re-reads the desktop sidebar filters on a slower cadence, only while foregrounded', async () => {
+    const syncViewSettings = vi.fn().mockResolvedValue(undefined)
+    const client = {
+      subscribe: vi.fn(() => unsubscribe)
+    } as unknown as RpcClient
+    stop = startHostWorktreeRefresh({ client, fetchWorktrees, fetchRepoMetadata, syncViewSettings })
+
+    await vi.advanceTimersByTimeAsync(VIEW_SETTINGS_REFRESH_MS - 3_000)
+    expect(syncViewSettings).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(3_000)
+    expect(syncViewSettings).toHaveBeenCalledTimes(1)
+
+    appState.currentState = 'background'
+    await vi.advanceTimersByTimeAsync(VIEW_SETTINGS_REFRESH_MS * 2)
+    expect(syncViewSettings).toHaveBeenCalledTimes(1)
   })
 
   it('keeps the worktree poll active but skips ticks while backgrounded', async () => {

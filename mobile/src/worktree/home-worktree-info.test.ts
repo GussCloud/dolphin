@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   HOME_WORKTREE_COUNTS_LIVE_MAX_AGE_MS,
   homeHostWorktreeSummary,
+  homeNeedsYouSummary,
   markHomeWorktreeCatalogUnavailable,
   type HostWorktreeInfo
 } from './home-worktree-info'
@@ -118,5 +119,47 @@ describe('homeHostWorktreeSummary', () => {
       'Worktree list unavailable'
     )
     expect(homeHostWorktreeSummary(undefined)).toBeNull()
+  })
+})
+
+describe('homeNeedsYouSummary', () => {
+  const now = 1_000_000
+  const row = (hostId: string, kind: 'blocked' | 'waiting', stateStartedAt: number) => ({
+    hostId,
+    worktreeId: `${hostId}-wt`,
+    paneKey: `${hostId}-pane`,
+    kind,
+    stateStartedAt,
+    workspaceName: 'Feature',
+    projectName: 'dolphin',
+    branch: 'feature'
+  })
+  const info = (hostId: string, extra: Partial<HostWorktreeInfo>): HostWorktreeInfo => ({
+    hostId,
+    totalWorktrees: 1,
+    activeCount: 1,
+    lastActiveWorktree: null,
+    countsProvenAt: now,
+    ...extra
+  })
+
+  it('counts only hosts with a live catalog', () => {
+    const summary = homeNeedsYouSummary(
+      {
+        live: info('live', { needsYou: [row('live', 'blocked', 50), row('live', 'waiting', 80)] }),
+        stale: info('stale', { staleCounts: true, needsYou: [row('stale', 'blocked', 10)] }),
+        old: info('old', {
+          countsProvenAt: now - HOME_WORKTREE_COUNTS_LIVE_MAX_AGE_MS - 1,
+          needsYou: [row('old', 'waiting', 10)]
+        })
+      },
+      ['live', 'stale', 'old'],
+      now
+    )
+    expect(summary).toEqual({ permissions: 1, questions: 1, oldestStartedAt: 50 })
+  })
+
+  it('hides the card when nothing waits', () => {
+    expect(homeNeedsYouSummary({ a: info('a', { needsYou: [] }) }, ['a'], now)).toBeNull()
   })
 })

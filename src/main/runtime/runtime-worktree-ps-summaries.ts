@@ -58,6 +58,11 @@ export function buildRuntimeWorktreePsSummaries(args: {
       lastActivityAt: worktree.lastActivityAt,
       ...(worktree.createdAt !== undefined ? { createdAt: worktree.createdAt } : {}),
       ...(worktree.creatorProvenance ? { creatorProvenance: worktree.creatorProvenance } : {}),
+      ...(worktree.automationProvenance?.kind === 'created-by-automation'
+        ? { createdByAutomation: true as const }
+        : {}),
+      ...(worktree.cliProvenance?.kind === 'created-by-cli' ? { createdByCli: true as const } : {}),
+      ...(!branch && worktree.head ? { head: worktree.head } : {}),
       linkedIssue: worktree.linkedIssue,
       linkedPR,
       linkedLinearIssue: meta?.linkedLinearIssue ?? null,

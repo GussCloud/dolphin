@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import type { HomeStatsSummary } from '../stats/home-stats-total'
 import { colors, spacing } from '../theme/mobile-theme'
@@ -20,7 +21,13 @@ function formatDuration(ms: number, t: MobileTranslate<typeof homeEn>): string {
     : t('durationMinutes', { minutes: totalMinutes })
 }
 
-export function MobileHomeListHeader({ stats }: { stats: HomeStatsSummary | null }) {
+export function MobileHomeListHeader({
+  stats,
+  accessory = null
+}: {
+  stats: HomeStatsSummary | null
+  accessory?: ReactElement | null
+}) {
   const t = useMobileTranslation(homeCatalog)
   const locale = useMobileLocale()
   return (
@@ -28,6 +35,7 @@ export function MobileHomeListHeader({ stats }: { stats: HomeStatsSummary | null
       <View style={styles.hero}>
         <Text style={styles.heroTitle}>{t('welcomeBack')}</Text>
       </View>
+      {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
       {stats ? (
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
@@ -51,6 +59,7 @@ export function MobileHomeListHeader({ stats }: { stats: HomeStatsSummary | null
 
 const styles = StyleSheet.create({
   hero: { paddingTop: spacing.xs, paddingBottom: spacing.md },
+  accessory: { marginBottom: spacing.lg },
   heroTitle: {
     color: colors.textPrimary,
     fontSize: 24,

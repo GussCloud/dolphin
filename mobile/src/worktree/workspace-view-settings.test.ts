@@ -15,6 +15,9 @@ const base: MobileViewState = {
   sortMode: 'recent',
   hideSleeping: false,
   hideDefaultBranch: false,
+  hideAutomationGenerated: false,
+  hideCliCreated: false,
+  hideDetachedHead: false,
   alwaysShowDefaultBranch: false,
   filterRepoIds: [],
   collapsedGroups: [],
@@ -131,5 +134,26 @@ describe('buildWorkspaceViewSettingsUpdate', () => {
 
   it('returns an empty update for an empty patch', () => {
     expect(buildWorkspaceViewSettingsUpdate({}, next)).toEqual({})
+  })
+})
+
+describe('desktop-only sidebar filters (automation, CLI, detached HEAD)', () => {
+  it('reads them from the desktop and writes back only the touched one', () => {
+    const synced = applyDesktopViewSettings(base, {
+      hideAutomationGeneratedWorkspaces: true,
+      hideCliCreatedWorkspaces: true,
+      hideDetachedHeadWorkspaces: true
+    })
+    expect(synced).toMatchObject({
+      hideAutomationGenerated: true,
+      hideCliCreated: true,
+      hideDetachedHead: true
+    })
+    expect(
+      buildWorkspaceViewSettingsUpdate(
+        { hideCliCreated: false },
+        { ...synced, hideCliCreated: false }
+      )
+    ).toEqual({ hideCliCreatedWorkspaces: false })
   })
 })

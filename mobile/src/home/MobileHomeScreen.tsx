@@ -35,6 +35,8 @@ import { MobileHomeEmptyWithAccount } from './MobileHomeEmptyWithAccount'
 import { MobileHomeHostList } from './MobileHomeHostList'
 import { MobileHomeListFooter } from './MobileHomeListFooter'
 import { MobileHomeTopBar } from './MobileHomeTopBar'
+import { MobileHomeNeedsYouCard } from '../needs-you/MobileHomeNeedsYouCard'
+import { needsYouRoute } from '../needs-you/needs-you-route'
 import { useMobileHomeData } from './use-mobile-home-data'
 import { homeCatalog } from '../i18n/catalogs/home'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -138,6 +140,14 @@ export function MobileHomeScreen() {
           autoConnectHostIds={data.autoConnectHostIds}
           bottomInset={insets.bottom}
           contentMaxWidth={contentMaxWidth}
+          headerAccessory={
+            data.needsYou ? (
+              <MobileHomeNeedsYouCard
+                summary={data.needsYou}
+                onOpen={() => data.router.push(needsYouRoute())}
+              />
+            ) : null
+          }
           footer={
             <>
               <AccountDevicesSection

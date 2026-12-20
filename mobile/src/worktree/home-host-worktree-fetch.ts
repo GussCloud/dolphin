@@ -6,6 +6,10 @@ import {
   type HomeWorktreeSummary,
   type HostWorktreeInfo
 } from './home-worktree-info'
+import {
+  buildMobileNeedsYouRows,
+  readMobileNeedsYouCatalogRows
+} from '../needs-you/mobile-needs-you-rows'
 import { pickResumeWorktree } from './resume-worktree'
 import { worktreeCatalogRead } from './worktree-catalog-operations'
 import { WORKTREE_PS_FULL_LIMIT } from './worktree-catalog-snapshot-client'
@@ -60,7 +64,10 @@ export function fetchHomeHostWorktreeInfo(
             totalWorktrees: worktrees.length,
             activeCount: active.length,
             lastActiveWorktree: lastActive,
-            countsProvenAt: Date.now()
+            countsProvenAt: Date.now(),
+            needsYou: buildMobileNeedsYouRows([
+              { hostId, worktrees: readMobileNeedsYouCatalogRows(catalog.value.worktrees) }
+            ])
           }
         }))
       })

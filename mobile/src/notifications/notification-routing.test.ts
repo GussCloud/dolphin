@@ -77,3 +77,24 @@ it('preserves the originating pane in the workspace route', () => {
       ?.sessionTarget?.params
   ).toEqual({ hostId: 'host', worktreeId: 'folder:/work', paneKey })
 })
+
+describe('needs-input pushes open the Needs you inbox', () => {
+  it('routes a needs-input push to the inbox, highlighting its workspace', () => {
+    const target = getNotificationNavigationTarget({
+      hostId: 'host-1',
+      worktreeId: 'repo::/tmp/worktree',
+      agentState: 'needs-input'
+    })
+    expect(target?.needsYou).toEqual({ worktreeId: 'repo::/tmp/worktree' })
+  })
+
+  it.each([['finished'], [undefined]] as const)('keeps a %s push on its session', (agentState) => {
+    const target = getNotificationNavigationTarget({
+      hostId: 'host-1',
+      worktreeId: 'repo::/tmp/worktree',
+      ...(agentState ? { agentState } : {})
+    })
+    expect(target?.needsYou).toBeUndefined()
+    expect(target?.sessionTarget).not.toBeNull()
+  })
+})

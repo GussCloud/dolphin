@@ -16,6 +16,9 @@ export type WorkspaceViewSettings = {
   sortBy?: 'name' | 'smart' | 'recent' | 'repo' | 'manual'
   hideSleepingWorkspaces?: boolean
   hideDefaultBranchWorkspace?: boolean
+  hideAutomationGeneratedWorkspaces?: boolean
+  hideCliCreatedWorkspaces?: boolean
+  hideDetachedHeadWorkspaces?: boolean
   alwaysShowDefaultBranchWorkspace?: boolean
   filterRepoIds?: string[]
   collapsedGroups?: string[]
@@ -84,6 +87,15 @@ export function buildWorkspaceViewSettingsUpdate(
   if ('hideDefaultBranch' in patch) {
     update.hideDefaultBranchWorkspace = next.hideDefaultBranch
   }
+  if ('hideAutomationGenerated' in patch) {
+    update.hideAutomationGeneratedWorkspaces = next.hideAutomationGenerated
+  }
+  if ('hideCliCreated' in patch) {
+    update.hideCliCreatedWorkspaces = next.hideCliCreated
+  }
+  if ('hideDetachedHead' in patch) {
+    update.hideDetachedHeadWorkspaces = next.hideDetachedHead
+  }
   if ('alwaysShowDefaultBranch' in patch) {
     update.alwaysShowDefaultBranchWorkspace = next.alwaysShowDefaultBranch
   }
@@ -104,6 +116,9 @@ export type MobileViewState = {
   sortMode: MobileSortMode
   hideSleeping: boolean
   hideDefaultBranch: boolean
+  hideAutomationGenerated: boolean
+  hideCliCreated: boolean
+  hideDetachedHead: boolean
   alwaysShowDefaultBranch: boolean
   filterRepoIds: string[]
   collapsedGroups: string[]
@@ -128,6 +143,10 @@ export function applyDesktopViewSettings(
     sortMode: sortMode ?? current.sortMode,
     hideSleeping: settings.hideSleepingWorkspaces ?? current.hideSleeping,
     hideDefaultBranch: settings.hideDefaultBranchWorkspace ?? current.hideDefaultBranch,
+    hideAutomationGenerated:
+      settings.hideAutomationGeneratedWorkspaces ?? current.hideAutomationGenerated,
+    hideCliCreated: settings.hideCliCreatedWorkspaces ?? current.hideCliCreated,
+    hideDetachedHead: settings.hideDetachedHeadWorkspaces ?? current.hideDetachedHead,
     alwaysShowDefaultBranch:
       settings.alwaysShowDefaultBranchWorkspace ?? current.alwaysShowDefaultBranch,
     filterRepoIds: settings.filterRepoIds ?? current.filterRepoIds,

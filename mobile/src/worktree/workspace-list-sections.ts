@@ -89,6 +89,13 @@ function orderMainWorktreeFirst(worktrees: Worktree[]): Worktree[] {
   return [...mainWorktrees, ...worktrees.filter((worktree) => !worktree.isMainWorktree)]
 }
 
+/** Mirrors the desktop's detached check: no branch, but a real head (folder rows have neither). */
+export function isDetachedHeadWorkspace(worktree: Worktree): boolean {
+  return (
+    worktree.branch.replace(/^refs\/heads\//, '').trim() === '' && Boolean(worktree.head?.trim())
+  )
+}
+
 export function filterWorktrees(
   worktrees: Worktree[],
   filters: FilterState,
@@ -102,6 +109,15 @@ export function filterWorktrees(
   }
   if (filters.hideDefaultBranch) {
     result = result.filter((w) => !isDefaultBranchWorkspace(w))
+  }
+  if (filters.hideAutomationGenerated) {
+    result = result.filter((w) => w.createdByAutomation !== true)
+  }
+  if (filters.hideCliCreated) {
+    result = result.filter((w) => w.createdByCli !== true)
+  }
+  if (filters.hideDetachedHead) {
+    result = result.filter((w) => !isDetachedHeadWorkspace(w))
   }
   if (filters.filterRepoIds.size > 0) {
     result = result.filter((w) => filters.filterRepoIds.has(w.repoId))

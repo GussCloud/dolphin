@@ -3,10 +3,10 @@
   "family": "host.view-settings",
   "namedDeltas": [],
   "runnerVersion": 1,
-  "baseline": "cafe3fe8fc60fa07254f026d14cc02a8cde1a662",
-  "lockfileSha256": "d5c24c8408fc0fea0cddf92033c0cec19bcc78801544e49f45cf51f869dad406",
+  "baseline": "16639cedfa98edcece64b686ca2e28041738032e",
+  "lockfileSha256": "d4ce7791d5c109677f67f48c9937a096b816c8fc4b6d90afc5f753fa56035e38",
   "recorderSha256": "f0a87fb9eae197e0d71010a530fff5a0a26610799225bd07648473367b854a5d",
-  "adapterSha256": "a9e0780298a1443664e7ae02056168aa34d67556c9c056d51a82c7b4a73ad35b",
+  "adapterSha256": "ff77009bd959676b5d6e822f8565a27ae72c33166cd82df46bd6079f49eb9090",
   "scenarioSha256": "a9a3191e2e8c36870ce2769a7bb972813f435267fdc6ed9e42632a57a227bbd6",
   "platform": "linux",
   "scenarioVersion": 1,
@@ -18,15 +18,20 @@
       "ordinal": 14,
       "json": "{\"id\":\"frame-2\",\"deviceToken\":\"recording-device\",\"method\":\"ui.set\",\"params\":{\"sortBy\":\"name\"}}"
     },
-    "0f2e464f22fe": {
-      "name": "filters",
-      "ordinal": 7,
-      "value": {
+    "155fffd9498a": {
+      "collapsed": [],
+      "filters": {
         "alwaysShowDefaultBranch": true,
         "filterRepoIds": [],
+        "hideAutomationGenerated": false,
+        "hideCliCreated": false,
         "hideDefaultBranch": false,
+        "hideDetachedHead": false,
         "hideSleeping": false
-      }
+      },
+      "groupMode": "none",
+      "sortMode": "name",
+      "statuses": []
     },
     "16b99eacf628": {
       "name": "groupMode",
@@ -69,6 +74,19 @@
       "name": "ui.set#1",
       "ordinal": 9,
       "json": "{\"id\":\"frame-2\",\"deviceToken\":\"recording-device\",\"method\":\"ui.set\",\"params\":{\"sortBy\":\"name\"}}"
+    },
+    "2327d37639a5": {
+      "name": "filters",
+      "ordinal": 7,
+      "value": {
+        "alwaysShowDefaultBranch": true,
+        "filterRepoIds": [],
+        "hideAutomationGenerated": false,
+        "hideCliCreated": false,
+        "hideDefaultBranch": false,
+        "hideDetachedHead": false,
+        "hideSleeping": true
+      }
     },
     "2f74fcfacfbd": {
       "name": "ui.get#1",
@@ -138,6 +156,21 @@
           "ok": false
         }
       }
+    },
+    "400e9cae8b25": {
+      "collapsed": [],
+      "filters": {
+        "alwaysShowDefaultBranch": true,
+        "filterRepoIds": [],
+        "hideAutomationGenerated": false,
+        "hideCliCreated": false,
+        "hideDefaultBranch": false,
+        "hideDetachedHead": false,
+        "hideSleeping": true
+      },
+      "groupMode": "repo",
+      "sortMode": "name",
+      "statuses": []
     },
     "443c5731ec35": {
       "name": "ui.get#1",
@@ -227,6 +260,19 @@
       "name": "collapsedGroups",
       "ordinal": 6,
       "value": []
+    },
+    "64e7bbaddc98": {
+      "name": "filters",
+      "ordinal": 12,
+      "value": {
+        "alwaysShowDefaultBranch": true,
+        "filterRepoIds": [],
+        "hideAutomationGenerated": false,
+        "hideCliCreated": false,
+        "hideDefaultBranch": false,
+        "hideDetachedHead": false,
+        "hideSleeping": true
+      }
     },
     "651e8014c9ff": {
       "name": "ui.get#1",
@@ -335,14 +381,17 @@
         }
       }
     },
-    "77222aa7cc3b": {
+    "7849beb7adec": {
       "name": "filters",
       "ordinal": 7,
       "value": {
         "alwaysShowDefaultBranch": true,
         "filterRepoIds": [],
+        "hideAutomationGenerated": false,
+        "hideCliCreated": false,
         "hideDefaultBranch": false,
-        "hideSleeping": true
+        "hideDetachedHead": false,
+        "hideSleeping": false
       }
     },
     "840c5f323f3d": {
@@ -350,15 +399,20 @@
       "ordinal": 3,
       "value": "repo"
     },
-    "8935c6303d20": {
-      "name": "filters",
-      "ordinal": 12,
-      "value": {
+    "8b7e883a1297": {
+      "collapsed": [],
+      "filters": {
         "alwaysShowDefaultBranch": true,
         "filterRepoIds": [],
+        "hideAutomationGenerated": false,
+        "hideCliCreated": false,
         "hideDefaultBranch": false,
-        "hideSleeping": true
-      }
+        "hideDetachedHead": false,
+        "hideSleeping": false
+      },
+      "groupMode": "none",
+      "sortMode": "recent",
+      "statuses": []
     },
     "9270aeb7d9c6": {
       "status": "pending",
@@ -389,18 +443,6 @@
         "status": "pending",
         "startedAt": 0
       }
-    },
-    "9d2d4e824476": {
-      "collapsed": [],
-      "filters": {
-        "alwaysShowDefaultBranch": true,
-        "filterRepoIds": [],
-        "hideDefaultBranch": false,
-        "hideSleeping": false
-      },
-      "groupMode": "none",
-      "sortMode": "name",
-      "statuses": []
     },
     "a6ec458add98": {
       "name": "ui.set#1",
@@ -450,30 +492,6 @@
       "name": "collapsedGroups",
       "ordinal": 11,
       "value": []
-    },
-    "ba2035345a68": {
-      "collapsed": [],
-      "filters": {
-        "alwaysShowDefaultBranch": true,
-        "filterRepoIds": [],
-        "hideDefaultBranch": false,
-        "hideSleeping": true
-      },
-      "groupMode": "repo",
-      "sortMode": "name",
-      "statuses": []
-    },
-    "bbdab1a7d122": {
-      "collapsed": [],
-      "filters": {
-        "alwaysShowDefaultBranch": true,
-        "filterRepoIds": [],
-        "hideDefaultBranch": false,
-        "hideSleeping": false
-      },
-      "groupMode": "none",
-      "sortMode": "recent",
-      "statuses": []
     },
     "c40ad123c151": {
       "name": "ui.get#1",
@@ -636,7 +654,7 @@
             "mount": "eb79a9b3682a",
             "sync": "9270aeb7d9c6"
           },
-          "state": "bbdab1a7d122",
+          "state": "8b7e883a1297",
           "effects": []
         }
       },
@@ -650,18 +668,18 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "ba2035345a68",
+          "state": "400e9cae8b25",
           "effects": [
             "840c5f323f3d",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "77222aa7cc3b",
+            "2327d37639a5",
             "b6d257a61780",
             "49b07092d960",
             "502a83a190c2",
             "b7731124942f",
-            "8935c6303d20"
+            "64e7bbaddc98"
           ]
         }
       },
@@ -675,13 +693,13 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "9d2d4e824476",
+          "state": "155fffd9498a",
           "effects": [
             "16b99eacf628",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "0f2e464f22fe"
+            "7849beb7adec"
           ]
         }
       },
@@ -695,13 +713,13 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "9d2d4e824476",
+          "state": "155fffd9498a",
           "effects": [
             "16b99eacf628",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "0f2e464f22fe"
+            "7849beb7adec"
           ]
         }
       },
@@ -715,13 +733,13 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "9d2d4e824476",
+          "state": "155fffd9498a",
           "effects": [
             "16b99eacf628",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "0f2e464f22fe"
+            "7849beb7adec"
           ]
         }
       },
@@ -735,13 +753,13 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "9d2d4e824476",
+          "state": "155fffd9498a",
           "effects": [
             "16b99eacf628",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "0f2e464f22fe"
+            "7849beb7adec"
           ]
         }
       },
@@ -755,13 +773,13 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "9d2d4e824476",
+          "state": "155fffd9498a",
           "effects": [
             "16b99eacf628",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "0f2e464f22fe"
+            "7849beb7adec"
           ]
         }
       },
@@ -775,13 +793,13 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "9d2d4e824476",
+          "state": "155fffd9498a",
           "effects": [
             "16b99eacf628",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "0f2e464f22fe"
+            "7849beb7adec"
           ]
         }
       },
@@ -795,13 +813,13 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "9d2d4e824476",
+          "state": "155fffd9498a",
           "effects": [
             "16b99eacf628",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "0f2e464f22fe"
+            "7849beb7adec"
           ]
         }
       },
@@ -815,13 +833,13 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "9d2d4e824476",
+          "state": "155fffd9498a",
           "effects": [
             "16b99eacf628",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "0f2e464f22fe"
+            "7849beb7adec"
           ]
         }
       },
@@ -835,13 +853,13 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "9d2d4e824476",
+          "state": "155fffd9498a",
           "effects": [
             "16b99eacf628",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "0f2e464f22fe"
+            "7849beb7adec"
           ]
         }
       },
@@ -855,13 +873,13 @@
             "sync": "eb79a9b3682a",
             "sort": "eb79a9b3682a"
           },
-          "state": "9d2d4e824476",
+          "state": "155fffd9498a",
           "effects": [
             "16b99eacf628",
             "a8806d0780bb",
             "fa699d780625",
             "641f71cd84d7",
-            "0f2e464f22fe"
+            "7849beb7adec"
           ]
         }
       }

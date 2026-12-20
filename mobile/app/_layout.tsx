@@ -241,6 +241,7 @@ function RootLayoutContents() {
           <Stack.Screen name="browser-settings" options={{ headerShown: false }} />
           <Stack.Screen name="voice-settings" options={{ headerShown: false }} />
           <Stack.Screen name="notifications" options={{ headerShown: false }} />
+          <Stack.Screen name="needs-you" options={{ headerShown: false }} />
           <Stack.Screen name="background-connection" options={{ headerShown: false }} />
           <Stack.Screen name="language-settings" options={{ headerShown: false }} />
           <Stack.Screen name="troubleshoot" options={{ headerShown: false }} />

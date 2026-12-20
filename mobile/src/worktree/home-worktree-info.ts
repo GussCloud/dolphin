@@ -1,5 +1,10 @@
 import { worktreeCatalog } from '../i18n/catalogs/worktree'
 import { translate } from '../i18n/mobile-locale-state'
+import {
+  summarizeMobileNeedsYou,
+  type MobileNeedsYouRow,
+  type MobileNeedsYouSummary
+} from '../needs-you/mobile-needs-you-rows'
 
 export type HomeWorktreeSummary = {
   worktreeId: string
@@ -23,6 +28,8 @@ export type HostWorktreeInfo = {
   // When the host last answered with these counts (ms epoch); absent in snapshots an older
   // build persisted, which is why an unstamped count counts as expired rather than fresh.
   countsProvenAt?: number
+  /** Agents waiting on the user in this host's last proven catalog. */
+  needsYou?: MobileNeedsYouRow[]
 }
 
 // Why: the home snapshot is persisted across launches, so counts could otherwise be rendered as
@@ -84,4 +91,23 @@ function provenRecently(info: HostWorktreeInfo, now: number): boolean {
     typeof info.countsProvenAt === 'number' &&
     now - info.countsProvenAt <= HOME_WORKTREE_COUNTS_LIVE_MAX_AGE_MS
   )
+}
+
+/**
+ * The home card's "Needs you" totals, from live counts only: a failed refresh or a rehydrated
+ * snapshot is not evidence an agent still waits, so those hosts add nothing.
+ */
+export function homeNeedsYouSummary(
+  infoByHost: Readonly<Record<string, HostWorktreeInfo>>,
+  hostIds: readonly string[],
+  now: number = Date.now()
+): MobileNeedsYouSummary | null {
+  const rows: MobileNeedsYouRow[] = []
+  for (const hostId of hostIds) {
+    const info = infoByHost[hostId]
+    if (info && !info.staleCounts && !info.catalogUnavailable && provenRecently(info, now)) {
+      rows.push(...(info.needsYou ?? []))
+    }
+  }
+  return rows.length > 0 ? summarizeMobileNeedsYou(rows) : null
 }

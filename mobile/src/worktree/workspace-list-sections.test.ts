@@ -803,3 +803,31 @@ describe('buildSections', () => {
     expect(sections[0]?.data[0]?.lineageCollapsed).toBe(true)
   })
 })
+
+describe('filterWorktrees desktop sidebar parity', () => {
+  const none = { filterRepoIds: new Set<string>(), hideSleeping: false, hideDefaultBranch: false }
+  const automation = worktree({ worktreeId: 'auto', createdByAutomation: true })
+  const cli = worktree({ worktreeId: 'cli', createdByCli: true })
+  const detached = worktree({ worktreeId: 'detached', branch: '', head: 'a'.repeat(40) })
+  const folder = worktree({ worktreeId: 'folder:1', workspaceKind: 'folder-workspace', branch: '' })
+  const plain = worktree({ worktreeId: 'plain' })
+  const all = [automation, cli, detached, folder, plain]
+
+  it('keeps every row while the new filters are off or absent (older hosts)', () => {
+    expect(filterWorktrees(all, none, '')).toEqual(all)
+  })
+
+  it('hides automation-created, CLI-created and detached-HEAD rows like the desktop', () => {
+    expect(
+      filterWorktrees(
+        all,
+        { ...none, hideAutomationGenerated: true, hideCliCreated: true, hideDetachedHead: true },
+        ''
+      )
+    ).toEqual([folder, plain])
+  })
+
+  it('does not treat a branchless folder workspace as a detached HEAD', () => {
+    expect(filterWorktrees([folder], { ...none, hideDetachedHead: true }, '')).toEqual([folder])
+  })
+})

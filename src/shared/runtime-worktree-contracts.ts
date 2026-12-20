@@ -66,6 +66,11 @@ export type RuntimeWorktreePsSummary = {
   lastActivityAt?: number
   createdAt?: number
   creatorProvenance?: Worktree['creatorProvenance']
+  /** Sidebar filter inputs. Optional on the wire: old hosts never send them, so their rows never match. */
+  createdByAutomation?: true
+  createdByCli?: true
+  /** Sent only for a detached HEAD (empty branch), so a branch row costs nothing extra. */
+  head?: string
   linkedIssue: number | null
   linkedPR: { number: number; state: string } | null
   linkedLinearIssue: string | null
