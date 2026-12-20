@@ -3,8 +3,8 @@
   "family": "worktree.home-catalog",
   "namedDeltas": [],
   "runnerVersion": 1,
-  "baseline": "cafe3fe8fc60fa07254f026d14cc02a8cde1a662",
-  "lockfileSha256": "d5c24c8408fc0fea0cddf92033c0cec19bcc78801544e49f45cf51f869dad406",
+  "baseline": "e1397253607fc9b13e80f2cafe066e65cbea2bba",
+  "lockfileSha256": "d4ce7791d5c109677f67f48c9937a096b816c8fc4b6d90afc5f753fa56035e38",
   "recorderSha256": "f0a87fb9eae197e0d71010a530fff5a0a26610799225bd07648473367b854a5d",
   "adapterSha256": "4e942ddfbaa0ba6bfc2993969276987f6528ac53765d125e99a830e261f93a8e",
   "scenarioSha256": "fa0e28a167a5fba6fe7ffebb9f4ad28dd413d601c07116a24a7781d156f54beb",
@@ -13,24 +13,6 @@
   "projectionVersion": 2,
   "goldenFormatVersion": 5,
   "values": {
-    "0809e2178d5a": {
-      "name": "info",
-      "ordinal": 3,
-      "value": {
-        "host-1": {
-          "activeCount": 1,
-          "countsProvenAt": 1767225600000,
-          "hostId": "host-1",
-          "lastActiveWorktree": {
-            "displayName": "One",
-            "repo": "Repo",
-            "status": "working",
-            "worktreeId": "w-1"
-          },
-          "totalWorktrees": 2
-        }
-      }
-    },
     "0c5e517bcdb4": {
       "name": "worktree.ps#1",
       "ordinal": 1,
@@ -135,7 +117,7 @@
         }
       }
     },
-    "2fb25a9212b1": {
+    "331e14a1d2f5": {
       "name": "info",
       "ordinal": 3,
       "value": {
@@ -146,22 +128,9 @@
           "lastActiveWorktree": {
             "$rpc": "null"
           },
+          "needsYou": [],
           "totalWorktrees": 0
         }
-      }
-    },
-    "39b7354b00f4": {
-      "host-1": {
-        "activeCount": 1,
-        "countsProvenAt": 1767225600000,
-        "hostId": "host-1",
-        "lastActiveWorktree": {
-          "displayName": "One",
-          "repo": "Repo",
-          "status": "working",
-          "worktreeId": "w-1"
-        },
-        "totalWorktrees": 2
       }
     },
     "3b32328e5154": {
@@ -316,6 +285,25 @@
         }
       }
     },
+    "9ca97763887e": {
+      "name": "info",
+      "ordinal": 3,
+      "value": {
+        "host-1": {
+          "activeCount": 1,
+          "countsProvenAt": 1767225600000,
+          "hostId": "host-1",
+          "lastActiveWorktree": {
+            "displayName": "One",
+            "repo": "Repo",
+            "status": "working",
+            "worktreeId": "w-1"
+          },
+          "needsYou": [],
+          "totalWorktrees": 2
+        }
+      }
+    },
     "9ee642822405": {
       "name": "worktree.ps#1",
       "ordinal": 1,
@@ -425,6 +413,33 @@
         }
       }
     },
+    "b862b932978a": {
+      "host-1": {
+        "activeCount": 1,
+        "countsProvenAt": 1767225600000,
+        "hostId": "host-1",
+        "lastActiveWorktree": {
+          "displayName": "One",
+          "repo": "Repo",
+          "status": "working",
+          "worktreeId": "w-1"
+        },
+        "needsYou": [],
+        "totalWorktrees": 2
+      }
+    },
+    "b94334ca8f2f": {
+      "host-1": {
+        "activeCount": 0,
+        "countsProvenAt": 1767225600000,
+        "hostId": "host-1",
+        "lastActiveWorktree": {
+          "$rpc": "null"
+        },
+        "needsYou": [],
+        "totalWorktrees": 0
+      }
+    },
     "cf43d74ea93e": {
       "name": "info",
       "ordinal": 3,
@@ -438,17 +453,6 @@
           },
           "totalWorktrees": 0
         }
-      }
-    },
-    "d0ec31ab66d5": {
-      "host-1": {
-        "activeCount": 0,
-        "countsProvenAt": 1767225600000,
-        "hostId": "host-1",
-        "lastActiveWorktree": {
-          "$rpc": "null"
-        },
-        "totalWorktrees": 0
       }
     },
     "d1800200eda0": {
@@ -552,8 +556,8 @@
           "settlements": {
             "load": "eb79a9b3682a"
           },
-          "state": "39b7354b00f4",
-          "effects": ["0809e2178d5a"]
+          "state": "b862b932978a",
+          "effects": ["9ca97763887e"]
         }
       },
       {
@@ -588,8 +592,8 @@
           "settlements": {
             "load": "eb79a9b3682a"
           },
-          "state": "d0ec31ab66d5",
-          "effects": ["2fb25a9212b1"]
+          "state": "b94334ca8f2f",
+          "effects": ["331e14a1d2f5"]
         }
       },
       {
@@ -600,8 +604,8 @@
           "settlements": {
             "load": "eb79a9b3682a"
           },
-          "state": "d0ec31ab66d5",
-          "effects": ["2fb25a9212b1"]
+          "state": "b94334ca8f2f",
+          "effects": ["331e14a1d2f5"]
         }
       },
       {
@@ -612,8 +616,8 @@
           "settlements": {
             "load": "eb79a9b3682a"
           },
-          "state": "d0ec31ab66d5",
-          "effects": ["2fb25a9212b1"]
+          "state": "b94334ca8f2f",
+          "effects": ["331e14a1d2f5"]
         }
       },
       {
