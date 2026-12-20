@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildRuntimeWorktreePsSummaries } from './runtime-worktree-ps-summaries'
 import type { ResolvedWorktree } from './runtime-worktree-path-identity'
 import type { RuntimeStore } from './runtime-store-contract'
+import type { FolderWorkspace } from '../../shared/folder-workspace-types'
 
 describe('buildRuntimeWorktreePsSummaries', () => {
   it('preserves persisted host ownership over the resolved row fallback', () => {
@@ -87,5 +88,42 @@ describe('buildRuntimeWorktreePsSummaries', () => {
     // The marker carries no provenance detail such as the caller's terminal handle.
     expect(JSON.stringify(cli)).not.toContain('term-1')
     expect(summaries.get('repo-1::/w/detached')?.head).toBe('c'.repeat(40))
+  })
+
+  it('never marks a folder workspace, which has no branch, as a detached HEAD', () => {
+    const folderWorkspace: FolderWorkspace = {
+      id: 'folder-1',
+      projectGroupId: null,
+      kind: 'multi-project',
+      name: 'Notes',
+      folderPath: '/w/notes',
+      linkedTask: null,
+      comment: '',
+      isArchived: false,
+      isUnread: false,
+      isPinned: false,
+      sortOrder: 0,
+      lastActivityAt: 0,
+      createdAt: 0,
+      updatedAt: 0
+    }
+    const store = {
+      getRepos: () => [],
+      getWorktreeMeta: () => undefined,
+      getAllWorktreeMeta: () => ({}),
+      getFolderWorkspaces: () => [folderWorkspace],
+      getProjectGroups: () => []
+    } as unknown as RuntimeStore
+
+    const [summary] = buildRuntimeWorktreePsSummaries({
+      store,
+      resolvedWorktrees: [],
+      platformByRepoId: new Map()
+    }).values()
+
+    expect(summary?.workspaceKind).toBe('folder-workspace')
+    expect(summary?.head).toBeUndefined()
+    expect(summary?.createdByAutomation).toBeUndefined()
+    expect(summary?.createdByCli).toBeUndefined()
   })
 })
