@@ -27,6 +27,7 @@ import {
   readLastVisitedWorktreeRecord
 } from '../worktree/last-visited-worktree-repo'
 import { selectHomeResumeCard } from '../worktree/home-resume-card'
+import { homeNeedsYouSummary } from '../worktree/home-worktree-info'
 import {
   fetchMobileHomeAccounts,
   fetchMobileHomeStats,
@@ -177,6 +178,10 @@ export function useMobileHomeData() {
   const primaryTaskProviders = primaryHost
     ? (taskProvidersByHost[primaryHost.id] ?? ['github'])
     : []
+  const needsYou = useMemo(
+    () => homeNeedsYouSummary(worktreeInfo, hostIds),
+    [worktreeInfo, hostIds]
+  )
   const hostConnections = useMemo(
     () => projectHomeHostConnections(connections.allClients),
     [connections.allClients]
@@ -190,6 +195,7 @@ export function useMobileHomeData() {
     desktopUpdates,
     hostCatalog,
     hostConnections,
+    needsYou,
     primaryHost,
     primaryTaskProviders,
     resumeCard,

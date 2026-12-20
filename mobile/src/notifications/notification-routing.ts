@@ -16,6 +16,8 @@ function readNonEmptyString(value: unknown): string | null {
 export type NotificationNavigationTarget = Readonly<{
   hostId: string
   sessionTarget: HostStackRouteTarget | null
+  /** Set for a push about an agent waiting on the user: the tap opens the "Needs you" inbox. */
+  needsYou?: { worktreeId: string | null }
   credentialRecovery?: 'retry' | 're-pair'
 }>
 
@@ -49,6 +51,7 @@ export function getNotificationNavigationTarget(
   const credentialStatus = options.credentialStatusByHostId?.get(hostId)
   return {
     hostId,
+    ...(record.agentState === 'needs-input' ? { needsYou: { worktreeId } } : {}),
     sessionTarget: worktreeId
       ? mobileSessionRouteTarget({
           hostId,

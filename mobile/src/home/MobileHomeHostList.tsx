@@ -30,6 +30,8 @@ type MobileHomeHostListProps = {
   hosts: HostCatalogEntry[]
   hostStates: Record<string, ConnectionState>
   isWideLayout: boolean
+  /** Rendered above the stats row; the "Needs you" card when agents wait on the user. */
+  headerAccessory?: ReactElement | null
   stats: HomeStatsSummary | null
   worktreeInfo: Record<string, HostWorktreeInfo>
   onOpen: (host: HostCatalogEntry) => void
@@ -86,7 +88,9 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
           alignSelf: 'center'
         }
       ]}
-      ListHeaderComponent={<MobileHomeListHeader stats={props.stats} />}
+      ListHeaderComponent={
+        <MobileHomeListHeader stats={props.stats} accessory={props.headerAccessory ?? null} />
+      }
       ItemSeparatorComponent={CardGap}
       renderItem={renderHost}
       ListFooterComponent={props.footer}

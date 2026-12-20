@@ -58,6 +58,9 @@ export function useHostScreenState(hostId: string | undefined, action: string | 
     filterRepoIds: new Set(),
     hideSleeping: false,
     hideDefaultBranch: false,
+    hideAutomationGenerated: false,
+    hideCliCreated: false,
+    hideDetachedHead: false,
     alwaysShowDefaultBranch: true
   })
   const [groupMode, setGroupMode] = useState<MobileGroupMode>('repo')
@@ -90,6 +93,9 @@ export function useHostScreenState(hostId: string | undefined, action: string | 
     sortMode: 'recent',
     hideSleeping: false,
     hideDefaultBranch: false,
+    hideAutomationGenerated: false,
+    hideCliCreated: false,
+    hideDetachedHead: false,
     alwaysShowDefaultBranch: true,
     filterRepoIds: [],
     collapsedGroups: [],

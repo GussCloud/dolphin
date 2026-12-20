@@ -4,6 +4,8 @@ import type { RpcClient } from '../transport/rpc-client'
 
 // Also the floor between change-driven reads, which arrive per agent step.
 const WORKTREE_REFRESH_MS = 3000
+// Why: there is no uiChanged event, so a desktop filter toggle reaches the phone only through this re-read.
+export const VIEW_SETTINGS_REFRESH_MS = 15_000
 
 type WorktreeRefreshOptions = { allowDuringModal?: boolean }
 type RepoRefreshOptions = { force?: boolean; queueIfInFlight?: boolean }
@@ -12,13 +14,24 @@ type HostWorktreeRefreshArgs = {
   client: RpcClient
   fetchWorktrees: (options?: WorktreeRefreshOptions) => Promise<void>
   fetchRepoMetadata: (options?: RepoRefreshOptions) => Promise<void>
+  /** Re-reads the desktop's shared sidebar filters (`ui.get`). */
+  syncViewSettings?: () => Promise<void>
 }
 
 export function startHostWorktreeRefresh({
   client,
   fetchWorktrees,
-  fetchRepoMetadata
+  fetchRepoMetadata,
+  syncViewSettings
 }: HostWorktreeRefreshArgs): () => void {
+  let lastViewSettingsReadAt = Date.now()
+  const syncViewSettingsIfDue = (): void => {
+    if (!syncViewSettings || Date.now() - lastViewSettingsReadAt < VIEW_SETTINGS_REFRESH_MS) {
+      return
+    }
+    lastViewSettingsReadAt = Date.now()
+    void syncViewSettings()
+  }
   let stale = false
   let eventStreamReady = false
   // Set when a backgrounded page skips notices; coming back then re-reads both snapshots once.
@@ -83,6 +96,7 @@ export function startHostWorktreeRefresh({
     // (60s), so this is ~1 request/min while foregrounded — the AppState gate is what removes
     // the waste (both stop while backgrounded).
     void fetchRepoMetadata()
+    syncViewSettingsIfDue()
   }, WORKTREE_REFRESH_MS)
   const unsubscribe = client.subscribe(
     'runtime.clientEvents.subscribe',

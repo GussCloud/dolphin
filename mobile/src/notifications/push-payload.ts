@@ -9,6 +9,8 @@ export type DolphinPushPayload = {
   readonly notificationEpoch?: string
   readonly paneKey?: string
   readonly worktreeId?: string
+  /** Gateway-forwarded agent state; `needs-input` means the agent waits on the user. */
+  readonly agentState?: 'needs-input' | 'finished'
 }
 
 function readString(value: unknown): string | undefined {
@@ -38,6 +40,9 @@ export function readDolphinPushPayload(data: unknown): DolphinPushPayload | null
     notificationSeq: readSeq(record.notificationSeq),
     notificationEpoch: readString(record.notificationEpoch),
     paneKey: readString(record.paneKey),
-    worktreeId: readString(record.worktreeId)
+    worktreeId: readString(record.worktreeId),
+    ...(record.agentState === 'needs-input' || record.agentState === 'finished'
+      ? { agentState: record.agentState }
+      : {})
   }
 }

@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { useRouter } from 'expo-router'
 import { hostStackHostRoute } from '../navigation/host-stack-navigation'
 import { useOpenHostStackRoute } from '../navigation/use-open-host-stack-route'
+import { needsYouRoute } from '../needs-you/needs-you-route'
 import {
   notificationCredentialRecoveryRoute,
   type NotificationNavigationTarget
@@ -16,6 +17,10 @@ export function useOpenNotificationRoute(): (target: NotificationNavigationTarge
       const recoveryRoute = notificationCredentialRecoveryRoute(target)
       if (recoveryRoute) {
         router.push(recoveryRoute)
+        return
+      }
+      if (target.needsYou) {
+        router.push(needsYouRoute(target.hostId, target.needsYou.worktreeId))
         return
       }
       if (target.sessionTarget) {

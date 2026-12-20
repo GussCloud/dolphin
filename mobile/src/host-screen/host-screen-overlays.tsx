@@ -78,6 +78,23 @@ export function HostScreenOverlays({ controller }: { controller: HostScreenContr
             <Text style={styles.filterRowText}>{t('hideDefaultBranch')}</Text>
             {state.filters.hideDefaultBranch && <Check size={14} color={colors.textPrimary} />}
           </Pressable>
+          <View style={styles.filterSeparator} />
+          <Pressable style={styles.filterRow} onPress={settings.toggleHideAutomationGenerated}>
+            <Text style={styles.filterRowText}>{t('hideAutomationGenerated')}</Text>
+            {state.filters.hideAutomationGenerated && (
+              <Check size={14} color={colors.textPrimary} />
+            )}
+          </Pressable>
+          <View style={styles.filterSeparator} />
+          <Pressable style={styles.filterRow} onPress={settings.toggleHideCliCreated}>
+            <Text style={styles.filterRowText}>{t('hideCliCreated')}</Text>
+            {state.filters.hideCliCreated && <Check size={14} color={colors.textPrimary} />}
+          </Pressable>
+          <View style={styles.filterSeparator} />
+          <Pressable style={styles.filterRow} onPress={settings.toggleHideDetachedHead}>
+            <Text style={styles.filterRowText}>{t('hideDetachedHead')}</Text>
+            {state.filters.hideDetachedHead && <Check size={14} color={colors.textPrimary} />}
+          </Pressable>
         </View>
 
         {controller.sectionsResult.uniqueRepos.length > 1 && (

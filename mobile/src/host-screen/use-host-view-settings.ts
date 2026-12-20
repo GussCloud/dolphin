@@ -46,6 +46,9 @@ export function useHostViewSettings(args: {
       sortMode,
       hideSleeping: filters.hideSleeping,
       hideDefaultBranch: filters.hideDefaultBranch,
+      hideAutomationGenerated: filters.hideAutomationGenerated === true,
+      hideCliCreated: filters.hideCliCreated === true,
+      hideDetachedHead: filters.hideDetachedHead === true,
       alwaysShowDefaultBranch: filters.alwaysShowDefaultBranch !== false,
       filterRepoIds: [...filters.filterRepoIds],
       collapsedGroups: [...collapsedGroups],
@@ -64,6 +67,9 @@ export function useHostViewSettings(args: {
       filterRepoIds: new Set(next.filterRepoIds),
       hideSleeping: next.hideSleeping,
       hideDefaultBranch: next.hideDefaultBranch,
+      hideAutomationGenerated: next.hideAutomationGenerated,
+      hideCliCreated: next.hideCliCreated,
+      hideDetachedHead: next.hideDetachedHead,
       alwaysShowDefaultBranch: next.alwaysShowDefaultBranch
     })
   }, [])
@@ -132,6 +138,18 @@ export function useHostViewSettings(args: {
     persistViewSettings({ hideDefaultBranch: !viewStateRef.current.hideDefaultBranch })
   }, [persistViewSettings])
 
+  const toggleHideAutomationGenerated = useCallback(() => {
+    persistViewSettings({ hideAutomationGenerated: !viewStateRef.current.hideAutomationGenerated })
+  }, [persistViewSettings])
+
+  const toggleHideCliCreated = useCallback(() => {
+    persistViewSettings({ hideCliCreated: !viewStateRef.current.hideCliCreated })
+  }, [persistViewSettings])
+
+  const toggleHideDetachedHead = useCallback(() => {
+    persistViewSettings({ hideDetachedHead: !viewStateRef.current.hideDetachedHead })
+  }, [persistViewSettings])
+
   const toggleRepoFilter = useCallback(
     (repoId: string) => {
       const next = new Set(viewStateRef.current.filterRepoIds)
@@ -146,7 +164,14 @@ export function useHostViewSettings(args: {
   )
 
   const clearFilters = useCallback(() => {
-    persistViewSettings({ hideSleeping: false, hideDefaultBranch: false, filterRepoIds: [] })
+    persistViewSettings({
+      hideSleeping: false,
+      hideDefaultBranch: false,
+      hideAutomationGenerated: false,
+      hideCliCreated: false,
+      hideDetachedHead: false,
+      filterRepoIds: []
+    })
   }, [persistViewSettings])
 
   const activeFilterCount = useMemo(() => {
@@ -155,6 +180,15 @@ export function useHostViewSettings(args: {
       count++
     }
     if (filters.hideDefaultBranch) {
+      count++
+    }
+    if (filters.hideAutomationGenerated) {
+      count++
+    }
+    if (filters.hideCliCreated) {
+      count++
+    }
+    if (filters.hideDetachedHead) {
       count++
     }
     count += filters.filterRepoIds.size
@@ -194,6 +228,9 @@ export function useHostViewSettings(args: {
     syncViewSettingsFromDesktop,
     toggleCollapsed,
     toggleHideDefaultBranch,
+    toggleHideAutomationGenerated,
+    toggleHideCliCreated,
+    toggleHideDetachedHead,
     toggleHideSleeping,
     toggleRepoFilter,
     toggleWorktreeLineage
